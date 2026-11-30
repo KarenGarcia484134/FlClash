@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.36 (2026-11-30)
+
+**Bug Fixes**
+
+- **tailscale** Correct tailnet IPv6 range and retry disco ping for direct path (cc3e3c5)
+
 ## v0.9.35 (2026-11-26)
 
 **Features**

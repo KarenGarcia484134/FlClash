@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.36",
+      "tag": "v0.9.36",
+      "date": "2026-11-30",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "cc3e3c5",
+              "scope": "tailscale",
+              "text": "Correct tailnet IPv6 range and retry disco ping for direct path"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.35",
       "tag": "v0.9.35",
       "date": "2026-11-26",
