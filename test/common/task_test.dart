@@ -701,7 +701,7 @@ DOMAIN,c.example,REJECT
     final yaml = loadYaml(result.yaml) as YamlMap;
     expect(yaml['rules'], [
       'IP-CIDR,100.64.0.0/10,Tailscale,no-resolve',
-      'IP-CIDR6,fd7a:115c:a1e9::/48,Tailscale,no-resolve',
+      'IP-CIDR6,fd7a:115c:a1e0::/48,Tailscale,no-resolve',
       'DOMAIN-SUFFIX,ts.net,Tailscale',
       'DOMAIN-SUFFIX,home.example,Tailscale',
       'MATCH,DIRECT',

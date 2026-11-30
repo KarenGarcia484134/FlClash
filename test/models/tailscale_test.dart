@@ -59,7 +59,7 @@ void main() {
     );
     expect(rules, [
       'IP-CIDR,100.64.0.0/10,Tailscale,no-resolve',
-      'IP-CIDR6,fd7a:115c:a1e9::/48,Tailscale,no-resolve',
+      'IP-CIDR6,fd7a:115c:a1e0::/48,Tailscale,no-resolve',
       'DOMAIN-SUFFIX,ts.net,Tailscale',
       'DOMAIN-SUFFIX,corp.example,Tailscale',
     ]);
@@ -113,7 +113,7 @@ void main() {
       'magicDnsSuffix': 'tail.ts.net',
       'self': {
         'hostName': 'phone',
-        'ips': ['100.64.0.1', 'fd7a:115c:a1e9::1'],
+        'ips': ['100.64.0.1', 'fd7a:115c:a1e0::1'],
         'online': true,
       },
       'peers': [
@@ -128,7 +128,7 @@ void main() {
       ],
     });
     expect(status.self!.ipv4, '100.64.0.1');
-    expect(status.self!.ipv6, 'fd7a:115c:a1e9::1');
+    expect(status.self!.ipv6, 'fd7a:115c:a1e0::1');
     final peer = status.peers.single;
     expect(peer.shortDnsName, 'nas.tail.ts.net');
     expect(peer.exitNodeOption, isTrue);
@@ -141,7 +141,7 @@ void main() {
     final conditions = tailscalePeerConditions(
       const TailscalePeer(
         dnsName: 'nas.tail.ts.net.',
-        ips: ['100.64.0.2', 'fd7a:115c:a1e9::2'],
+        ips: ['100.64.0.2', 'fd7a:115c:a1e0::2'],
       ),
     );
     expect(conditions.map((item) => item.ruleAction), [
@@ -150,7 +150,7 @@ void main() {
       RuleAction.IP_CIDR6,
     ]);
     expect(conditions[1].values, ['100.64.0.2/32']);
-    expect(conditions[2].values, ['fd7a:115c:a1e9::2/128']);
+    expect(conditions[2].values, ['fd7a:115c:a1e0::2/128']);
     expect(conditions.skip(1).every((item) => item.noResolve), isTrue);
     final rule = CustomRouting(
       id: 1,
@@ -159,7 +159,7 @@ void main() {
     ).toRule();
     expect(rule, contains('DOMAIN,nas.tail.ts.net'));
     expect(rule, contains('IP-CIDR,100.64.0.2/32,no-resolve'));
-    expect(rule, contains('IP-CIDR6,fd7a:115c:a1e9::2/128,no-resolve'));
+    expect(rule, contains('IP-CIDR6,fd7a:115c:a1e0::2/128,no-resolve'));
     expect(rule, startsWith('OR,'));
     expect(rule, endsWith(',Tailscale'));
     expect(
@@ -412,13 +412,13 @@ void main() {
     test('a peer is pinged at its IPv4 address first', () {
       expect(
         tailscalePingTarget(
-          const TailscalePeer(ips: ['fd7a:115c:a1e9::2', '100.64.0.2']),
+          const TailscalePeer(ips: ['fd7a:115c:a1e0::2', '100.64.0.2']),
         ),
         '100.64.0.2',
       );
       expect(
-        tailscalePingTarget(const TailscalePeer(ips: ['fd7a:115c:a1e9::2'])),
-        'fd7a:115c:a1e9::2',
+        tailscalePingTarget(const TailscalePeer(ips: ['fd7a:115c:a1e0::2'])),
+        'fd7a:115c:a1e0::2',
       );
       expect(tailscalePingTarget(const TailscalePeer()), isNull);
     });
@@ -584,7 +584,7 @@ void main() {
   test('exit node values come from peers offering one', () {
     expect(
       tailscaleExitNodeValue(
-        const TailscalePeer(ips: ['fd7a:115c:a1e9::2', '100.64.0.2']),
+        const TailscalePeer(ips: ['fd7a:115c:a1e0::2', '100.64.0.2']),
       ),
       '100.64.0.2',
     );

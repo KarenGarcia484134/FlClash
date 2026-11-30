@@ -13,7 +13,7 @@ const tailscaleBaseProxyName = 'Tailscale';
 
 const tailscaleIpv4Range = '100.64.0.0/10';
 
-const tailscaleIpv6Range = 'fd7a:115c:a1e9::/48';
+const tailscaleIpv6Range = 'fd7a:115c:a1e0::/48';
 
 const tailscaleMagicDnsSuffix = 'ts.net';
 

@@ -20,9 +20,11 @@ import (
 	"github.com/metacubex/tailscale/tailcfg"
 )
 
-// tailscalePing sends one disco ping, which shows whether the path is direct
-// or relayed. A disco ping cannot get through where WireGuard does not run,
-// so a failed one is retried once as TSMP, which only measures the latency.
+const tailscalePingMaxAttempts = 6
+
+var tailscalePingRetryDelay = 750 * time.Millisecond
+var tailscalePingDiscoTimeout = 3 * time.Second
+
 func tailscalePing(ctx context.Context, name, target string) TailscalePingResult {
 	result := TailscalePingResult{Target: target, LatencyMs: -1}
 	ip, err := netip.ParseAddr(target)
@@ -35,21 +37,48 @@ func tailscalePing(ctx context.Context, name, target string) TailscalePingResult
 		result.Error = errTailscaleNodeMissing.Error()
 		return result
 	}
-	res, err := node.Ping(ctx, ip, tailcfg.PingDisco)
-	if (err != nil || res == nil || res.Err != "") && ctx.Err() == nil {
-		if tsmp, tsmpErr := node.Ping(ctx, ip, tailcfg.PingTSMP); tsmpErr == nil && tsmp != nil && tsmp.Err == "" {
-			res, err = tsmp, nil
+	return pingTailscalePeer(ctx, target, ip, node.Ping)
+}
+
+func pingTailscalePeer(ctx context.Context, target string, ip netip.Addr, ping func(context.Context, netip.Addr, tailcfg.PingType) (*ipnstate.PingResult, error)) TailscalePingResult {
+	var lastGood *ipnstate.PingResult
+	for attempt := range tailscalePingMaxAttempts {
+		if attempt > 0 {
+			select {
+			case <-ctx.Done():
+			case <-time.After(tailscalePingRetryDelay):
+			}
+			if ctx.Err() != nil {
+				break
+			}
 		}
+		discoCtx, cancel := context.WithTimeout(ctx, tailscalePingDiscoTimeout)
+		res, err := ping(discoCtx, ip, tailcfg.PingDisco)
+		cancel()
+		if err == nil && res != nil && res.Err == "" {
+			lastGood = res
+			if res.Endpoint != "" {
+				break
+			}
+			continue
+		}
+		if lastGood != nil {
+			break
+		}
+		if ctx.Err() == nil {
+			if tsmp, tsmpErr := ping(ctx, ip, tailcfg.PingTSMP); tsmpErr == nil && tsmp != nil && tsmp.Err == "" {
+				return convertTailscalePing(target, tsmp)
+			}
+		}
+		if err != nil {
+			return TailscalePingResult{Target: target, LatencyMs: -1, Error: err.Error()}
+		}
+		if res == nil {
+			return TailscalePingResult{Target: target, LatencyMs: -1, Error: "empty ping result"}
+		}
+		return convertTailscalePing(target, res)
 	}
-	if err != nil {
-		result.Error = err.Error()
-		return result
-	}
-	if res == nil {
-		result.Error = "empty ping result"
-		return result
-	}
-	return convertTailscalePing(target, res)
+	return convertTailscalePing(target, lastGood)
 }
 
 func convertTailscalePing(target string, res *ipnstate.PingResult) TailscalePingResult {

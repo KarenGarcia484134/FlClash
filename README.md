@@ -61,7 +61,7 @@ Based on [chen08209/FlClash](https://github.com/chen08209/FlClash). Thanks to th
 - **Connection proxy**: Tailscale's own traffic to the control server, DERP relays and peers can go through a chosen group or node, for networks that cannot reach the control server directly
 - Device list: this device's tailnet IPs and every peer's online status, OS and exit-node capability; search and copy IPs
 - One-tap "Add to custom routing": a peer's MagicDNS name and its IPv4 / IPv6 addresses in one OR rule
-- Injects front rules for 100.64.0.0/10, fd7a:115c:a1e9::/48 and ts.net plus MagicDNS resolution; the node's name never clashes with a profile's own proxies
+- Injects front rules for 100.64.0.0/10, fd7a:115c:a1e0::/48 and ts.net plus MagicDNS resolution; the node's name never clashes with a profile's own proxies
 - The login is kept in the app's data directory and the same node survives config reloads; "Log out & reset" clears it
 
 ## Download

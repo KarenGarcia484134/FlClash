@@ -4,15 +4,17 @@ package core
 
 import (
 	"context"
+	"errors"
+	"net/netip"
 	"strings"
+	"testing"
+	"time"
 
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
 	C "github.com/metacubex/mihomo/constant"
-	"net/netip"
-	"testing"
-
 	"github.com/metacubex/tailscale/ipn/ipnstate"
+	"github.com/metacubex/tailscale/tailcfg"
 	"github.com/metacubex/tailscale/types/key"
 )
 
@@ -24,7 +26,7 @@ func TestConvertTailscaleStatus(t *testing.T) {
 		Self:           &ipnstate.PeerStatus{HostName: "me", Online: true},
 		Peer: map[key.NodePublic]*ipnstate.PeerStatus{
 			key.NewNode().Public(): {HostName: "zeta", Online: true, ExitNodeOption: true,
-				TailscaleIPs: []netip.Addr{netip.MustParseAddr("100.64.0.9"), netip.MustParseAddr("fd7a:115c:a1e9::9")}},
+				TailscaleIPs: []netip.Addr{netip.MustParseAddr("100.64.0.9"), netip.MustParseAddr("fd7a:115c:a1e0::9")}},
 			key.NewNode().Public(): {HostName: "alpha", OS: "linux"},
 		},
 	}
@@ -130,6 +132,110 @@ func TestConvertTailscalePing(t *testing.T) {
 	if failed.LatencyMs != -1 || failed.Error != "timeout" {
 		t.Fatalf("failed: %+v", failed)
 	}
+}
+
+func TestPingTailscalePeer(t *testing.T) {
+	delay := tailscalePingRetryDelay
+	tailscalePingRetryDelay = 0
+	t.Cleanup(func() { tailscalePingRetryDelay = delay })
+
+	const target = "fd7a:115c:a1e0::9"
+	const endpoint = "[2001:db8::1]:41641"
+	ip := netip.MustParseAddr(target)
+	type probe struct {
+		kind  tailcfg.PingType
+		reply *ipnstate.PingResult
+		err   error
+	}
+	derp := probe{kind: tailcfg.PingDisco, reply: &ipnstate.PingResult{LatencySeconds: 0.2, DERPRegionID: 11}}
+	lastDERP := probe{kind: tailcfg.PingDisco, reply: &ipnstate.PingResult{LatencySeconds: 0.15, DERPRegionID: 11}}
+	direct := probe{kind: tailcfg.PingDisco, reply: &ipnstate.PingResult{LatencySeconds: 0.01, Endpoint: endpoint}}
+	tsmp := probe{kind: tailcfg.PingTSMP, reply: &ipnstate.PingResult{LatencySeconds: 0.02}}
+	for _, tt := range []struct {
+		name   string
+		probes []probe
+		want   TailscalePingResult
+	}{
+		{
+			name:   "upgrades to direct IPv6",
+			probes: []probe{derp, derp, direct},
+			want:   TailscalePingResult{Target: target, LatencyMs: 10, Endpoint: endpoint},
+		},
+		{
+			name:   "returns the last DERP reply",
+			probes: []probe{derp, derp, derp, derp, derp, lastDERP},
+			want:   TailscalePingResult{Target: target, LatencyMs: 150, DERPID: 11},
+		},
+		{
+			name:   "falls back to TSMP after the first failure",
+			probes: []probe{{kind: tailcfg.PingDisco, reply: &ipnstate.PingResult{Err: "disco failed"}}, tsmp},
+			want:   TailscalePingResult{Target: target, LatencyMs: 20},
+		},
+		{
+			name:   "keeps the good DERP reply after a failure",
+			probes: []probe{derp, {kind: tailcfg.PingDisco, err: errors.New("disco failed")}},
+			want:   TailscalePingResult{Target: target, LatencyMs: 200, DERPID: 11},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			calls := 0
+			got := pingTailscalePeer(t.Context(), target, ip, func(_ context.Context, _ netip.Addr, kind tailcfg.PingType) (*ipnstate.PingResult, error) {
+				if calls >= len(tt.probes) || kind != tt.probes[calls].kind {
+					t.Fatalf("unexpected probe %d: %v", calls+1, kind)
+				}
+				probe := tt.probes[calls]
+				calls++
+				return probe.reply, probe.err
+			})
+			if calls != len(tt.probes) || got != tt.want {
+				t.Fatalf("got %+v after %d probes, want %+v after %d", got, calls, tt.want, len(tt.probes))
+			}
+		})
+	}
+
+	t.Run("falls back to TSMP after a Disco timeout", func(t *testing.T) {
+		timeout := tailscalePingDiscoTimeout
+		tailscalePingDiscoTimeout = 20 * time.Millisecond
+		t.Cleanup(func() { tailscalePingDiscoTimeout = timeout })
+
+		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+		defer cancel()
+		calls := 0
+		got := pingTailscalePeer(ctx, target, ip, func(probeCtx context.Context, _ netip.Addr, kind tailcfg.PingType) (*ipnstate.PingResult, error) {
+			calls++
+			switch {
+			case calls == 1 && kind == tailcfg.PingDisco:
+				<-probeCtx.Done()
+				return nil, probeCtx.Err()
+			case calls == 2 && kind == tailcfg.PingTSMP && probeCtx.Err() == nil:
+				return tsmp.reply, nil
+			default:
+				t.Fatalf("unexpected probe %d: %v (%v)", calls, kind, probeCtx.Err())
+				return nil, nil
+			}
+		})
+		want := TailscalePingResult{Target: target, LatencyMs: 20}
+		if got != want {
+			t.Fatalf("got %+v, want %+v", got, want)
+		}
+	})
+
+	t.Run("skips TSMP when the parent is canceled during Disco", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		got := pingTailscalePeer(ctx, target, ip, func(probeCtx context.Context, _ netip.Addr, kind tailcfg.PingType) (*ipnstate.PingResult, error) {
+			if kind != tailcfg.PingDisco {
+				t.Fatalf("unexpected probe: %v", kind)
+			}
+			cancel()
+			<-probeCtx.Done()
+			return nil, probeCtx.Err()
+		})
+		want := TailscalePingResult{Target: target, LatencyMs: -1, Error: context.Canceled.Error()}
+		if got != want {
+			t.Fatalf("got %+v, want %+v", got, want)
+		}
+	})
 }
 
 func TestTailscalePingKeepsTargetOrder(t *testing.T) {

@@ -23,7 +23,7 @@ const _running = TailscaleNetStatus(
     TailscalePeer(
       id: 'b',
       hostName: 'pc',
-      ips: ['100.64.0.3', 'fd7a:115c:a1e9::3'],
+      ips: ['100.64.0.3', 'fd7a:115c:a1e0::3'],
       online: true,
     ),
     TailscalePeer(id: 'c', hostName: 'old', ips: ['100.64.0.4']),

@@ -426,7 +426,7 @@ abstract class CoreHandlerInterface {
     List<String> targets,
   ) async {
     final batches = (targets.length + 7) ~/ 8;
-    final seconds = batches * 5 + 10;
+    final seconds = batches * 8 + 10;
     final data = await _call(
       CoreMethod.tailscalePing,
       arguments: {'name': name, 'targets': targets},

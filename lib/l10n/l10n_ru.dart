@@ -4352,7 +4352,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tailscaleDesc =>
-      'Добавляет узел Tailscale во все профили и направляет на него адреса tailnet (100.64.0.0/10, fd7a:115c:a1e9::/48) и имена MagicDNS раньше всех правил. Применяется при выходе со страницы.';
+      'Добавляет узел Tailscale во все профили и направляет на него адреса tailnet (100.64.0.0/10, fd7a:115c:a1e0::/48) и имена MagicDNS раньше всех правил. Применяется при выходе со страницы.';
 
   @override
   String get tailscaleNode => 'Узел';

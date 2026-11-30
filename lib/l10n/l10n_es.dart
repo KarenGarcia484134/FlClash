@@ -4402,7 +4402,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tailscaleDesc =>
-      'Adds a Tailscale node to every profile and sends tailnet addresses (100.64.0.0/10, fd7a:115c:a1e9::/48) and MagicDNS names to it, ahead of all other rules. Changes apply when you leave this page.';
+      'Adds a Tailscale node to every profile and sends tailnet addresses (100.64.0.0/10, fd7a:115c:a1e0::/48) and MagicDNS names to it, ahead of all other rules. Changes apply when you leave this page.';
 
   @override
   String get tailscaleNode => 'Node';

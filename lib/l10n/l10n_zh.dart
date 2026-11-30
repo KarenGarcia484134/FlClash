@@ -4100,7 +4100,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tailscaleDesc =>
-      '为所有配置加入一个 Tailscale 节点，并把 tailnet 地址（100.64.0.0/10、fd7a:115c:a1e9::/48）和 MagicDNS 域名优先路由到它，排在所有规则之前。离开本页时生效。';
+      '为所有配置加入一个 Tailscale 节点，并把 tailnet 地址（100.64.0.0/10、fd7a:115c:a1e0::/48）和 MagicDNS 域名优先路由到它，排在所有规则之前。离开本页时生效。';
 
   @override
   String get tailscaleNode => '节点';

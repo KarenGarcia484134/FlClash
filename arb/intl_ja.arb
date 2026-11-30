@@ -1255,7 +1255,7 @@
   "routingConditionsEmptyTip": "値のある条件を 1 つ以上追加してください",
   "routingTargetEmptyTip": "出口を選択してください",
   "currentExtendMode": "現在の拡張モード：{mode}",
-  "tailscaleDesc": "すべてのプロファイルに Tailscale ノードを追加し、tailnet のアドレス（100.64.0.0/10、fd7a:115c:a1e9::/48）と MagicDNS 名を他のすべてのルールより先にそこへ送ります。このページを離れると適用されます。",
+  "tailscaleDesc": "すべてのプロファイルに Tailscale ノードを追加し、tailnet のアドレス（100.64.0.0/10、fd7a:115c:a1e0::/48）と MagicDNS 名を他のすべてのルールより先にそこへ送ります。このページを離れると適用されます。",
   "tailscaleNode": "ノード",
   "tailscaleHostname": "ホスト名",
   "tailscaleAuthKey": "認証キー",

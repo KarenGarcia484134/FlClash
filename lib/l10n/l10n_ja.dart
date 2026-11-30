@@ -4148,7 +4148,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tailscaleDesc =>
-      'すべてのプロファイルに Tailscale ノードを追加し、tailnet のアドレス（100.64.0.0/10、fd7a:115c:a1e9::/48）と MagicDNS 名を他のすべてのルールより先にそこへ送ります。このページを離れると適用されます。';
+      'すべてのプロファイルに Tailscale ノードを追加し、tailnet のアドレス（100.64.0.0/10、fd7a:115c:a1e0::/48）と MagicDNS 名を他のすべてのルールより先にそこへ送ります。このページを離れると適用されます。';
 
   @override
   String get tailscaleNode => 'ノード';

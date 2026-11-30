@@ -69,7 +69,7 @@ var errTailscaleNodeMissing = errors.New("tailscale node not found")
 const (
 	tailscaleStatusTimeout = 15 * time.Second
 	tailscaleSettleTimeout = 10 * time.Second
-	tailscalePingTimeout   = 5 * time.Second
+	tailscalePingTimeout   = 8 * time.Second
 	tailscalePingParallel  = 8
 )
 
