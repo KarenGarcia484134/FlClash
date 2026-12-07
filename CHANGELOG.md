@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.37 (2026-12-07)
+
+**Features**
+
+- **dashboard** Allow selecting a proxy group for outbound IP checks (6f3c4cf)
+
 ## v0.9.36 (2026-11-30)
 
 **Bug Fixes**
