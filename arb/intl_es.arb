@@ -790,6 +790,8 @@
   "installedAppsPermissionDesc": "Este sistema oculta la lista de apps instaladas hasta que se concede el permiso. Autorízalo para configurar el proxy por app.",
   "installedAppsPermissionDeniedMessage": "Se denegó el permiso de lista de apps, por lo que no se pueden mostrar las apps instaladas. Concédelo manualmente en los ajustes del sistema.",
   "outboundIp": "IP de salida",
+  "outboundIpGroup": "Grupo de IP de salida",
+  "followRules": "Seguir las reglas",
   "ipAddress": "Dirección IP",
   "ipQualityLevel": "Nivel",
   "ipQualityGood": "Buena",

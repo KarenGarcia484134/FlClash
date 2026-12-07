@@ -2600,6 +2600,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get outboundIp => '아웃바운드 IP';
 
   @override
+  String get outboundIpGroup => '아웃바운드 IP 그룹';
+
+  @override
+  String get followRules => '규칙 따르기';
+
+  @override
   String get ipAddress => 'IP 주소';
 
   @override

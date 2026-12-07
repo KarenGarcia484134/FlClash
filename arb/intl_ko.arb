@@ -790,6 +790,8 @@
   "installedAppsPermissionDesc": "이 시스템은 권한을 허용하기 전까지 설치된 앱 목록을 숨깁니다. 앱별 프록시를 구성하려면 권한을 허용하세요.",
   "installedAppsPermissionDeniedMessage": "앱 목록 권한이 거부되어 설치된 앱을 표시할 수 없습니다. 시스템 설정에서 직접 허용해 주세요.",
   "outboundIp": "아웃바운드 IP",
+  "outboundIpGroup": "아웃바운드 IP 그룹",
+  "followRules": "규칙 따르기",
   "ipAddress": "IP 주소",
   "ipQualityLevel": "등급",
   "ipQualityGood": "양호",

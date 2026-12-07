@@ -2551,6 +2551,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get outboundIp => 'アウトバウンド IP';
 
   @override
+  String get outboundIpGroup => 'アウトバウンド IP のグループ';
+
+  @override
+  String get followRules => 'ルールに従う';
+
+  @override
   String get ipAddress => 'IP アドレス';
 
   @override

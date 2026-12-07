@@ -129,6 +129,24 @@ class BackupAction extends _$BackupAction {
     await _clearReplacedProviderCaches(previousProviders);
     await _clearOutdatedCompiledRuleSets(data.clashProviders);
     if (config == null) {
+      if (isOverride) {
+        final keptIds = {
+          for (final id in await database.profilesDao.ids().get()) '$id',
+        };
+        final saved = ref.read(appSettingProvider).outboundIpGroups;
+        if (saved.keys.any((key) => !keptIds.contains(key))) {
+          ref
+              .read(appSettingProvider.notifier)
+              .update(
+                (state) => state.copyWith(
+                  outboundIpGroups: {
+                    for (final entry in state.outboundIpGroups.entries)
+                      if (keptIds.contains(entry.key)) entry.key: entry.value,
+                  },
+                ),
+              );
+        }
+      }
       await _restoreMitmModules();
       _reapplyAfterRestore(previousProfileId);
       return;

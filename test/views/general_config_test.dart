@@ -125,4 +125,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(config().testUrl, 'https://probe.test/204');
   });
+
+  testWidgets('picks and resets the outbound IP group per profile', (
+    tester,
+  ) async {
+    container.read(currentProfileIdProvider.notifier).value = 42;
+    container.read(groupsProvider.notifier).value = const [
+      Group(type: GroupType.Selector, name: 'GLOBAL', hidden: true),
+      Group(type: GroupType.Selector, name: 'Proxy', now: 'HK-01'),
+      Group(type: GroupType.URLTest, name: 'Streaming', now: 'JP-02'),
+    ];
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+
+    expect(find.text(l.outboundIpGroup), findsOneWidget);
+    expect(find.text(l.followRules), findsOneWidget);
+
+    await tester.tap(find.text(l.outboundIpGroup));
+    await tester.pumpAndSettle();
+
+    expect(find.text('GLOBAL'), findsNothing);
+    expect(find.text('Proxy'), findsOneWidget);
+    expect(find.text('Selector → HK-01'), findsOneWidget);
+    expect(find.text('Streaming'), findsOneWidget);
+
+    await tester.tap(find.text('Proxy'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appSettingProvider).outboundIpGroups, {
+      '42': 'Proxy',
+    });
+    expect(find.text('Proxy'), findsOneWidget);
+
+    await tester.tap(find.text(l.outboundIpGroup));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.followRules));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appSettingProvider).outboundIpGroups, isEmpty);
+    expect(find.text(l.followRules), findsOneWidget);
+  });
+
+  testWidgets(
+    'ignores a stale outbound IP group selection after profile swap',
+    (tester) async {
+      container.read(currentProfileIdProvider.notifier).value = 42;
+      container.read(groupsProvider.notifier).value = const [
+        Group(type: GroupType.Selector, name: 'Proxy', now: 'HK-01'),
+      ];
+      await pumpGeneralView(tester);
+      final l = currentAppLocalizations;
+
+      await tester.tap(find.text(l.outboundIpGroup));
+      await tester.pumpAndSettle();
+
+      container.read(currentProfileIdProvider.notifier).value = 99;
+      await tester.tap(find.text('Proxy'));
+      await tester.pumpAndSettle();
+
+      expect(container.read(appSettingProvider).outboundIpGroups, isEmpty);
+    },
+  );
 }

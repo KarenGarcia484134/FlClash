@@ -1,12 +1,40 @@
 import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'app.dart';
+import 'config.dart';
 import 'core.dart';
 import 'route_state.dart';
 import 'routed_probe.dart';
 
 part 'generated/outbound_ip.g.dart';
+
+@riverpod
+String dashboardOutboundIpGroup(Ref ref) {
+  final profileId = ref.watch(currentProfileIdProvider);
+  if (profileId == null) {
+    return routedOutbound;
+  }
+  final configured =
+      ref.watch(
+        appSettingProvider.select(
+          (state) => state.outboundIpGroups['$profileId'],
+        ),
+      ) ??
+      '';
+  if (configured.isEmpty) {
+    return routedOutbound;
+  }
+  final groups = ref.watch(groupsProvider);
+  if (!groups.any(
+    (group) => group.hidden != true && group.name == configured,
+  )) {
+    return routedOutbound;
+  }
+  return configured;
+}
 
 /// Keyed by the outbound a lookup pins: a node name, `DIRECT`, or
 /// [routedOutbound] for whatever the rules pick right now.

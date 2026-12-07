@@ -1,9 +1,11 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
@@ -46,6 +48,90 @@ class DelayTestTimeoutItem extends ConsumerWidget {
       onChanged: (ref, value) => ref
           .read(appSettingProvider.notifier)
           .update((state) => state.copyWith(delayTestTimeout: value)),
+    );
+  }
+}
+
+class OutboundIpGroupItem extends ConsumerWidget {
+  const OutboundIpGroupItem({super.key});
+
+  Future<void> _pickGroup(
+    BuildContext context,
+    WidgetRef ref,
+    int profileId,
+  ) async {
+    final appLocalizations = context.appLocalizations;
+    final groups = [
+      for (final group in ref.read(groupsProvider))
+        if (group.hidden != true) group,
+    ];
+    final subtitles = <String, String>{};
+    for (final group in groups) {
+      final now = ref
+          .read(realSelectedProxyStateProvider(group.name))
+          .proxyName;
+      final type = group.type.name;
+      subtitles[group.name] = now.isEmpty || now == group.name
+          ? type
+          : '$type → $now';
+    }
+    final selected = await showSheet<String>(
+      context: context,
+      builder: (context) => SelectionSheet<String>(
+        title: appLocalizations.outboundIpGroup,
+        sections: [
+          const SelectionSection(items: [routedOutbound]),
+          if (groups.isNotEmpty)
+            SelectionSection(
+              label: appLocalizations.proxyGroup,
+              items: [for (final group in groups) group.name],
+              subtitleBuilder: (_, name) => subtitles[name],
+            ),
+        ],
+        labelBuilder: (item) =>
+            item == routedOutbound ? appLocalizations.followRules : item,
+        selectedOf: (sheetRef) =>
+            sheetRef.watch(dashboardOutboundIpGroupProvider),
+        onSelected: (item) => Navigator.of(context).pop(item),
+      ),
+    );
+    if (selected == null || !context.mounted) {
+      return;
+    }
+    if (ref.read(currentProfileIdProvider) != profileId) {
+      return;
+    }
+    if (selected.isNotEmpty &&
+        !ref
+            .read(groupsProvider)
+            .any((group) => group.hidden != true && group.name == selected)) {
+      return;
+    }
+    final profileKey = '$profileId';
+    ref.read(appSettingProvider.notifier).update((state) {
+      final next = Map<String, String>.from(state.outboundIpGroups);
+      if (selected.isEmpty) {
+        next.remove(profileKey);
+      } else {
+        next[profileKey] = selected;
+      }
+      return state.copyWith(outboundIpGroups: next);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final profileId = ref.watch(currentProfileIdProvider);
+    final selected = ref.watch(dashboardOutboundIpGroupProvider);
+    return ListItem(
+      title: Text(appLocalizations.outboundIpGroup),
+      subtitle: Text(
+        selected.isEmpty ? appLocalizations.followRules : selected,
+      ),
+      onTap: profileId == null
+          ? null
+          : () => _pickGroup(context, ref, profileId),
     );
   }
 }
@@ -313,6 +399,7 @@ class GeneralView extends ConsumerWidget {
   List<Widget> _connectionItems() {
     return [
       const DelayTestTimeoutItem(),
+      const OutboundIpGroupItem(),
       _clashToggle(
         title: (l) => l.alwaysFindProcess,
         select: (state) => state.findProcessMode == FindProcessMode.always,

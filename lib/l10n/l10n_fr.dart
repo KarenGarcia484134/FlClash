@@ -2708,6 +2708,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get outboundIp => 'IP sortante';
 
   @override
+  String get outboundIpGroup => 'Groupe d’IP sortante';
+
+  @override
+  String get followRules => 'Suivre les règles';
+
+  @override
   String get ipAddress => 'Adresse IP';
 
   @override

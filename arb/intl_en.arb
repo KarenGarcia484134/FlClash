@@ -882,6 +882,8 @@
   "installedAppsPermissionDesc": "This system hides the installed app list until the permission is granted. Authorize it to configure the per-app proxy.",
   "installedAppsPermissionDeniedMessage": "The app list permission was denied, so installed apps cannot be listed. Please grant it manually in system settings.",
   "outboundIp": "Outbound IP",
+  "outboundIpGroup": "Outbound IP group",
+  "followRules": "Follow rules",
   "ipAddress": "IP address",
   "ipQualityLevel": "Level",
   "ipQualityGood": "Good",

@@ -533,6 +533,79 @@ void main() {
       await tester.pump(commonDuration);
       expect(find.text('Check failed'), findsOneWidget);
     });
+
+    testWidgets(
+      'probes the configured group while proxied and falls back to direct when stopped',
+      (tester) async {
+        final core = _MockCore();
+        final asked = <String>[];
+        when(() => core.outboundIp(any())).thenAnswer((invocation) async {
+          final params =
+              invocation.positionalArguments.single as OutboundIpParams;
+          asked.add(params.proxyName);
+          final ip = switch (params.proxyName) {
+            'Proxy' => '198.51.100.1',
+            'Japan' => '198.51.100.2',
+            _ => _ip,
+          };
+          return OutboundIpResult(
+            url: 'https://www.cloudflare.com/cdn-cgi/trace',
+            body: 'ip=$ip\nloc=GB\n',
+            coreEpoch: 1,
+            routeVersion: 1,
+          );
+        });
+        await tester.pumpWidget(_probingApp(core));
+        final container = containerOf(tester);
+        container.read(currentProfileIdProvider.notifier).value = _profile.id;
+        container.read(groupsProvider.notifier).value = const [
+          Group(type: GroupType.Selector, name: 'Proxy'),
+          Group(type: GroupType.URLTest, name: 'Japan'),
+        ];
+        container
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) =>
+                  state.copyWith(outboundIpGroups: {'${_profile.id}': 'Proxy'}),
+            );
+        await tester.pump();
+        await tester.pump(commonDuration);
+
+        expect(asked, [directOutbound]);
+        expect(find.text(_ip), findsOneWidget);
+        expect(find.text('Proxy'), findsNothing);
+
+        await startProxy(tester);
+        await tester.pump(commonDuration);
+
+        expect(asked, [directOutbound, 'Proxy']);
+        expect(find.text('198.51.100.1'), findsOneWidget);
+        expect(find.text('Proxy'), findsOneWidget);
+
+        container
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) =>
+                  state.copyWith(outboundIpGroups: {'${_profile.id}': 'Japan'}),
+            );
+        await tester.pump();
+        await tester.pump(commonDuration);
+
+        expect(asked, [directOutbound, 'Proxy', 'Japan']);
+        expect(find.text('198.51.100.2'), findsOneWidget);
+        expect(find.text('Japan'), findsOneWidget);
+        expect(find.text('Proxy'), findsNothing);
+
+        container.read(runTimeProvider.notifier).value = null;
+        await tester.pump();
+        await tester.pump(probeMoveSettleDuration);
+        await tester.pump(commonDuration);
+
+        expect(asked.last, directOutbound);
+        expect(find.text(_ip), findsOneWidget);
+        expect(find.text('Japan'), findsNothing);
+      },
+    );
   });
 
   group('the start button', () {

@@ -2685,6 +2685,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get outboundIp => 'Исходящий IP';
 
   @override
+  String get outboundIpGroup => 'Группа для исходящего IP';
+
+  @override
+  String get followRules => 'По правилам';
+
+  @override
   String get ipAddress => 'IP-адрес';
 
   @override

@@ -42,21 +42,36 @@ class CurrentOutboundCard extends ConsumerStatefulWidget {
 
 class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
   late final OutboundIpProbe _probe;
+  String? _watchedTarget;
 
   @override
   void initState() {
     super.initState();
-    _probe = ref.read(outboundIpProbeProvider.notifier)..watch(routedOutbound);
+    _probe = ref.read(outboundIpProbeProvider.notifier);
   }
 
   @override
   void dispose() {
-    _probe.unwatch(routedOutbound);
+    _watchTarget(null);
     super.dispose();
   }
 
-  void _refresh(String? ip) {
-    _probe.refresh(const [routedOutbound]);
+  void _watchTarget(String? target) {
+    final previous = _watchedTarget;
+    if (target == previous) {
+      return;
+    }
+    _watchedTarget = target;
+    if (target != null) {
+      _probe.watch(target);
+    }
+    if (previous != null) {
+      _probe.unwatch(previous);
+    }
+  }
+
+  void _refresh(String target, String? ip) {
+    _probe.refresh([target]);
     if (ip != null && ref.read(ipQualityProvider(ip)).hasError) {
       ref.invalidate(ipQualityProvider(ip));
     }
@@ -72,8 +87,14 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
     final suspended = isStart && ref.watch(suspendProvider);
     final rootAccess =
         rsFeature && (ref.watch(rootAccessProvider).value ?? false);
+    final proxied = ref.watch(
+      routeTrackerProvider.select((state) => state.proxied),
+    );
+    final configuredGroup = ref.watch(dashboardOutboundIpGroupProvider);
+    final target = proxied ? configuredGroup : routedOutbound;
+    _watchTarget(target);
     final entry = ref.watch(
-      outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
+      outboundIpProbeProvider.select((state) => state.entryOf(target)),
     );
     final ipInfo = entry.value;
     final phase = entry.phase;
@@ -170,6 +191,8 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                             tone: chipTone,
                             dot: isStart,
                           ),
+                          if (target.isNotEmpty)
+                            Flexible(child: DashboardChip(label: target)),
                         ],
                       ),
                       SizedBox(height: metrics.ipTop),
@@ -178,7 +201,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                         failed: failed,
                         loading: loading,
                         checking: phase == ProbePhase.probing || qualityLoading,
-                        onRefresh: () => _refresh(ipInfo?.ip),
+                        onRefresh: () => _refresh(target, ipInfo?.ip),
                         quality: quality,
                         active: isStart,
                         metrics: metrics,

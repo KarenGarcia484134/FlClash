@@ -2530,6 +2530,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get outboundIp => '出站 IP';
 
   @override
+  String get outboundIpGroup => '出站 IP 检测分组';
+
+  @override
+  String get followRules => '跟随规则';
+
+  @override
   String get ipAddress => 'IP 地址';
 
   @override

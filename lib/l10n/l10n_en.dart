@@ -2673,6 +2673,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outboundIp => 'Outbound IP';
 
   @override
+  String get outboundIpGroup => 'Outbound IP group';
+
+  @override
+  String get followRules => 'Follow rules';
+
+  @override
   String get ipAddress => 'IP address';
 
   @override

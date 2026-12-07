@@ -41,6 +41,14 @@ class ProfilesAction extends _$ProfilesAction {
     await ref.read(profilesProvider.notifier).del(id);
     await clearEffect(id);
     ref.read(dialerProxySettingProvider.notifier).clear(id);
+    final profileKey = '$id';
+    if (ref.read(appSettingProvider).outboundIpGroups.containsKey(profileKey)) {
+      ref.read(appSettingProvider.notifier).update((state) {
+        final groups = Map<String, String>.from(state.outboundIpGroups)
+          ..remove(profileKey);
+        return state.copyWith(outboundIpGroups: groups);
+      });
+    }
     final currentProfileId = ref.read(currentProfileIdProvider);
     if (currentProfileId == id) {
       final profiles = ref.read(profilesProvider);

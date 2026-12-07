@@ -790,6 +790,8 @@
   "installedAppsPermissionDesc": "このシステムでは、許可するまでインストール済みアプリの一覧が提供されません。許可すると、アプリごとのプロキシを設定できます。",
   "installedAppsPermissionDeniedMessage": "アプリ一覧の権限が拒否されたため、インストール済みアプリを取得できません。システム設定から手動で許可してください。",
   "outboundIp": "アウトバウンド IP",
+  "outboundIpGroup": "アウトバウンド IP のグループ",
+  "followRules": "ルールに従う",
   "ipAddress": "IP アドレス",
   "ipQualityLevel": "レベル",
   "ipQualityGood": "良好",

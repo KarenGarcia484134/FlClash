@@ -2709,6 +2709,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outboundIp => 'IP de salida';
 
   @override
+  String get outboundIpGroup => 'Grupo de IP de salida';
+
+  @override
+  String get followRules => 'Seguir las reglas';
+
+  @override
   String get ipAddress => 'Dirección IP';
 
   @override

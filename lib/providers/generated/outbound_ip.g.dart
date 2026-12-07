@@ -8,6 +8,49 @@ part of '../outbound_ip.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+
+@ProviderFor(dashboardOutboundIpGroup)
+final dashboardOutboundIpGroupProvider = DashboardOutboundIpGroupProvider._();
+
+final class DashboardOutboundIpGroupProvider
+    extends $FunctionalProvider<String, String, String>
+    with $Provider<String> {
+  DashboardOutboundIpGroupProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dashboardOutboundIpGroupProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dashboardOutboundIpGroupHash();
+
+  @$internal
+  @override
+  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String create(Ref ref) {
+    return dashboardOutboundIpGroup(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String>(value),
+    );
+  }
+}
+
+String _$dashboardOutboundIpGroupHash() =>
+    r'371fdb531f9ee8b04e9c65a3b4d6c45754bcd046';
+
 /// Keyed by the outbound a lookup pins: a node name, `DIRECT`, or
 /// [routedOutbound] for whatever the rules pick right now.
 

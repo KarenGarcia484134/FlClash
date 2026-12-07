@@ -4854,6 +4854,18 @@ abstract class AppLocalizations {
   /// **'Outbound IP'**
   String get outboundIp;
 
+  /// No description provided for @outboundIpGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound IP group'**
+  String get outboundIpGroup;
+
+  /// No description provided for @followRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow rules'**
+  String get followRules;
+
   /// No description provided for @ipAddress.
   ///
   /// In en, this message translates to:
