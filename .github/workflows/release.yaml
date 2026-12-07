@@ -133,6 +133,7 @@ jobs:
             services/helper
             plugins/rust_api/rust
           cache-directories: .dart_tool/hooks_runner
+          save-if: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
       - name: Setup Java
         if: steps.gate.outputs.skip != 'true' && matrix.platform == 'android'
