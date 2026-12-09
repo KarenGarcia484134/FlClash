@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.39 (2026-12-09)
+
+**Features**
+
+- **proxies** Add STUN UDP and NAT type check to node info (a7a7ea1)
+
 ## v0.9.38 (2026-12-09)
 
 **Features**
@@ -356,6 +362,221 @@ Internal improvements only.
 - **core** Tailscale 登录事件不再被日志级别过滤 (40be226)
 - **android** 安装包同时使用 v1+v2+v3 签名，兼容更多设备 (62d1096)
 - 正式版不再显示 PRE 角标 (a2d185a)
+
+## v0.9.5 (2026-11-26)
+
+**Features**
+
+- **about** Icons for the update settings on the About page (1951468)
+- **window** Pause live updates on desktop while the screen is asleep or locked (0981835)
+- **update** Install macOS updates from inside the app (73a0182)
+- **requests** Pick a request list's status from a menu with counts, and read each record as one line with its labels after it (2d1126f)
+- **proxies** Proxy groups unfold smoothly as one block (94288d7)
+- **requests** Status filters on the request lists say when they have nothing instead of showing no search results (617223a)
+- **connection** Larger status filters above the request lists (bf6c3c2)
+- **connection** Connection, request, DNS, outbound IP and log details use smaller text with more room (a27fab5)
+- **prism_ui** List rows follow a smaller text size, as they already did a larger one (83214b6)
+- **prism_ui** The phone tab bar spaces five tabs and sets out icons and labels as iOS does (219bc95)
+- **navigation** On phones, Requests joins the tab bar while HTTP capture is on (32e40e4)
+- **about** The automatic update check and the update channel moved from General settings to the About page (7b97a68)
+- **logs** Filter logs from a button beside search (0db670d)
+- **logs** Set the log level from the Logs page (ef7dc6e)
+- **requests** Connections become Requests: connections by minute with All, Active and Failed counts, conditions on app, exit, rule or protocol, a timeline for each connection, DNS queries, segments that keep their place, and new rows held under a desktop pointer (9c931f7)
+- **update** Choose between stable and prerelease updates in the settings (562e11f)
+- **ui** Lists and cards share one set of margins, so rows line up across pages (8fc8909)
+- **dashboard** The dashboard's outbound mode card is titled Outbound, leaving its mode buttons more room (0eb1e11)
+- **ui** Grouped lists match iOS 27: row heights, margins, corners and section spacing (79d5a59)
+- **logs** On desktop, Logs moves from the sidebar into Tools (46522eb)
+- **connections** Connections on macOS, Windows and Linux show the icon of the app that made them (888a1df)
+- **navigation** Requests sits right after Proxies in the desktop sidebar (f18f92e)
+- **connections** Connections that failed to connect now show in the requests list, with the reason (8736f48)
+- **update** When an update has no file to download, the app opens the release page to download it by hand (afe7136)
+
+**Bug Fixes**
+
+- **ui** Even spacing for the update settings on the About page and a rounder, larger delay test icon on proxy cards (0105a4f)
+- **prism_ui** Navigation bar tabs fit their titles, and a tap near a tab's edge selects it (4abbd15)
+- **dashboard** Live connections on the dashboard open on the active ones (8682368)
+- **rules** The rule type picker shows rule types as profiles write them, and rule search finds a rule by that name, such as DOMAIN-KEYWORD (da96bd0)
+- **rules** Rule lists show rule types as profiles write them, such as DOMAIN-KEYWORD instead of DOMAIN_KEYWORD (9b01010)
+- **prism_ui** Cap the five-destination dock at the widest iPhone's row (6df8325)
+- **update** The prerelease update check finds the newest release behind many releases of other lines, and the update card names the installed prerelease, not only its X.Y.Z (14e87f4)
+- **core** A stop whose answer is lost with the connection to the core no longer turns the proxy back on when the core comes back (06643c3)
+- **setup** Restarting the core with TUN on no longer hangs when it has to ask for authorization again (932826b)
+- **core** On desktop, a restart asked for while the core is still starting, such as after installing the helper, now restarts it, and the core can start again after a start whose local connection setup hung (f95f0f1)
+- **core** On Android, stopping while the core is still starting no longer leaves it running, and a start that failed while sending settings to the core no longer blocks the next start (7a63bb4)
+- **probes** Space out automatic service rechecks (a588140)
+- **probes** Recheck watched service failures with backoff (fee1b89)
+- **probes** Service checks recover automatically when a chain switches to a working front proxy (1a57072)
+- **setup** Dashboard checks wait for startup to finish when you tap Start as the app opens (fac7b07)
+- **l10n** Shorter descriptions in network, DNS and general settings (18eaaea)
+- **segmented-control** Segmented controls follow the system's reduce motion setting (a47cac5)
+- **connected-button** Screen readers can now switch the dashboard's outbound mode (d45da9d)
+- **scaffold** On wider phones the top bar buttons line up with the list cards below them (21846fc)
+- **scaffold** Opening search puts the cursor in its field even when something else on the page has the focus (e3b13e7)
+- **android** App icons in access control and connections load from the cache instead of being redrawn every day (e3ebcf1)
+- **core** On macOS, connections show the app that opened them again (30817b4)
+- **window** A hidden window no longer takes the foreground from a full-screen game on Windows (6611671)
+- **linux** The Linux window is no longer drawn shifted toward the bottom left on NVIDIA and other drivers without glBlitFramebuffer (0ff56e5)
+- **tray** When the menu bar or tray icon cannot be shown, the log says why (746f7b0)
+- **macos** Intel Macs render with Skia again, fixing the hang at launch on older GPUs (0d3a33f)
+- **dashboard** Service checks show the address Claude and ChatGPT actually saw, not only the node's exit address (b16e2db)
+- **core** Gemini check no longer reports Hong Kong and Macau nodes as unsupported (80a86bc)
+- **core** macOS no longer collects defunct dscacheutil processes each time TUN is turned on or off (e7b017e)
+- **config** The default bypass list no longer skips the proxy for public 172.2* addresses, and the default fake-ip filter names Windows' real connectivity check hosts (80cc61b)
+- **ui** Pages open and close again after the display sleeps or changes (ce13953)
+- **release** Release files drop "dev" from their names, and the website lists every download again (a8c4144)
+
+**Performance**
+
+- **code_forge** Large files open in the editor without a pause (c5c7ef0)
+- **db** Profiles with many rules, groups or proxies open and update without stalling the screen (c8d1e9d)
+- **mitm** The MITM page opens without a stutter the first time (9281e12)
+- **route** Pages that load their data open at once with a spinner instead of pausing before they slide in (b2267cb)
+- **android** Use less battery on Android in the background (7393ea4)
+- **ui** Open list editors and pages over others more smoothly (8eb40a9)
+- **dashboard** Smoother dashboard and tab switches, with one redraw a second while connected (edc6709)
+- **proxies** Smoother proxy pages when switching groups, sorting and scrolling (e21abb4)
+- **prism_ui** Swiping back on phones drops fewer frames (49df9ea)
+
+## v0.9.4 (2026-11-19)
+
+**Features**
+
+- **logs** Open a log's details to select and copy it on a phone (c85bf3a)
+- **resources** Enable automatic resource updates by default (1b2ea11)
+- **ui** Let open rows be disabled and toggle rows carry a subtitle and be disabled (f3df1b6)
+- **profiles** Open scripts and global added rules from the extend page's own rows and bars (e409406)
+- **package** Release files carry the core line and the full version, as in FlClash-dev-0.9.4-windows-amd64-setup.exe (016dc8b)
+- **rules** Added rules can go to custom exits, each set to its own target on the profile's extension page (c8b34f2)
+- **proxy** Bypass <local> by default on new Windows installs (ea458b5)
+- Update the core to mihomo v1.19.34; the config editor completes Snell v6, multi-user shadowsocks listeners and the mieru listener's tcp-idle-timeout (e57e5ac)
+- **dns** Add respect-rules, hosts and cache-algorithm to the DNS overrides (ca2693a)
+- **tun** Set the macOS system DNS through tun.dns-mode native (695bd9e)
+- **dashboard** The dashboard status button shows a count or download progress, and its cards cycle and confirm in place (c6d1b4d)
+- **desktop** Windows and Intel Macs render with Impeller, and the Apple Silicon macOS download no longer carries Intel code (848583d)
+- **dashboard** Gather the core, update and resource statuses into one dashboard button whose cards open like an alert (a89b339)
+- **profiles** Run a profile's extend script and its added rules together (79a6f91)
+- **dashboard** New dashboard icons for service status and proxy groups (aacc062)
+
+**Bug Fixes**
+
+- **connections** Hold an app icon's room while it loads (474920c)
+- **ui** Hold a remote icon's size while it loads and once it shows (6be6fde)
+- **package** Let the deb postrm remove a launcher link that is gone (99bc411)
+- **connections** Connections show the app's icon whenever the app is known (5c5964f)
+- **config** Process rules now match by default; "Always find process" looks up the process of every connection (044f5b5)
+- **mitm** Ask before turning on a module whose file cannot be read (7140e37)
+- **mitm** Refresh trust after a partial certificate installation fails (7801976)
+- **mitm** Ask by the module file and write answers onto the current row (f29013b)
+- **database** Let the v26 upgrade go on past a module file it cannot read (f1623e1)
+- **dashboard** Answer the modules awaiting consent from their card (0a55a31)
+- **mitm** Keep whether a module awaits consent in its row (2d31f10)
+- **mitm** Head a capture that fails to read with its own words (3d05b37)
+- **mitm** Say when a gRPC frame is shown compressed for inflating too far (96b405f)
+- **mitm** Tell a browser that holds the CA without trusting it apart on Linux (57b9b6c)
+- **mitm** Ask before a module never agreed to runs what an update brings (a0eda19)
+- **mitm** Run a module's file deletions one at a time (036f462)
+- **proxies** End a long group tab where its more menu row ends (f124cf6)
+- **ui** Keep long user names on one line beside their row's title (0fdd955)
+- **editor** The editor shows its loading indicator as it opens instead of a blank page (e56d779)
+- **editor** The profile preview and editor opened from a sheet grow it to full height before scrolling (cafc288)
+- **windows** Installing or removing FlClash on Windows no longer closes FlClash rs (fc3e8bb)
+- **config** A mixed port of 0 is replaced by a working port and the app says so (609dfc3)
+- **core** A lost Core connection says so and stops the run instead of showing "core done" (396f2b5)
+- **android** An Android start that the VPN service gives up says why (153a04b)
+- **setup** A start that fails while applying the profile says why (65de33a)
+- **core** The stopped core card says why the core stopped (8298573)
+- **requests** Grouped requests open on the newest group (49becb3)
+- **tools** The tools page no longer opens scrolled to the bottom (b08bcd9)
+- **window** Place the window with the target display's scale (fad47df)
+- **core** Share links of HTTPUpgrade proxies no longer import as WebSocket (47824d4)
+- **window** A macOS window shown from the tray stays on the current Space and a title-bar double click restores it from maximized; a Linux window drag starts from the press or touch that began it (c620dc9)
+- **core,dashboard** Service status and exit IP checks no longer show a failure while the proxy starts, stops or changes network (408aaa9)
+- **android** Reopen WireGuard, Hysteria2 and TUIC links after a network change (b13cf52)
+- **linux** Build the AppImage without a bundled libstdc++ (39a54ac)
+- **config** Write a picked override key as it is, empty included (e1669a6)
+- **core** Protect core sockets opened before the Android VPN (43a7af8)
+- **ui** Open sheets from a sheet as its next page (fa5663f)
+- **ui** Success and warning colors are easier to read and calmer on banners and badges (4f4bff8)
+- **build** Keep this machine's paths out of release binaries (3ddcdf6)
+- **profiles** Fade a profile card's press once the mouse drags off (c1c9332)
+- **core** Open the mixed port without a profile (26747be)
+- **home** The tools page no longer opens scrolled to its end (1a0ab61)
+- **profiles** The profiles page opens on the selected profile without a jump (e750293)
+
+**Performance**
+
+- **connection,core** Rank and sort connections off the UI isolate (19fb1b0)
+- **icons** Proxy and group icons use less memory on screens below 4x (df8b684)
+
+## v0.9.3 (2026-11-04)
+
+**Features**
+
+- **connections** Merged requests and connections; quick edit lists (52b975f)
+- **ui** iOS 27 transitions, press and text selection; smoother pages (bb47f2c)
+- **update** Download and install updates in the app (b8f84b3)
+- **core** One delay test timeout; VPN crash and startup fixes (2a5a42c)
+
+**Bug Fixes**
+
+- **core** Auto-select leaves an unusable first node at once (7d5db7e)
+- **access** Keep selections a filter hides (63aaf6d)
+
+## v0.9.2 (2026-10-24)
+
+**Features**
+
+- **access** Access control state shown in a bar at the bottom (e8aac17)
+- **config** Optional general overrides; settings apply sooner (5d6552d)
+- **dashboard** IP quality cached for 3 days; simpler Android dashboard (8176cce)
+- Update the core to mihomo v1.19.33 (0817c3b)
+- **tray** Colored tray status icons; monochrome option on macOS (bbfafde)
+- **desktop** Sidebar blur; Windows fixes; keeps system proxies FlClash didn't set (6928521)
+- **profiles** Profile QR codes, phone-to-TV links, more proxy fields (eaaf3e3)
+- **proxies** Add proxies to local proxies; adjustable delay test timeout (0f9f89c)
+- **theme** Higher-contrast dark mode and a refreshed app icon (a4fc067)
+- **ui** iOS-style docked search and menus; bar buttons lift on hover (0d98a9d)
+- **ui** iOS-style switches, stretchy sheets, menus and long-press reordering (ae902ed)
+- **ui** Pages scroll under the Android navigation bar (4837fb3)
+- **core** Clear the DNS cache by hand or on network change (09e7e56)
+
+**Bug Fixes**
+
+- **android** Opening the app no longer reloads a running VPN (99b3381)
+
+**Performance**
+
+- **editor** Smoother editor for large files and in sheets (7035edd)
+
+## v0.9.1 (2026-10-17)
+
+**Breaking Changes**
+
+- **network** Desktop TUN keys follow the profile unless picked; changed values carry over (cb08088)
+
+**Features**
+
+- **l10n** French, Spanish and Korean translations (f43755c)
+- **android** No more Firebase analytics or crash reporting (bc72bba)
+- **network** Per-key desktop TUN settings; system proxy and tray fixes (cb08088)
+- **theme** Redesigned theme colors and color styles (5eafd7a)
+- **dashboard** A redesigned dashboard around the current exit (9bd258f)
+- **profiles** Profile-detail resources and include-all in custom groups (0bac500)
+- **proxies** Proxy groups as cards, group tabs as chips (2ea52fd)
+- **views** Sortable tables for connections, requests and DNS (da6fb0a)
+- **ui** Optional two-tier Liquid Glass and slide-to-pick menus (7c9627f)
+- **ui** iOS-style surfaces, alerts and sheets; clearer TV focus (9bd2286)
+
+**Bug Fixes**
+
+- **ui** Fix pasting and Chinese input in text fields (5607f70)
+- **core** Large profiles no longer crash; downloads trust core CAs (5984c16)
+
+**Performance**
+
+- **android** Smoother Android UI while the proxy is busy (2201c19)
 
 ## v0.9.0 (2026-10-14)
 
