@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.38",
+      "tag": "v0.9.38",
+      "date": "2026-12-09",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "2e539cb",
+              "scope": "ip-quality",
+              "text": "Integrate dklyIPdatabase lookup in status card and node info"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.37",
       "tag": "v0.9.37",
       "date": "2026-12-07",

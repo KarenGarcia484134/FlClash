@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.38 (2026-12-09)
+
+**Features**
+
+- **ip-quality** Integrate dklyIPdatabase lookup in status card and node info (2e539cb)
+
 ## v0.9.37 (2026-12-07)
 
 **Features**
