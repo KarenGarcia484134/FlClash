@@ -107,6 +107,7 @@ func proxyView(proxy constant.Proxy) any {
 		Name:         proxy.Name(),
 		Type:         proxy.Type().String(),
 		ProviderName: proxy.ProxyInfo().ProviderName,
+		Udp:          proxy.SupportUDP(),
 	}
 	if !isProxyGroupType(proxy.Type()) {
 		return node

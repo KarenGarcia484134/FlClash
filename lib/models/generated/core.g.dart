@@ -874,6 +874,48 @@ Map<String, dynamic> _$ServiceCheckItemToJson(_ServiceCheckItem instance) =>
       'hits': instance.hits,
     };
 
+_UdpProbeParams _$UdpProbeParamsFromJson(Map<String, dynamic> json) =>
+    _UdpProbeParams(
+      proxyName: json['proxy-name'] as String? ?? '',
+      servers:
+          (json['servers'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+      timeout: (json['timeout'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$UdpProbeParamsToJson(_UdpProbeParams instance) =>
+    <String, dynamic>{
+      'proxy-name': instance.proxyName,
+      'servers': instance.servers,
+      'timeout': instance.timeout,
+    };
+
+_UdpProbeResult _$UdpProbeResultFromJson(Map<String, dynamic> json) =>
+    _UdpProbeResult(
+      status: json['status'] as String? ?? '',
+      natType: json['nat-type'] as String? ?? '',
+      mapping: json['mapping'] as String? ?? '',
+      filtering: json['filtering'] as String? ?? '',
+      delay: (json['delay'] as num?)?.toInt() ?? 0,
+      externalAddr: json['external-addr'] as String? ?? '',
+      server: json['server'] as String? ?? '',
+      error: json['error'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$UdpProbeResultToJson(_UdpProbeResult instance) =>
+    <String, dynamic>{
+      'status': instance.status,
+      'nat-type': instance.natType,
+      'mapping': instance.mapping,
+      'filtering': instance.filtering,
+      'delay': instance.delay,
+      'external-addr': instance.externalAddr,
+      'server': instance.server,
+      'error': instance.error,
+    };
+
 _CoreMemoryStats _$CoreMemoryStatsFromJson(Map<String, dynamic> json) =>
     _CoreMemoryStats(
       rss: (json['rss'] as num?)?.toInt() ?? 0,

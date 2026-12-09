@@ -4998,4 +4998,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dklyIpCheckOutbound => 'Check';
+
+  @override
+  String get udpProbeCheck => 'Check';
+
+  @override
+  String get udpProbeSupported => 'Supported';
+
+  @override
+  String get udpProbeDisabled => 'Disabled';
+
+  @override
+  String get udpProbeUnavailable => 'Unavailable';
+
+  @override
+  String get udpProbeTimeout => 'Timed out';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
 }

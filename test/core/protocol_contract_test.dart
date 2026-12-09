@@ -191,6 +191,15 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
         'route-version': 3,
         'held': [true, false],
       },
+      CoreMethod.probeUdp => {
+        'status': 'supported',
+        'nat-type': 'full-cone',
+        'mapping': 'endpoint-independent',
+        'filtering': 'endpoint-independent',
+        'delay': 42,
+        'external-addr': '203.0.113.10:40001',
+        'server': 'stun.voipgate.com:3478',
+      },
       _ => null,
     };
     return model == null ? result : model(result);
@@ -354,6 +363,24 @@ void main() {
     expect(handler.calls[CoreMethod.trafficCurrent], {'only-proxy': true});
     expect(handler.calls[CoreMethod.connectionClose], {'id': 'connection-1'});
     expect(handler.calls[CoreMethod.geoUpdate], {'type': 'GeoIp'});
+  });
+
+  test('probeUdp sends wire arguments and parses NAT result', () async {
+    final handler = _RecordingCoreHandler();
+
+    final res = await handler.probeUdp(
+      const UdpProbeParams(proxyName: 'UK', timeout: 8000),
+    );
+
+    expect(handler.calls[CoreMethod.probeUdp], {
+      'proxy-name': 'UK',
+      'servers': <String>[],
+      'timeout': 8000,
+    });
+    expect(res.status, 'supported');
+    expect(res.natType, 'full-cone');
+    expect(res.delay, 42);
+    expect(res.externalAddr, '203.0.113.10:40001');
   });
 
   test('a list validation reads only the entries the Core refuses', () async {

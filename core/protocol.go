@@ -72,6 +72,7 @@ const (
 
 	probeOutboundIPMethod CoreMethod = "probe.outboundIp"
 	probeServicesMethod   CoreMethod = "probe.services"
+	probeUDPMethod        CoreMethod = "probe.udp"
 
 	tailscaleStatusMethod CoreMethod = "tailscale.status"
 	tailscalePingMethod   CoreMethod = "tailscale.ping"
@@ -317,6 +318,7 @@ type nodeView struct {
 	Name         string `json:"name"`
 	Type         string `json:"type"`
 	ProviderName string `json:"provider-name,omitempty"`
+	Udp          bool   `json:"udp"`
 }
 
 type GeoUpdateStatus struct {

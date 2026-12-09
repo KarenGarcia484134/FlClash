@@ -53,6 +53,7 @@ enum CoreMethod {
   routeCheck('route.check'),
   probeOutboundIp('probe.outboundIp'),
   probeServices('probe.services'),
+  probeUdp('probe.udp'),
   tailscaleStatus('tailscale.status'),
   tailscalePing('tailscale.ping'),
   mitmCertificate('mitm.certificate'),

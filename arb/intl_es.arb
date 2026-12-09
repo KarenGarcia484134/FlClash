@@ -1470,5 +1470,14 @@
   "dklyIpErrorUnavailable": "Servicio temporalmente no disponible",
   "dklyIpErrorShort": "Error dkly",
   "dklyIpPoweredBy": "Datos proporcionados por dklyIPdatabase",
-  "dklyIpCheckOutbound": "Consultar"
+  "dklyIpCheckOutbound": "Consultar",
+  "udpProbeCheck": "Comprobar",
+  "udpProbeSupported": "Compatible",
+  "udpProbeDisabled": "Desactivado",
+  "udpProbeUnavailable": "No disponible",
+  "udpProbeTimeout": "Tiempo agotado",
+  "udpNatFullCone": "Full Cone",
+  "udpNatRestrictedCone": "Restricted Cone",
+  "udpNatPortRestrictedCone": "Port Restricted",
+  "udpNatSymmetric": "Symmetric"
 }

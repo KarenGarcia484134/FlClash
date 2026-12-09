@@ -392,6 +392,15 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  Future<UdpProbeResult> probeUdp(UdpProbeParams params) {
+    return _query(
+      CoreMethod.probeUdp,
+      _model(UdpProbeResult.fromJson),
+      arguments: params.toJson(),
+      timeout: coreGuardFor(params.timeout),
+    );
+  }
+
   /// A Core that cannot answer reports as an error status rather than
   /// throwing, which the Tailscale page polls through.
   Future<TailscaleNetStatus> tailscaleStatus(

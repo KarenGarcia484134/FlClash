@@ -6,6 +6,7 @@ import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
+import 'package:fl_clash/providers/udp_probe.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/node_info.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -235,4 +236,145 @@ void main() {
     expect(find.text('203.0.113.42'), findsNothing);
     expect(qualityCalls, 0);
   });
+
+  testWidgets('a node with udp disabled shows Disabled without running', (
+    tester,
+  ) async {
+    await pump(tester, const Proxy(name: 'HK', type: 'Http', udp: false), {
+      'proxies': <Object>[],
+    });
+    expect(find.byKey(const ValueKey('node-udp-row')), findsOneWidget);
+    expect(find.text('UDP'), findsOneWidget);
+    expect(find.text('Disabled'), findsOneWidget);
+  });
+
+  testWidgets('a group hides the UDP probe row', (tester) async {
+    await pump(tester, const Proxy(name: 'Auto', type: 'Selector'));
+    expect(find.byKey(const ValueKey('node-udp-row')), findsNothing);
+  });
+
+  testWidgets('a running node displays UDP probe check and NAT result', (
+    tester,
+  ) async {
+    final udpContainer = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        runTimeProvider.overrideWithBuild((_, _) => 1),
+        udpProbeProvider.overrideWithBuild(
+          (_, _) => const {
+            'HK': UdpProbeEntry(
+              phase: UdpProbePhase.done,
+              result: UdpProbeResult(
+                status: 'supported',
+                natType: 'full-cone',
+                delay: 48,
+                externalAddr: '203.0.113.10:40001',
+              ),
+            ),
+          },
+        ),
+      ],
+    );
+    addTearDown(udpContainer.dispose);
+    udpContainer.listen(groupsProvider, (_, _) {});
+    udpContainer.read(groupsProvider.notifier).value = const [];
+    globalState.container = udpContainer;
+
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: udpContainer,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: SizedBox.expand(
+            child: NodeInfoView(
+              proxy: const Proxy(name: 'HK', type: 'Vless'),
+              loadConfig: () async => {'proxies': <Object>[]},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('node-udp-row')), findsOneWidget);
+    expect(find.text('Full Cone'), findsOneWidget);
+    expect(find.text('48 ms'), findsOneWidget);
+    expect(find.text('203.0.113.10:40001'), findsOneWidget);
+  });
+
+  testWidgets('tapping Check triggers a UDP probe and shows symmetric result', (
+    tester,
+  ) async {
+    final checked = <String>[];
+    final tapContainer = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        runTimeProvider.overrideWithBuild((_, _) => 1),
+        udpProbeProvider.overrideWith(() => _StubUdpProbe(checked)),
+      ],
+    );
+    addTearDown(tapContainer.dispose);
+    tapContainer.listen(groupsProvider, (_, _) {});
+    tapContainer.read(groupsProvider.notifier).value = const [];
+    globalState.container = tapContainer;
+
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: tapContainer,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: SizedBox.expand(
+            child: NodeInfoView(
+              proxy: const Proxy(name: 'UK', type: 'Vless'),
+              loadConfig: () async => {'proxies': <Object>[]},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('node-udp-row')));
+    await tester.pumpAndSettle();
+
+    expect(checked, ['UK']);
+    expect(find.text('Symmetric'), findsOneWidget);
+    expect(find.text('62 ms'), findsOneWidget);
+  });
+}
+
+class _StubUdpProbe extends UdpProbe {
+  _StubUdpProbe(this.checked);
+
+  final List<String> checked;
+
+  @override
+  Map<String, UdpProbeEntry> build() => const {};
+
+  @override
+  Future<void> check(String proxyName) async {
+    checked.add(proxyName);
+    state = {
+      ...state,
+      proxyName: const UdpProbeEntry(
+        phase: UdpProbePhase.done,
+        result: UdpProbeResult(
+          status: 'supported',
+          natType: 'symmetric',
+          delay: 62,
+        ),
+      ),
+    };
+  }
 }

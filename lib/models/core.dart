@@ -590,6 +590,35 @@ abstract class ServiceCheckItem with _$ServiceCheckItem {
 }
 
 @freezed
+abstract class UdpProbeParams with _$UdpProbeParams {
+  const factory UdpProbeParams({
+    @JsonKey(name: 'proxy-name') @Default('') String proxyName,
+    @Default([]) List<String> servers,
+    required int timeout,
+  }) = _UdpProbeParams;
+
+  factory UdpProbeParams.fromJson(Map<String, Object?> json) =>
+      _$UdpProbeParamsFromJson(json);
+}
+
+@freezed
+abstract class UdpProbeResult with _$UdpProbeResult {
+  const factory UdpProbeResult({
+    @Default('') String status,
+    @JsonKey(name: 'nat-type') @Default('') String natType,
+    @Default('') String mapping,
+    @Default('') String filtering,
+    @Default(0) int delay,
+    @JsonKey(name: 'external-addr') @Default('') String externalAddr,
+    @Default('') String server,
+    @Default('') String error,
+  }) = _UdpProbeResult;
+
+  factory UdpProbeResult.fromJson(Map<String, Object?> json) =>
+      _$UdpProbeResultFromJson(json);
+}
+
+@freezed
 abstract class CoreMemoryStats with _$CoreMemoryStats {
   const factory CoreMemoryStats({
     @Default(0) int rss,

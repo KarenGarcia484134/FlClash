@@ -4725,4 +4725,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dklyIpCheckOutbound => '查询';
+
+  @override
+  String get udpProbeCheck => '检测';
+
+  @override
+  String get udpProbeSupported => '支持';
+
+  @override
+  String get udpProbeDisabled => '未启用';
+
+  @override
+  String get udpProbeUnavailable => '不可用';
+
+  @override
+  String get udpProbeTimeout => '超时';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
 }

@@ -237,6 +237,7 @@ var methodHandlers = map[CoreMethod]methodHandler{
 
 	probeOutboundIPMethod: withArguments(handleOutboundIp),
 	probeServicesMethod:   withArguments(handleServiceCheck),
+	probeUDPMethod:        withArguments(handleProbeUdp),
 
 	tailscaleStatusMethod: withArguments(handleTailscaleStatus),
 	tailscalePingMethod:   withArguments(handleTailscalePing),

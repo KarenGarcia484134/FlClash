@@ -1460,5 +1460,14 @@
   "dklyIpErrorUnavailable": "サービスが一時的に利用できません",
   "dklyIpErrorShort": "dkly エラー",
   "dklyIpPoweredBy": "データ提供：dklyIPdatabase",
-  "dklyIpCheckOutbound": "照会"
+  "dklyIpCheckOutbound": "照会",
+  "udpProbeCheck": "チェック",
+  "udpProbeSupported": "対応",
+  "udpProbeDisabled": "無効",
+  "udpProbeUnavailable": "利用不可",
+  "udpProbeTimeout": "タイムアウト",
+  "udpNatFullCone": "Full Cone",
+  "udpNatRestrictedCone": "Restricted Cone",
+  "udpNatPortRestrictedCone": "Port Restricted",
+  "udpNatSymmetric": "Symmetric"
 }

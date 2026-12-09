@@ -8837,6 +8837,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check'**
   String get dklyIpCheckOutbound;
+
+  /// No description provided for @udpProbeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get udpProbeCheck;
+
+  /// No description provided for @udpProbeSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported'**
+  String get udpProbeSupported;
+
+  /// No description provided for @udpProbeDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get udpProbeDisabled;
+
+  /// No description provided for @udpProbeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get udpProbeUnavailable;
+
+  /// No description provided for @udpProbeTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get udpProbeTimeout;
+
+  /// No description provided for @udpNatFullCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Cone'**
+  String get udpNatFullCone;
+
+  /// No description provided for @udpNatRestrictedCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted Cone'**
+  String get udpNatRestrictedCone;
+
+  /// No description provided for @udpNatPortRestrictedCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Port Restricted'**
+  String get udpNatPortRestrictedCone;
+
+  /// No description provided for @udpNatSymmetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetric'**
+  String get udpNatSymmetric;
 }
 
 class _AppLocalizationsDelegate

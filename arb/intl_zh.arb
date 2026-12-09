@@ -1460,5 +1460,14 @@
   "dklyIpErrorUnavailable": "服务暂时不可用",
   "dklyIpErrorShort": "dkly 异常",
   "dklyIpPoweredBy": "数据由 dklyIPdatabase 提供",
-  "dklyIpCheckOutbound": "查询"
+  "dklyIpCheckOutbound": "查询",
+  "udpProbeCheck": "检测",
+  "udpProbeSupported": "支持",
+  "udpProbeDisabled": "未启用",
+  "udpProbeUnavailable": "不可用",
+  "udpProbeTimeout": "超时",
+  "udpNatFullCone": "Full Cone",
+  "udpNatRestrictedCone": "Restricted Cone",
+  "udpNatPortRestrictedCone": "Port Restricted",
+  "udpNatSymmetric": "Symmetric"
 }

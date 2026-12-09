@@ -6,6 +6,7 @@ import 'package:fl_clash/providers/dkly_ip.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/providers/routed_probe.dart';
+import 'package:fl_clash/providers/udp_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -106,10 +107,12 @@ class _NodeInfoViewState extends ConsumerState<NodeInfoView> {
       final value when value < 0 => delayFailureText(value, appLocalizations),
       final value => '$value ms',
     };
+    final isRunning = ref.watch(isStartProvider);
     final showOutboundIp =
         group == null &&
-        ref.watch(isStartProvider) &&
+        isRunning &&
         ref.watch(appSettingProvider.select((state) => state.isDklyIpActive));
+    final showUdpProbe = group == null && (!proxy.udp || isRunning);
     return FutureBuilder(
       future: _resolved,
       builder: (context, snapshot) {
@@ -142,6 +145,7 @@ class _NodeInfoViewState extends ConsumerState<NodeInfoView> {
                     title: appLocalizations.delay,
                     value: delayText,
                   ),
+                  if (showUdpProbe) _NodeUdpRow(proxy: proxy),
                   if (showOutboundIp) _NodeOutboundIpRow(proxyName: proxy.name),
                   if (memberOf.isNotEmpty)
                     DetailRow.text(
@@ -352,6 +356,109 @@ class _NodeOutboundIpRow extends ConsumerWidget {
                 color: context.colorScheme.primary,
               ),
             ),
+    );
+  }
+}
+
+class _NodeUdpRow extends ConsumerWidget {
+  const _NodeUdpRow({required this.proxy});
+
+  final Proxy proxy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    if (!proxy.udp) {
+      return DetailRow.text(
+        key: const ValueKey('node-udp-row'),
+        title: 'UDP',
+        value: appLocalizations.udpProbeDisabled,
+      );
+    }
+    final entry = ref.watch(
+      udpProbeProvider.select((state) => state[proxy.name]),
+    );
+    final probing = entry?.isProbing == true;
+    final result = entry?.result;
+    final onCheck = probing
+        ? null
+        : () => ref.read(udpProbeProvider.notifier).check(proxy.name);
+
+    if (probing) {
+      return const DecorationListItem(
+        key: ValueKey('node-udp-row'),
+        title: Text('UDP'),
+        trailing: ActivityIndicator(size: 16),
+      );
+    }
+
+    if (result == null) {
+      return DecorationListItem(
+        key: const ValueKey('node-udp-row'),
+        title: const Text('UDP'),
+        onPressed: onCheck,
+        trailing: Text(
+          appLocalizations.udpProbeCheck,
+          style: context.listValueStyle.copyWith(color: colorScheme.primary),
+        ),
+      );
+    }
+
+    final (label, color) = switch (result.status) {
+      'supported' => switch (result.natType) {
+        'full-cone' => (appLocalizations.udpNatFullCone, colorScheme.success),
+        'restricted-cone' => (
+          appLocalizations.udpNatRestrictedCone,
+          colorScheme.success,
+        ),
+        'port-restricted-cone' => (
+          appLocalizations.udpNatPortRestrictedCone,
+          colorScheme.success,
+        ),
+        'symmetric' => (appLocalizations.udpNatSymmetric, colorScheme.warning),
+        _ => (appLocalizations.udpProbeSupported, colorScheme.success),
+      },
+      'disabled' => (
+        appLocalizations.udpProbeDisabled,
+        colorScheme.onSurfaceVariant,
+      ),
+      'timeout' => (appLocalizations.udpProbeTimeout, colorScheme.error),
+      _ => (appLocalizations.udpProbeUnavailable, colorScheme.error),
+    };
+
+    final showDelay = result.status == 'supported' && result.delay > 0;
+    final subtitle =
+        result.status == 'supported' && result.externalAddr.isNotEmpty
+        ? Text(result.externalAddr)
+        : null;
+
+    return DecorationListItem(
+      key: const ValueKey('node-udp-row'),
+      title: const Text('UDP'),
+      subtitle: subtitle,
+      onPressed: result.status == 'disabled' ? null : onCheck,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.listValueStyle.copyWith(color: color),
+            ),
+          ),
+          if (showDelay)
+            Text(
+              '${result.delay} ms',
+              style: context.listValueStyle.toTabular.copyWith(
+                color: colorScheme.delayColor(result.delay),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

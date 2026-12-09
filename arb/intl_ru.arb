@@ -1460,5 +1460,14 @@
   "dklyIpErrorUnavailable": "Сервис временно недоступен",
   "dklyIpErrorShort": "Ошибка dkly",
   "dklyIpPoweredBy": "Данные предоставлены dklyIPdatabase",
-  "dklyIpCheckOutbound": "Проверить"
+  "dklyIpCheckOutbound": "Проверить",
+  "udpProbeCheck": "Проверить",
+  "udpProbeSupported": "Поддерживается",
+  "udpProbeDisabled": "Отключён",
+  "udpProbeUnavailable": "Недоступен",
+  "udpProbeTimeout": "Тайм-аут",
+  "udpNatFullCone": "Full Cone",
+  "udpNatRestrictedCone": "Restricted Cone",
+  "udpNatPortRestrictedCone": "Port Restricted",
+  "udpNatSymmetric": "Symmetric"
 }

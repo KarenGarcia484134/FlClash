@@ -10479,6 +10479,579 @@ as List<RouteHit>,
 
 
 /// @nodoc
+mixin _$UdpProbeParams {
+
+@JsonKey(name: 'proxy-name') String get proxyName; List<String> get servers; int get timeout;
+/// Create a copy of UdpProbeParams
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UdpProbeParamsCopyWith<UdpProbeParams> get copyWith => _$UdpProbeParamsCopyWithImpl<UdpProbeParams>(this as UdpProbeParams, _$identity);
+
+  /// Serializes this UdpProbeParams to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as UdpProbeParams;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UdpProbeParams&&(identical(other.proxyName, _this.proxyName) || other.proxyName == _this.proxyName)&&const DeepCollectionEquality().equals(other.servers, _this.servers)&&(identical(other.timeout, _this.timeout) || other.timeout == _this.timeout));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as UdpProbeParams;
+  return Object.hash(runtimeType,_this.proxyName,const DeepCollectionEquality().hash(_this.servers),_this.timeout);
+}
+
+@override
+String toString() {
+  final _this = this as UdpProbeParams;
+  return 'UdpProbeParams(proxyName: ${_this.proxyName}, servers: ${_this.servers}, timeout: ${_this.timeout})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UdpProbeParamsCopyWith<$Res>  {
+  factory $UdpProbeParamsCopyWith(UdpProbeParams value, $Res Function(UdpProbeParams) _then) = _$UdpProbeParamsCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(name: 'proxy-name') String proxyName, List<String> servers, int timeout
+});
+
+
+
+
+}
+/// @nodoc
+class _$UdpProbeParamsCopyWithImpl<$Res>
+    implements $UdpProbeParamsCopyWith<$Res> {
+  _$UdpProbeParamsCopyWithImpl(this._self, this._then);
+
+  final UdpProbeParams _self;
+  final $Res Function(UdpProbeParams) _then;
+
+/// Create a copy of UdpProbeParams
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? proxyName = null,Object? servers = null,Object? timeout = null,}) {
+  return _then(UdpProbeParams(
+proxyName: null == proxyName ? _self.proxyName : proxyName // ignore: cast_nullable_to_non_nullable
+as String,servers: null == servers ? _self.servers : servers // ignore: cast_nullable_to_non_nullable
+as List<String>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [UdpProbeParams].
+extension UdpProbeParamsPatterns on UdpProbeParams {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _UdpProbeParams value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _UdpProbeParams() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _UdpProbeParams value)  $default,){
+final _that = this;
+switch (_that) {
+case _UdpProbeParams():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _UdpProbeParams value)?  $default,){
+final _that = this;
+switch (_that) {
+case _UdpProbeParams() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> servers,  int timeout)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _UdpProbeParams() when $default != null:
+return $default(_that.proxyName,_that.servers,_that.timeout);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> servers,  int timeout)  $default,) {final _that = this;
+switch (_that) {
+case _UdpProbeParams():
+return $default(_that.proxyName,_that.servers,_that.timeout);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'proxy-name')  String proxyName,  List<String> servers,  int timeout)?  $default,) {final _that = this;
+switch (_that) {
+case _UdpProbeParams() when $default != null:
+return $default(_that.proxyName,_that.servers,_that.timeout);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _UdpProbeParams implements UdpProbeParams {
+  const _UdpProbeParams({@JsonKey(name: 'proxy-name') this.proxyName = '',  List<String> servers = const [], required this.timeout}): _servers = servers;
+  factory _UdpProbeParams.fromJson(Map<String, dynamic> json) => _$UdpProbeParamsFromJson(json);
+
+@override@JsonKey(name: 'proxy-name') final  String proxyName;
+ final  List<String> _servers;
+@override@JsonKey() List<String> get servers {
+  if (_servers is EqualUnmodifiableListView) return _servers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_servers);
+}
+
+@override final  int timeout;
+
+/// Create a copy of UdpProbeParams
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UdpProbeParamsCopyWith<_UdpProbeParams> get copyWith => __$UdpProbeParamsCopyWithImpl<_UdpProbeParams>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$UdpProbeParamsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UdpProbeParams&&(identical(other.proxyName, proxyName) || other.proxyName == proxyName)&&const DeepCollectionEquality().equals(other.servers, _servers)&&(identical(other.timeout, timeout) || other.timeout == timeout));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,proxyName,const DeepCollectionEquality().hash(_servers),timeout);
+}
+
+@override
+String toString() {
+    return 'UdpProbeParams(proxyName: $proxyName, servers: $servers, timeout: $timeout)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$UdpProbeParamsCopyWith<$Res> implements $UdpProbeParamsCopyWith<$Res> {
+  factory _$UdpProbeParamsCopyWith(_UdpProbeParams value, $Res Function(_UdpProbeParams) _then) = __$UdpProbeParamsCopyWithImpl;
+@override @useResult
+$Res call({
+@JsonKey(name: 'proxy-name') String proxyName, List<String> servers, int timeout
+});
+
+
+
+
+}
+/// @nodoc
+class __$UdpProbeParamsCopyWithImpl<$Res>
+    implements _$UdpProbeParamsCopyWith<$Res> {
+  __$UdpProbeParamsCopyWithImpl(this._self, this._then);
+
+  final _UdpProbeParams _self;
+  final $Res Function(_UdpProbeParams) _then;
+
+/// Create a copy of UdpProbeParams
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? proxyName = null,Object? servers = null,Object? timeout = null,}) {
+  return _then(_UdpProbeParams(
+proxyName: null == proxyName ? _self.proxyName : proxyName // ignore: cast_nullable_to_non_nullable
+as String,servers: null == servers ? _self._servers : servers // ignore: cast_nullable_to_non_nullable
+as List<String>,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$UdpProbeResult {
+
+ String get status;@JsonKey(name: 'nat-type') String get natType; String get mapping; String get filtering; int get delay;@JsonKey(name: 'external-addr') String get externalAddr; String get server; String get error;
+/// Create a copy of UdpProbeResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$UdpProbeResultCopyWith<UdpProbeResult> get copyWith => _$UdpProbeResultCopyWithImpl<UdpProbeResult>(this as UdpProbeResult, _$identity);
+
+  /// Serializes this UdpProbeResult to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as UdpProbeResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UdpProbeResult&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.natType, _this.natType) || other.natType == _this.natType)&&(identical(other.mapping, _this.mapping) || other.mapping == _this.mapping)&&(identical(other.filtering, _this.filtering) || other.filtering == _this.filtering)&&(identical(other.delay, _this.delay) || other.delay == _this.delay)&&(identical(other.externalAddr, _this.externalAddr) || other.externalAddr == _this.externalAddr)&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.error, _this.error) || other.error == _this.error));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as UdpProbeResult;
+  return Object.hash(runtimeType,_this.status,_this.natType,_this.mapping,_this.filtering,_this.delay,_this.externalAddr,_this.server,_this.error);
+}
+
+@override
+String toString() {
+  final _this = this as UdpProbeResult;
+  return 'UdpProbeResult(status: ${_this.status}, natType: ${_this.natType}, mapping: ${_this.mapping}, filtering: ${_this.filtering}, delay: ${_this.delay}, externalAddr: ${_this.externalAddr}, server: ${_this.server}, error: ${_this.error})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $UdpProbeResultCopyWith<$Res>  {
+  factory $UdpProbeResultCopyWith(UdpProbeResult value, $Res Function(UdpProbeResult) _then) = _$UdpProbeResultCopyWithImpl;
+@useResult
+$Res call({
+ String status,@JsonKey(name: 'nat-type') String natType, String mapping, String filtering, int delay,@JsonKey(name: 'external-addr') String externalAddr, String server, String error
+});
+
+
+
+
+}
+/// @nodoc
+class _$UdpProbeResultCopyWithImpl<$Res>
+    implements $UdpProbeResultCopyWith<$Res> {
+  _$UdpProbeResultCopyWithImpl(this._self, this._then);
+
+  final UdpProbeResult _self;
+  final $Res Function(UdpProbeResult) _then;
+
+/// Create a copy of UdpProbeResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? natType = null,Object? mapping = null,Object? filtering = null,Object? delay = null,Object? externalAddr = null,Object? server = null,Object? error = null,}) {
+  return _then(UdpProbeResult(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,natType: null == natType ? _self.natType : natType // ignore: cast_nullable_to_non_nullable
+as String,mapping: null == mapping ? _self.mapping : mapping // ignore: cast_nullable_to_non_nullable
+as String,filtering: null == filtering ? _self.filtering : filtering // ignore: cast_nullable_to_non_nullable
+as String,delay: null == delay ? _self.delay : delay // ignore: cast_nullable_to_non_nullable
+as int,externalAddr: null == externalAddr ? _self.externalAddr : externalAddr // ignore: cast_nullable_to_non_nullable
+as String,server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
+as String,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [UdpProbeResult].
+extension UdpProbeResultPatterns on UdpProbeResult {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _UdpProbeResult value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _UdpProbeResult() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _UdpProbeResult value)  $default,){
+final _that = this;
+switch (_that) {
+case _UdpProbeResult():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _UdpProbeResult value)?  $default,){
+final _that = this;
+switch (_that) {
+case _UdpProbeResult() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String status, @JsonKey(name: 'nat-type')  String natType,  String mapping,  String filtering,  int delay, @JsonKey(name: 'external-addr')  String externalAddr,  String server,  String error)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _UdpProbeResult() when $default != null:
+return $default(_that.status,_that.natType,_that.mapping,_that.filtering,_that.delay,_that.externalAddr,_that.server,_that.error);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String status, @JsonKey(name: 'nat-type')  String natType,  String mapping,  String filtering,  int delay, @JsonKey(name: 'external-addr')  String externalAddr,  String server,  String error)  $default,) {final _that = this;
+switch (_that) {
+case _UdpProbeResult():
+return $default(_that.status,_that.natType,_that.mapping,_that.filtering,_that.delay,_that.externalAddr,_that.server,_that.error);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String status, @JsonKey(name: 'nat-type')  String natType,  String mapping,  String filtering,  int delay, @JsonKey(name: 'external-addr')  String externalAddr,  String server,  String error)?  $default,) {final _that = this;
+switch (_that) {
+case _UdpProbeResult() when $default != null:
+return $default(_that.status,_that.natType,_that.mapping,_that.filtering,_that.delay,_that.externalAddr,_that.server,_that.error);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _UdpProbeResult implements UdpProbeResult {
+  const _UdpProbeResult({this.status = '', @JsonKey(name: 'nat-type') this.natType = '', this.mapping = '', this.filtering = '', this.delay = 0, @JsonKey(name: 'external-addr') this.externalAddr = '', this.server = '', this.error = ''});
+  factory _UdpProbeResult.fromJson(Map<String, dynamic> json) => _$UdpProbeResultFromJson(json);
+
+@override@JsonKey() final  String status;
+@override@JsonKey(name: 'nat-type') final  String natType;
+@override@JsonKey() final  String mapping;
+@override@JsonKey() final  String filtering;
+@override@JsonKey() final  int delay;
+@override@JsonKey(name: 'external-addr') final  String externalAddr;
+@override@JsonKey() final  String server;
+@override@JsonKey() final  String error;
+
+/// Create a copy of UdpProbeResult
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UdpProbeResultCopyWith<_UdpProbeResult> get copyWith => __$UdpProbeResultCopyWithImpl<_UdpProbeResult>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$UdpProbeResultToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UdpProbeResult&&(identical(other.status, status) || other.status == status)&&(identical(other.natType, natType) || other.natType == natType)&&(identical(other.mapping, mapping) || other.mapping == mapping)&&(identical(other.filtering, filtering) || other.filtering == filtering)&&(identical(other.delay, delay) || other.delay == delay)&&(identical(other.externalAddr, externalAddr) || other.externalAddr == externalAddr)&&(identical(other.server, server) || other.server == server)&&(identical(other.error, error) || other.error == error));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,status,natType,mapping,filtering,delay,externalAddr,server,error);
+}
+
+@override
+String toString() {
+    return 'UdpProbeResult(status: $status, natType: $natType, mapping: $mapping, filtering: $filtering, delay: $delay, externalAddr: $externalAddr, server: $server, error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$UdpProbeResultCopyWith<$Res> implements $UdpProbeResultCopyWith<$Res> {
+  factory _$UdpProbeResultCopyWith(_UdpProbeResult value, $Res Function(_UdpProbeResult) _then) = __$UdpProbeResultCopyWithImpl;
+@override @useResult
+$Res call({
+ String status,@JsonKey(name: 'nat-type') String natType, String mapping, String filtering, int delay,@JsonKey(name: 'external-addr') String externalAddr, String server, String error
+});
+
+
+
+
+}
+/// @nodoc
+class __$UdpProbeResultCopyWithImpl<$Res>
+    implements _$UdpProbeResultCopyWith<$Res> {
+  __$UdpProbeResultCopyWithImpl(this._self, this._then);
+
+  final _UdpProbeResult _self;
+  final $Res Function(_UdpProbeResult) _then;
+
+/// Create a copy of UdpProbeResult
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? natType = null,Object? mapping = null,Object? filtering = null,Object? delay = null,Object? externalAddr = null,Object? server = null,Object? error = null,}) {
+  return _then(_UdpProbeResult(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,natType: null == natType ? _self.natType : natType // ignore: cast_nullable_to_non_nullable
+as String,mapping: null == mapping ? _self.mapping : mapping // ignore: cast_nullable_to_non_nullable
+as String,filtering: null == filtering ? _self.filtering : filtering // ignore: cast_nullable_to_non_nullable
+as String,delay: null == delay ? _self.delay : delay // ignore: cast_nullable_to_non_nullable
+as int,externalAddr: null == externalAddr ? _self.externalAddr : externalAddr // ignore: cast_nullable_to_non_nullable
+as String,server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
+as String,error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$CoreMemoryStats {
 
  int get rss;@JsonKey(name: 'heap-inuse') int get heapInuse;@JsonKey(name: 'heap-idle') int get heapIdle;@JsonKey(name: 'stack-inuse') int get stackInuse;@JsonKey(name: 'runtime-other') int get runtimeOther;

@@ -4865,4 +4865,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dklyIpCheckOutbound => '조회';
+
+  @override
+  String get udpProbeCheck => '검사';
+
+  @override
+  String get udpProbeSupported => '지원됨';
+
+  @override
+  String get udpProbeDisabled => '비활성화됨';
+
+  @override
+  String get udpProbeUnavailable => '사용 불가';
+
+  @override
+  String get udpProbeTimeout => '시간 초과';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
 }

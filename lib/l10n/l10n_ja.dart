@@ -4784,4 +4784,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dklyIpCheckOutbound => '照会';
+
+  @override
+  String get udpProbeCheck => 'チェック';
+
+  @override
+  String get udpProbeSupported => '対応';
+
+  @override
+  String get udpProbeDisabled => '無効';
+
+  @override
+  String get udpProbeUnavailable => '利用不可';
+
+  @override
+  String get udpProbeTimeout => 'タイムアウト';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
 }
