@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       desktop:
-        description: 'Also build Windows / Linux / macOS'
+        description: 'Also build Windows / Linux'
         type: boolean
         default: true
       version:
@@ -70,17 +70,6 @@ jobs:
             desktop: true
           - platform: linux
             os: ubuntu-22.04
-            arch: amd64
-            desktop: true
-          - platform: macos
-            os: macos-15
-            arch: arm64
-            desktop: true
-          # Intel Macs, built natively like upstream so the Go core (with the
-          # Tailscale with_gvisor tag), the Rust libraries and the Flutter app
-          # are all x86_64.
-          - platform: macos
-            os: macos-15-intel
             arch: amd64
             desktop: true
     steps:
