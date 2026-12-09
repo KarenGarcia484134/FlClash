@@ -54,6 +54,12 @@ Based on [chen08209/FlClash](https://github.com/chen08209/FlClash). Thanks to th
 - Custom routing is its own tab, placed before Standard / Script and selected by default
 - Switching tabs does not change the profile's mode; the active mode is marked
 
+### Enhanced IP & node lookup (dklyIPdatabase)
+
+- Under General → Connection, turn on **dklyIPdatabase IP lookup** and enter your free API token from [dklyIPdatabase](https://ipinfo.dkly.net/zh/documentation/) to enrich outbound IP and node inspection
+- The Dashboard Status card displays vibrant color-coded security, location, and connection-type badges alongside the outbound IP; tap the IP or badges to open the full detail sheet (geolocation, coordinates, time zone, currency, ASN/CIDR route, company, carrier, and security/privacy signals)
+- Per-node inspection: open **View node info** from any proxy node to probe its outbound IP and inspect the full dklyIPdatabase report
+
 ### Visual Tailscale
 
 - Under Advanced config → Tailscale: hostname, auth key, control server (Headscale supported), exit node, tailnet DNS suffixes, accept routes, ephemeral, UDP
@@ -158,6 +164,10 @@ git merge --no-commit --no-ff FETCH_HEAD
 The fork is currently synced to upstream **v0.9.4** (mihomo v1.19.34).
 
 Core submodule: follow [`core/PATCHES.md`](core/PATCHES.md) to move the patches onto upstream's latest `FlClash` branch, push it, then commit the new submodule pointer.
+
+## Recommended Services
+
+- **[dklyIPdatabase](https://ipinfo.dkly.net/)** — Free, fast IP geolocation, ASN/network, and security/privacy lookup API with generous quotas and developer-friendly [API documentation](https://ipinfo.dkly.net/zh/documentation/). Used as the optional enhanced IP lookup provider in FlClash.
 
 ## License
 

@@ -104,6 +104,8 @@ _AppSettingProps _$AppSettingPropsFromJson(
         (k, e) => MapEntry(k, e as String),
       ) ??
       const {},
+  dklyIpEnable: json['dklyIpEnable'] as bool? ?? false,
+  dklyIpToken: json['dklyIpToken'] as String? ?? '',
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -144,6 +146,8 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'disabledServices': instance.disabledServices,
       'tableColumnWidths': instance.tableColumnWidths,
       'outboundIpGroups': instance.outboundIpGroups,
+      'dklyIpEnable': instance.dklyIpEnable,
+      'dklyIpToken': instance.dklyIpToken,
     };
 
 const _$TabAnimationEnumMap = {

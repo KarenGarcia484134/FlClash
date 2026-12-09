@@ -4875,4 +4875,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => 'Issues';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase IP lookup';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API token';
+
+  @override
+  String get dklyIpTokenNotSet => 'Not set';
+
+  @override
+  String get dklyIpGetToken => 'Get free API token';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Location';
+
+  @override
+  String get dklyIpRegion => 'Region';
+
+  @override
+  String get dklyIpCity => 'City';
+
+  @override
+  String get dklyIpPostal => 'Postal code';
+
+  @override
+  String get dklyIpCoordinates => 'Coordinates';
+
+  @override
+  String get dklyIpTimeZone => 'Time zone';
+
+  @override
+  String get dklyIpCurrency => 'Currency';
+
+  @override
+  String get dklyIpRoute => 'Route';
+
+  @override
+  String get dklyIpCompany => 'Company';
+
+  @override
+  String get dklyIpCarrier => 'Carrier';
+
+  @override
+  String get dklyIpSecurity => 'Security';
+
+  @override
+  String get dklyIpClean => 'Clean';
+
+  @override
+  String get dklyIpRisky => 'High risk';
+
+  @override
+  String get dklyIpAnonymous => 'Anonymous';
+
+  @override
+  String get dklyIpCloudProvider => 'Cloud';
+
+  @override
+  String get dklyIpRelay => 'Relay';
+
+  @override
+  String get dklyIpTorExit => 'Tor exit';
+
+  @override
+  String get dklyIpAttacker => 'Attacker';
+
+  @override
+  String get dklyIpThreat => 'Threat';
+
+  @override
+  String get dklyIpBogon => 'Bogon';
+
+  @override
+  String get dklyIpEu => 'EU';
+
+  @override
+  String get dklyIpDst => 'DST';
+
+  @override
+  String get dklyIpTypeIsp => 'ISP';
+
+  @override
+  String get dklyIpTypeBusiness => 'Business';
+
+  @override
+  String get dklyIpTypeHosting => 'Hosting';
+
+  @override
+  String get dklyIpTypeEducation => 'Education';
+
+  @override
+  String get dklyIpTypeGovernment => 'Government';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API token is invalid or disabled';
+
+  @override
+  String get dklyIpErrorForbidden => 'Request blocked by API key restrictions';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Rate limit exceeded';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Monthly quota exceeded';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Invalid or private IP address';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Service temporarily unavailable';
+
+  @override
+  String get dklyIpErrorShort => 'dkly error';
+
+  @override
+  String get dklyIpPoweredBy => 'Data provided by dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Check';
 }

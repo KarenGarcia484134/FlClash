@@ -4661,4 +4661,127 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => '問題あり';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase IP 照会';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API トークン';
+
+  @override
+  String get dklyIpTokenNotSet => '未設定';
+
+  @override
+  String get dklyIpGetToken => '無料 API トークンを取得';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => '位置情報';
+
+  @override
+  String get dklyIpRegion => '地域';
+
+  @override
+  String get dklyIpCity => '都市';
+
+  @override
+  String get dklyIpPostal => '郵便番号';
+
+  @override
+  String get dklyIpCoordinates => '座標';
+
+  @override
+  String get dklyIpTimeZone => 'タイムゾーン';
+
+  @override
+  String get dklyIpCurrency => '通貨';
+
+  @override
+  String get dklyIpRoute => 'ルート';
+
+  @override
+  String get dklyIpCompany => '組織';
+
+  @override
+  String get dklyIpCarrier => 'キャリア';
+
+  @override
+  String get dklyIpSecurity => 'セキュリティ';
+
+  @override
+  String get dklyIpClean => 'クリーン';
+
+  @override
+  String get dklyIpRisky => '高リスク';
+
+  @override
+  String get dklyIpAnonymous => '匿名';
+
+  @override
+  String get dklyIpCloudProvider => 'クラウド';
+
+  @override
+  String get dklyIpRelay => 'リレー';
+
+  @override
+  String get dklyIpTorExit => 'Tor 出口';
+
+  @override
+  String get dklyIpAttacker => '攻撃元';
+
+  @override
+  String get dklyIpThreat => '脅威';
+
+  @override
+  String get dklyIpBogon => '予約済み';
+
+  @override
+  String get dklyIpEu => 'EU';
+
+  @override
+  String get dklyIpDst => '夏時間';
+
+  @override
+  String get dklyIpTypeIsp => 'ISP';
+
+  @override
+  String get dklyIpTypeBusiness => 'ビジネス';
+
+  @override
+  String get dklyIpTypeHosting => 'ホスティング';
+
+  @override
+  String get dklyIpTypeEducation => '教育機関';
+
+  @override
+  String get dklyIpTypeGovernment => '政府機関';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API トークンが無効または停止されています';
+
+  @override
+  String get dklyIpErrorForbidden => 'API キーの制限によりブロックされました';
+
+  @override
+  String get dklyIpErrorRateLimited => 'レート制限を超えました';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => '月間クォータを超えました';
+
+  @override
+  String get dklyIpErrorInvalidIp => '無効またはプライベート IP アドレスです';
+
+  @override
+  String get dklyIpErrorUnavailable => 'サービスが一時的に利用できません';
+
+  @override
+  String get dklyIpErrorShort => 'dkly エラー';
+
+  @override
+  String get dklyIpPoweredBy => 'データ提供：dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => '照会';
 }

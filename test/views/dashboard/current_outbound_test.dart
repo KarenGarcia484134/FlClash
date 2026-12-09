@@ -1,11 +1,14 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/dkly_ip.dart';
 import 'package:fl_clash/common/ip_quality.dart';
 import 'package:fl_clash/common/service_probe.dart'
     show directOutbound, routedOutbound;
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/dkly_ip.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -724,5 +727,153 @@ void main() {
       expect(toggle.onTap, isNull);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('dklyIPdatabase integration', () {
+    const dklySample = DklyIpInfo(
+      ip: _ip,
+      ipType: 'IPv4',
+      hostname: 'exit.example.net',
+      asn: 15169,
+      organization: 'Example Fiber',
+      connectionType: 'isp',
+      route: '203.0.113.0/24',
+      countryCode: 'US',
+      countryName: 'United States',
+      countryEmoji: '🇺🇸',
+      regionCode: 'US-CA',
+      regionName: 'California',
+      city: 'Mountain View',
+      postal: '94043',
+      latitude: 37.4056,
+      longitude: -122.0775,
+      timeZoneId: 'America/Los_Angeles',
+      timeZoneAbbreviation: 'PDT',
+      timeZoneOffset: -25200,
+      inDaylightSaving: true,
+      currencyCode: 'USD',
+      currencyName: 'US Dollar',
+      currencySymbol: r'$',
+      hasSecurityData: true,
+    );
+
+    testWidgets(
+      'shows vibrant dkly badges on status card and opens full details on tap',
+      (tester) async {
+        _useTallView(tester);
+        await tester.pumpWidget(
+          TestApp(
+            locale: const Locale('en'),
+            overrides: [
+              profilesProvider.overrideWithValue(const [_profile]),
+              suspendProvider.overrideWithValue(false),
+              appSettingProvider.overrideWithBuild(
+                (_, _) => const AppSettingProps(
+                  dklyIpEnable: true,
+                  dklyIpToken: 'secret-token',
+                ),
+              ),
+              outboundIpProbeProvider.overrideWithBuild(
+                (_, _) => const RoutedProbeState({
+                  routedOutbound: ProbeEntry(
+                    phase: ProbePhase.fresh,
+                    value: IpInfo(ip: _ip, countryCode: 'US'),
+                  ),
+                }),
+              ),
+              ipQualityProvider.overrideWith((_, _) async => _residential),
+              dklyIpInfoProvider.overrideWith((_, _) async => dklySample),
+            ],
+            child: _card(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DklyBadge), findsWidgets);
+        expect(find.text('Clean'), findsOneWidget);
+        expect(find.text('Mountain View'), findsOneWidget);
+
+        await tester.tap(find.text('Mountain View'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('dklyIPdatabase'), findsOneWidget);
+        expect(find.text('203.0.113.0/24', findRichText: true), findsNothing);
+        expect(find.text('AS15169 · 203.0.113.0/24'), findsOneWidget);
+        expect(find.text('exit.example.net'), findsOneWidget);
+        expect(find.text('94043'), findsOneWidget);
+        expect(find.text('37.4056, -122.0775'), findsOneWidget);
+        expect(find.text(r'$ USD · US Dollar'), findsOneWidget);
+        expect(find.text('Data provided by dklyIPdatabase'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'replaces stale dkly badge with error when token becomes invalid',
+      (tester) async {
+        _useTallView(tester);
+        final container = ProviderContainer(
+          overrides: [
+            profilesProvider.overrideWithValue(const [_profile]),
+            suspendProvider.overrideWithValue(false),
+            outboundIpProbeProvider.overrideWithBuild(
+              (_, _) => const RoutedProbeState({
+                routedOutbound: ProbeEntry(
+                  phase: ProbePhase.fresh,
+                  value: IpInfo(ip: _ip, countryCode: 'US'),
+                ),
+              }),
+            ),
+            ipQualityProvider.overrideWith((_, _) async => _residential),
+            dklyIpInfoProvider.overrideWith((ref, _) async {
+              final token = ref.watch(
+                appSettingProvider.select((state) => state.dklyIpToken),
+              );
+              if (token == 'good-token') {
+                return dklySample;
+              }
+              throw const DklyIpException(
+                DklyIpErrorCode.invalidApiKey,
+                apiCode: 'API_KEY_INVALID',
+                resolution: 'Verify your key',
+              );
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        globalState.container = container;
+        container
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) =>
+                  state.copyWith(dklyIpEnable: true, dklyIpToken: 'good-token'),
+            );
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: TestApp(locale: const Locale('en'), child: _card()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Clean'), findsOneWidget);
+        expect(find.text('Mountain View'), findsOneWidget);
+
+        container
+            .read(appSettingProvider.notifier)
+            .update((state) => state.copyWith(dklyIpToken: 'bad-token'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Clean'), findsNothing);
+        expect(find.text('Mountain View'), findsNothing);
+        expect(find.text('dkly error'), findsOneWidget);
+
+        await tester.tap(find.text('dkly error'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('API token is invalid or disabled'), findsOneWidget);
+        expect(find.text('Verify your key'), findsOneWidget);
+      },
+    );
   });
 }

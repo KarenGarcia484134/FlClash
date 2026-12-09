@@ -4925,4 +4925,128 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => 'Avec problèmes';
+
+  @override
+  String get dklyIpEnable => 'Recherche IP dklyIPdatabase';
+
+  @override
+  String get dklyIpToken => 'Jeton API dklyIPdatabase';
+
+  @override
+  String get dklyIpTokenNotSet => 'Non défini';
+
+  @override
+  String get dklyIpGetToken => 'Obtenir un jeton API gratuit';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Localisation';
+
+  @override
+  String get dklyIpRegion => 'Région';
+
+  @override
+  String get dklyIpCity => 'Ville';
+
+  @override
+  String get dklyIpPostal => 'Code postal';
+
+  @override
+  String get dklyIpCoordinates => 'Coordonnées';
+
+  @override
+  String get dklyIpTimeZone => 'Fuseau horaire';
+
+  @override
+  String get dklyIpCurrency => 'Devise';
+
+  @override
+  String get dklyIpRoute => 'Préfixe';
+
+  @override
+  String get dklyIpCompany => 'Entreprise';
+
+  @override
+  String get dklyIpCarrier => 'Opérateur';
+
+  @override
+  String get dklyIpSecurity => 'Sécurité';
+
+  @override
+  String get dklyIpClean => 'Sain';
+
+  @override
+  String get dklyIpRisky => 'Risque élevé';
+
+  @override
+  String get dklyIpAnonymous => 'Anonyme';
+
+  @override
+  String get dklyIpCloudProvider => 'Cloud';
+
+  @override
+  String get dklyIpRelay => 'Relais';
+
+  @override
+  String get dklyIpTorExit => 'Sortie Tor';
+
+  @override
+  String get dklyIpAttacker => 'Attaquant';
+
+  @override
+  String get dklyIpThreat => 'Menace';
+
+  @override
+  String get dklyIpBogon => 'Réservée';
+
+  @override
+  String get dklyIpEu => 'UE';
+
+  @override
+  String get dklyIpDst => 'Heure d’été';
+
+  @override
+  String get dklyIpTypeIsp => 'FAI';
+
+  @override
+  String get dklyIpTypeBusiness => 'Entreprise';
+
+  @override
+  String get dklyIpTypeHosting => 'Hébergement';
+
+  @override
+  String get dklyIpTypeEducation => 'Éducation';
+
+  @override
+  String get dklyIpTypeGovernment => 'Gouvernement';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'Le jeton API est invalide ou désactivé';
+
+  @override
+  String get dklyIpErrorForbidden =>
+      'Requête bloquée par les restrictions de la clé API';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Limite de débit dépassée';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Quota mensuel dépassé';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Adresse IP invalide ou privée';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Service temporairement indisponible';
+
+  @override
+  String get dklyIpErrorShort => 'Erreur dkly';
+
+  @override
+  String get dklyIpPoweredBy => 'Données fournies par dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Vérifier';
 }

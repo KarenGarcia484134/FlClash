@@ -8591,6 +8591,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Issues'**
   String get listenerFilterIssues;
+
+  /// No description provided for @dklyIpEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase IP lookup'**
+  String get dklyIpEnable;
+
+  /// No description provided for @dklyIpToken.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase API token'**
+  String get dklyIpToken;
+
+  /// No description provided for @dklyIpTokenNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dklyIpTokenNotSet;
+
+  /// No description provided for @dklyIpGetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Get free API token'**
+  String get dklyIpGetToken;
+
+  /// No description provided for @dklyIpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase'**
+  String get dklyIpSection;
+
+  /// No description provided for @dklyIpLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get dklyIpLocation;
+
+  /// No description provided for @dklyIpRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get dklyIpRegion;
+
+  /// No description provided for @dklyIpCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get dklyIpCity;
+
+  /// No description provided for @dklyIpPostal.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get dklyIpPostal;
+
+  /// No description provided for @dklyIpCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get dklyIpCoordinates;
+
+  /// No description provided for @dklyIpTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get dklyIpTimeZone;
+
+  /// No description provided for @dklyIpCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get dklyIpCurrency;
+
+  /// No description provided for @dklyIpRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get dklyIpRoute;
+
+  /// No description provided for @dklyIpCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get dklyIpCompany;
+
+  /// No description provided for @dklyIpCarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier'**
+  String get dklyIpCarrier;
+
+  /// No description provided for @dklyIpSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get dklyIpSecurity;
+
+  /// No description provided for @dklyIpClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get dklyIpClean;
+
+  /// No description provided for @dklyIpRisky.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk'**
+  String get dklyIpRisky;
+
+  /// No description provided for @dklyIpAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get dklyIpAnonymous;
+
+  /// No description provided for @dklyIpCloudProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get dklyIpCloudProvider;
+
+  /// No description provided for @dklyIpRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get dklyIpRelay;
+
+  /// No description provided for @dklyIpTorExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tor exit'**
+  String get dklyIpTorExit;
+
+  /// No description provided for @dklyIpAttacker.
+  ///
+  /// In en, this message translates to:
+  /// **'Attacker'**
+  String get dklyIpAttacker;
+
+  /// No description provided for @dklyIpThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Threat'**
+  String get dklyIpThreat;
+
+  /// No description provided for @dklyIpBogon.
+  ///
+  /// In en, this message translates to:
+  /// **'Bogon'**
+  String get dklyIpBogon;
+
+  /// No description provided for @dklyIpEu.
+  ///
+  /// In en, this message translates to:
+  /// **'EU'**
+  String get dklyIpEu;
+
+  /// No description provided for @dklyIpDst.
+  ///
+  /// In en, this message translates to:
+  /// **'DST'**
+  String get dklyIpDst;
+
+  /// No description provided for @dklyIpTypeIsp.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP'**
+  String get dklyIpTypeIsp;
+
+  /// No description provided for @dklyIpTypeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get dklyIpTypeBusiness;
+
+  /// No description provided for @dklyIpTypeHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get dklyIpTypeHosting;
+
+  /// No description provided for @dklyIpTypeEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get dklyIpTypeEducation;
+
+  /// No description provided for @dklyIpTypeGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get dklyIpTypeGovernment;
+
+  /// No description provided for @dklyIpErrorInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API token is invalid or disabled'**
+  String get dklyIpErrorInvalidKey;
+
+  /// No description provided for @dklyIpErrorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Request blocked by API key restrictions'**
+  String get dklyIpErrorForbidden;
+
+  /// No description provided for @dklyIpErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate limit exceeded'**
+  String get dklyIpErrorRateLimited;
+
+  /// No description provided for @dklyIpErrorQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly quota exceeded'**
+  String get dklyIpErrorQuotaExceeded;
+
+  /// No description provided for @dklyIpErrorInvalidIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or private IP address'**
+  String get dklyIpErrorInvalidIp;
+
+  /// No description provided for @dklyIpErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Service temporarily unavailable'**
+  String get dklyIpErrorUnavailable;
+
+  /// No description provided for @dklyIpErrorShort.
+  ///
+  /// In en, this message translates to:
+  /// **'dkly error'**
+  String get dklyIpErrorShort;
+
+  /// No description provided for @dklyIpPoweredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data provided by dklyIPdatabase'**
+  String get dklyIpPoweredBy;
+
+  /// No description provided for @dklyIpCheckOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get dklyIpCheckOutbound;
 }
 
 class _AppLocalizationsDelegate

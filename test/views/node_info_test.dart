@@ -1,6 +1,11 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/dkly_ip.dart';
+import 'package:fl_clash/providers/ip_quality.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/proxies/node_info.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,5 +108,131 @@ void main() {
     expect(find.byKey(const ValueKey('node-member-HK')), findsOneWidget);
     expect(find.text('✓ Vless'), findsOneWidget);
     expect(find.byKey(const ValueKey('node-config-missing')), findsNothing);
+  });
+
+  testWidgets('a running node shows its outbound IP and dkly security badge', (
+    tester,
+  ) async {
+    const ip = '203.0.113.42';
+    final runningContainer = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        appSettingProvider.overrideWithBuild(
+          (_, _) =>
+              const AppSettingProps(dklyIpEnable: true, dklyIpToken: 'tok'),
+        ),
+        runTimeProvider.overrideWithBuild((_, _) => 1),
+        outboundIpProbeProvider.overrideWithBuild(
+          (_, _) => const RoutedProbeState({
+            'HK': ProbeEntry(
+              phase: ProbePhase.fresh,
+              value: IpInfo(ip: ip, countryCode: 'HK'),
+            ),
+          }),
+        ),
+        ipQualityProvider.overrideWith(
+          (_, _) async => const IpQuality(
+            ip: ip,
+            source: IpQualitySource.ipLocate,
+            type: IpType.residential,
+          ),
+        ),
+        dklyIpInfoProvider.overrideWith(
+          (_, _) async => const DklyIpInfo(
+            ip: ip,
+            countryCode: 'HK',
+            countryEmoji: '🇭🇰',
+            city: 'Hong Kong',
+            hasSecurityData: true,
+            isVpn: true,
+          ),
+        ),
+      ],
+    );
+    addTearDown(runningContainer.dispose);
+    runningContainer.listen(groupsProvider, (_, _) {});
+    runningContainer.read(groupsProvider.notifier).value = const [];
+    globalState.container = runningContainer;
+
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: runningContainer,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: SizedBox.expand(
+            child: NodeInfoView(
+              proxy: const Proxy(name: 'HK', type: 'Vless'),
+              loadConfig: () async => {'proxies': <Object>[]},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(ip), findsOneWidget);
+    expect(find.byType(DklyBadge), findsOneWidget);
+    expect(find.text('VPN'), findsOneWidget);
+  });
+
+  testWidgets('hides outbound IP row in node info when dkly is disabled', (
+    tester,
+  ) async {
+    var qualityCalls = 0;
+    final disabledContainer = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        runTimeProvider.overrideWithBuild((_, _) => 1),
+        outboundIpProbeProvider.overrideWithBuild(
+          (_, _) => const RoutedProbeState({
+            'HK': ProbeEntry(
+              phase: ProbePhase.fresh,
+              value: IpInfo(ip: '203.0.113.42', countryCode: 'HK'),
+            ),
+          }),
+        ),
+        ipQualityProvider.overrideWith((_, _) async {
+          qualityCalls++;
+          return const IpQuality(
+            ip: '203.0.113.42',
+            source: IpQualitySource.ipLocate,
+            type: IpType.residential,
+          );
+        }),
+      ],
+    );
+    addTearDown(disabledContainer.dispose);
+    disabledContainer.listen(groupsProvider, (_, _) {});
+    disabledContainer.read(groupsProvider.notifier).value = const [];
+    globalState.container = disabledContainer;
+
+    tester.view.physicalSize = const Size(800, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: disabledContainer,
+        child: TestApp(
+          locale: const Locale('en'),
+          child: SizedBox.expand(
+            child: NodeInfoView(
+              proxy: const Proxy(name: 'HK', type: 'Vless'),
+              loadConfig: () async => {'proxies': <Object>[]},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('203.0.113.42'), findsNothing);
+    expect(qualityCalls, 0);
   });
 }

@@ -870,7 +870,7 @@ final class CustomRoutingsProvider
   CustomRoutings create() => CustomRoutings();
 }
 
-String _$customRoutingsHash() => r'84eec8922b838dd9543a0b1deaff1d5c86c20538';
+String _$customRoutingsHash() => r'9b3706894b83af4e6508f125476413ebacd805b4';
 
 abstract class _$CustomRoutings extends $StreamNotifier<List<CustomRouting>> {
   Stream<List<CustomRouting>> build();
@@ -934,7 +934,7 @@ final class ProfileCustomRoutingIdsProvider
 }
 
 String _$profileCustomRoutingIdsHash() =>
-    r'25b06c6dc377dc842ac8839d5cf0e09a6083988f';
+    r'0d6b8746ca461aa36f0bab6af14c12baffa25d9f';
 
 final class ProfileCustomRoutingIdsFamily extends $Family
     with

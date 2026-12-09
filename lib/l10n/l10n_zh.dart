@@ -4602,4 +4602,127 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => '存在问题';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase 增强查询';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API Token';
+
+  @override
+  String get dklyIpTokenNotSet => '未设置';
+
+  @override
+  String get dklyIpGetToken => '获取免费 API Token';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => '地理位置';
+
+  @override
+  String get dklyIpRegion => '地区';
+
+  @override
+  String get dklyIpCity => '城市';
+
+  @override
+  String get dklyIpPostal => '邮编';
+
+  @override
+  String get dklyIpCoordinates => '经纬度';
+
+  @override
+  String get dklyIpTimeZone => '时区';
+
+  @override
+  String get dklyIpCurrency => '货币';
+
+  @override
+  String get dklyIpRoute => '路由段';
+
+  @override
+  String get dklyIpCompany => '所属机构';
+
+  @override
+  String get dklyIpCarrier => '运营商';
+
+  @override
+  String get dklyIpSecurity => '安全检测';
+
+  @override
+  String get dklyIpClean => '纯净';
+
+  @override
+  String get dklyIpRisky => '高风险';
+
+  @override
+  String get dklyIpAnonymous => '匿名';
+
+  @override
+  String get dklyIpCloudProvider => '云服务';
+
+  @override
+  String get dklyIpRelay => '中继';
+
+  @override
+  String get dklyIpTorExit => 'Tor 出口';
+
+  @override
+  String get dklyIpAttacker => '攻击源';
+
+  @override
+  String get dklyIpThreat => '威胁';
+
+  @override
+  String get dklyIpBogon => '保留地址';
+
+  @override
+  String get dklyIpEu => '欧盟';
+
+  @override
+  String get dklyIpDst => '夏令时';
+
+  @override
+  String get dklyIpTypeIsp => '宽带 ISP';
+
+  @override
+  String get dklyIpTypeBusiness => '商业';
+
+  @override
+  String get dklyIpTypeHosting => '托管机房';
+
+  @override
+  String get dklyIpTypeEducation => '教育网';
+
+  @override
+  String get dklyIpTypeGovernment => '政府机构';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API Token 无效或已停用';
+
+  @override
+  String get dklyIpErrorForbidden => '请求被 API Token 限制规则拦截';
+
+  @override
+  String get dklyIpErrorRateLimited => '请求频率超限';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => '本月额度已用完';
+
+  @override
+  String get dklyIpErrorInvalidIp => '无效或私有 IP 地址';
+
+  @override
+  String get dklyIpErrorUnavailable => '服务暂时不可用';
+
+  @override
+  String get dklyIpErrorShort => 'dkly 异常';
+
+  @override
+  String get dklyIpPoweredBy => '数据由 dklyIPdatabase 提供';
+
+  @override
+  String get dklyIpCheckOutbound => '查询';
 }

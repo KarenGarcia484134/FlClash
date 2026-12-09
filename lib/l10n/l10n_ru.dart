@@ -4873,4 +4873,128 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => 'С ошибками';
+
+  @override
+  String get dklyIpEnable => 'Запрос IP через dklyIPdatabase';
+
+  @override
+  String get dklyIpToken => 'API-токен dklyIPdatabase';
+
+  @override
+  String get dklyIpTokenNotSet => 'Не задан';
+
+  @override
+  String get dklyIpGetToken => 'Получить бесплатный API-токен';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Геолокация';
+
+  @override
+  String get dklyIpRegion => 'Регион';
+
+  @override
+  String get dklyIpCity => 'Город';
+
+  @override
+  String get dklyIpPostal => 'Индекс';
+
+  @override
+  String get dklyIpCoordinates => 'Координаты';
+
+  @override
+  String get dklyIpTimeZone => 'Часовой пояс';
+
+  @override
+  String get dklyIpCurrency => 'Валюта';
+
+  @override
+  String get dklyIpRoute => 'Маршрут';
+
+  @override
+  String get dklyIpCompany => 'Организация';
+
+  @override
+  String get dklyIpCarrier => 'Оператор';
+
+  @override
+  String get dklyIpSecurity => 'Безопасность';
+
+  @override
+  String get dklyIpClean => 'Чистый';
+
+  @override
+  String get dklyIpRisky => 'Высокий риск';
+
+  @override
+  String get dklyIpAnonymous => 'Анонимный';
+
+  @override
+  String get dklyIpCloudProvider => 'Облако';
+
+  @override
+  String get dklyIpRelay => 'Ретранслятор';
+
+  @override
+  String get dklyIpTorExit => 'Выход Tor';
+
+  @override
+  String get dklyIpAttacker => 'Источник атак';
+
+  @override
+  String get dklyIpThreat => 'Угроза';
+
+  @override
+  String get dklyIpBogon => 'Зарезервирован';
+
+  @override
+  String get dklyIpEu => 'ЕС';
+
+  @override
+  String get dklyIpDst => 'Летнее время';
+
+  @override
+  String get dklyIpTypeIsp => 'Провайдер';
+
+  @override
+  String get dklyIpTypeBusiness => 'Бизнес';
+
+  @override
+  String get dklyIpTypeHosting => 'Хостинг';
+
+  @override
+  String get dklyIpTypeEducation => 'Образование';
+
+  @override
+  String get dklyIpTypeGovernment => 'Госучреждение';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API-токен недействителен или отключён';
+
+  @override
+  String get dklyIpErrorForbidden =>
+      'Запрос заблокирован ограничениями API-ключа';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Превышен лимит запросов';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Исчерпана месячная квота';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Некорректный или частный IP-адрес';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Сервис временно недоступен';
+
+  @override
+  String get dklyIpErrorShort => 'Ошибка dkly';
+
+  @override
+  String get dklyIpPoweredBy => 'Данные предоставлены dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Проверить';
 }

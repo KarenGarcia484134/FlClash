@@ -54,6 +54,12 @@
 - 「自定义分流」成为独立标签，位于「标准 / 脚本」之前并默认选中
 - 切换标签不会改动配置原本使用的模式，当前生效的模式带有标记
 
+### 增强型出站 IP 与节点查询（dklyIPdatabase）
+
+- 在「通用 → 连接」中开启 **dklyIPdatabase 增强查询** 并填入 [dklyIPdatabase](https://ipinfo.dkly.net/zh/documentation/) 免费 API Token，即可扩展出站 IP 与节点查询信息
+- 仪表盘「状态」卡片同步展示高对比度彩色安全状态、地理位置与网络类型徽章，点按 IP 或徽章即可弹窗查看完整详情（国家/省市、邮编、经纬度、时区与夏令时、货币、ASN/路由段、所属机构、运营商及全部安全隐私检测项）
+- 单节点查询：在代理页长按任意节点打开「查看节点信息」即可查询该节点的出站 IP 并进入完整详情弹窗
+
 ### 可视化 Tailscale
 
 - 位于「进阶配置 → Tailscale」：主机名、认证密钥、控制服务器（支持 Headscale）、出口节点、tailnet 域名后缀、接受子网路由、临时节点、UDP
@@ -153,6 +159,10 @@ git merge --no-commit --no-ff FETCH_HEAD
 当前已同步到上游 **v0.9.4**（mihomo v1.19.34）。
 
 内核子模块：按 [`core/PATCHES.md`](core/PATCHES.md) 中的步骤，把补丁移到上游最新的 `FlClash` 分支并推送，再提交子模块的新指针。
+
+## 推荐服务
+
+- **[dklyIPdatabase](https://ipinfo.dkly.net/)** —— 免费、高速且开发友好的 IP 地理位置、ASN 网络与安全隐私查询服务，提供高额免费额度与完善的 [API 文档](https://ipinfo.dkly.net/zh/documentation/)。本项目内置对其的可选增强查询集成，推荐有 IP 查询需求的开发者使用。
 
 ## 许可证
 

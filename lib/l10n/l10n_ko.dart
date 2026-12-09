@@ -4742,4 +4742,127 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => '문제 있음';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase IP 조회';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API 토큰';
+
+  @override
+  String get dklyIpTokenNotSet => '미설정';
+
+  @override
+  String get dklyIpGetToken => '무료 API 토큰 받기';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => '위치';
+
+  @override
+  String get dklyIpRegion => '지역';
+
+  @override
+  String get dklyIpCity => '도시';
+
+  @override
+  String get dklyIpPostal => '우편번호';
+
+  @override
+  String get dklyIpCoordinates => '좌표';
+
+  @override
+  String get dklyIpTimeZone => '시간대';
+
+  @override
+  String get dklyIpCurrency => '통화';
+
+  @override
+  String get dklyIpRoute => '경로';
+
+  @override
+  String get dklyIpCompany => '회사';
+
+  @override
+  String get dklyIpCarrier => '통신사';
+
+  @override
+  String get dklyIpSecurity => '보안 검사';
+
+  @override
+  String get dklyIpClean => '안전';
+
+  @override
+  String get dklyIpRisky => '고위험';
+
+  @override
+  String get dklyIpAnonymous => '익명';
+
+  @override
+  String get dklyIpCloudProvider => '클라우드';
+
+  @override
+  String get dklyIpRelay => '릴레이';
+
+  @override
+  String get dklyIpTorExit => 'Tor 출구';
+
+  @override
+  String get dklyIpAttacker => '공격원';
+
+  @override
+  String get dklyIpThreat => '위협';
+
+  @override
+  String get dklyIpBogon => '예약 주소';
+
+  @override
+  String get dklyIpEu => 'EU';
+
+  @override
+  String get dklyIpDst => '서머타임';
+
+  @override
+  String get dklyIpTypeIsp => 'ISP';
+
+  @override
+  String get dklyIpTypeBusiness => '비즈니스';
+
+  @override
+  String get dklyIpTypeHosting => '호스팅';
+
+  @override
+  String get dklyIpTypeEducation => '교육망';
+
+  @override
+  String get dklyIpTypeGovernment => '정부기관';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API 토큰이 유효하지 않거나 비활성화되었습니다';
+
+  @override
+  String get dklyIpErrorForbidden => 'API 키 제한으로 요청이 차단되었습니다';
+
+  @override
+  String get dklyIpErrorRateLimited => '요청 속도 제한을 초과했습니다';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => '월간 할당량을 초과했습니다';
+
+  @override
+  String get dklyIpErrorInvalidIp => '유효하지 않거나 사설 IP 주소입니다';
+
+  @override
+  String get dklyIpErrorUnavailable => '서비스를 일시적으로 사용할 수 없습니다';
+
+  @override
+  String get dklyIpErrorShort => 'dkly 오류';
+
+  @override
+  String get dklyIpPoweredBy => 'dklyIPdatabase 제공';
+
+  @override
+  String get dklyIpCheckOutbound => '조회';
 }

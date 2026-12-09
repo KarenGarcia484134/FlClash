@@ -186,4 +186,32 @@ void main() {
       expect(container.read(appSettingProvider).outboundIpGroups, isEmpty);
     },
   );
+
+  testWidgets('toggles dklyIPdatabase and saves trimmed API token', (
+    tester,
+  ) async {
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+
+    expect(find.text(l.dklyIpEnable), findsOneWidget);
+    expect(find.text(l.dklyIpToken), findsNothing);
+
+    await tester.tap(find.text(l.dklyIpEnable));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appSettingProvider).dklyIpEnable, isTrue);
+    expect(find.text(l.dklyIpToken), findsOneWidget);
+    expect(find.text(l.dklyIpTokenNotSet), findsOneWidget);
+    expect(find.text(l.dklyIpGetToken), findsOneWidget);
+
+    await tester.tap(find.text(l.dklyIpToken));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '  my-dkly-token  ');
+    await tester.tap(find.text(l.submit));
+    await tester.pumpAndSettle();
+
+    expect(container.read(appSettingProvider).dklyIpToken, 'my-dkly-token');
+    expect(container.read(appSettingProvider).isDklyIpActive, isTrue);
+    expect(find.text('••••••••'), findsOneWidget);
+  });
 }

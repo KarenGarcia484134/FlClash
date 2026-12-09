@@ -4923,4 +4923,129 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listenerFilterIssues => 'Con problemas';
+
+  @override
+  String get dklyIpEnable => 'Consulta IP de dklyIPdatabase';
+
+  @override
+  String get dklyIpToken => 'Token API de dklyIPdatabase';
+
+  @override
+  String get dklyIpTokenNotSet => 'Sin configurar';
+
+  @override
+  String get dklyIpGetToken => 'Obtener token API gratuito';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Ubicación';
+
+  @override
+  String get dklyIpRegion => 'Región';
+
+  @override
+  String get dklyIpCity => 'Ciudad';
+
+  @override
+  String get dklyIpPostal => 'Código postal';
+
+  @override
+  String get dklyIpCoordinates => 'Coordenadas';
+
+  @override
+  String get dklyIpTimeZone => 'Zona horaria';
+
+  @override
+  String get dklyIpCurrency => 'Moneda';
+
+  @override
+  String get dklyIpRoute => 'Ruta';
+
+  @override
+  String get dklyIpCompany => 'Empresa';
+
+  @override
+  String get dklyIpCarrier => 'Operador';
+
+  @override
+  String get dklyIpSecurity => 'Seguridad';
+
+  @override
+  String get dklyIpClean => 'Limpio';
+
+  @override
+  String get dklyIpRisky => 'Alto riesgo';
+
+  @override
+  String get dklyIpAnonymous => 'Anónimo';
+
+  @override
+  String get dklyIpCloudProvider => 'Nube';
+
+  @override
+  String get dklyIpRelay => 'Relé';
+
+  @override
+  String get dklyIpTorExit => 'Salida Tor';
+
+  @override
+  String get dklyIpAttacker => 'Atacante';
+
+  @override
+  String get dklyIpThreat => 'Amenaza';
+
+  @override
+  String get dklyIpBogon => 'Reservada';
+
+  @override
+  String get dklyIpEu => 'UE';
+
+  @override
+  String get dklyIpDst => 'Horario de verano';
+
+  @override
+  String get dklyIpTypeIsp => 'ISP';
+
+  @override
+  String get dklyIpTypeBusiness => 'Empresarial';
+
+  @override
+  String get dklyIpTypeHosting => 'Alojamiento';
+
+  @override
+  String get dklyIpTypeEducation => 'Educación';
+
+  @override
+  String get dklyIpTypeGovernment => 'Gobierno';
+
+  @override
+  String get dklyIpErrorInvalidKey =>
+      'El token API no es válido o está desactivado';
+
+  @override
+  String get dklyIpErrorForbidden =>
+      'Solicitud bloqueada por restricciones de la clave API';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Límite de frecuencia superado';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Cuota mensual agotada';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Dirección IP no válida o privada';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Servicio temporalmente no disponible';
+
+  @override
+  String get dklyIpErrorShort => 'Error dkly';
+
+  @override
+  String get dklyIpPoweredBy => 'Datos proporcionados por dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Consultar';
 }

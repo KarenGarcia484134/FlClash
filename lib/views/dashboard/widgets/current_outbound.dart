@@ -6,6 +6,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/features/ip_quality/labels.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/dkly_ip.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -70,10 +71,13 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
     }
   }
 
-  void _refresh(String target, String? ip) {
+  void _refresh(String target, String? ip, {required bool dklyActive}) {
     _probe.refresh([target]);
     if (ip != null && ref.read(ipQualityProvider(ip)).hasError) {
       ref.invalidate(ipQualityProvider(ip));
+    }
+    if (ip != null && dklyActive && ref.read(dklyIpInfoProvider(ip)).hasError) {
+      ref.invalidate(dklyIpInfoProvider(ip));
     }
   }
 
@@ -105,6 +109,19 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
     final quality = qualityState?.value;
     final qualityLoading =
         qualityState != null && quality == null && qualityState.isLoading;
+    final dklyActive = ref.watch(
+      appSettingProvider.select((state) => state.isDklyIpActive),
+    );
+    final dklyState = dklyActive && ipInfo != null
+        ? ref.watch(dklyIpInfoProvider(ipInfo.ip))
+        : null;
+    final dklyError =
+        dklyState != null && dklyState.hasError && !dklyState.isLoading;
+    final dkly = dklyState == null || dklyState.hasError
+        ? null
+        : dklyState.value;
+    final dklyLoading =
+        dklyState != null && dkly == null && dklyState.isLoading;
     final loading = ipInfo == null ? !failed : qualityLoading;
     final metrics = _OutboundMetrics.of(density);
     final appLocalizations = context.appLocalizations;
@@ -200,9 +217,20 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                         info: ipInfo,
                         failed: failed,
                         loading: loading,
-                        checking: phase == ProbePhase.probing || qualityLoading,
-                        onRefresh: () => _refresh(target, ipInfo?.ip),
+                        checking:
+                            phase == ProbePhase.probing ||
+                            qualityLoading ||
+                            dklyLoading,
+                        onRefresh: () => _refresh(
+                          target,
+                          ipInfo?.ip,
+                          dklyActive: dklyActive,
+                        ),
                         quality: quality,
+                        dkly: dkly,
+                        dklyActive: dklyActive,
+                        dklyLoading: dklyLoading,
+                        dklyError: dklyError,
                         active: isStart,
                         metrics: metrics,
                         large: !density.isDesktop,
@@ -213,6 +241,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard> {
                         const SizedBox(height: 16),
                       _Cells(
                         quality: quality,
+                        dkly: dkly,
                         loading: loading,
                         active: isStart && !suspended,
                         gap: metrics.cellGap,
@@ -318,6 +347,10 @@ class _ExitRow extends StatelessWidget {
     required this.checking,
     required this.onRefresh,
     required this.quality,
+    required this.dkly,
+    required this.dklyActive,
+    required this.dklyLoading,
+    required this.dklyError,
     required this.active,
     required this.metrics,
     required this.large,
@@ -329,6 +362,10 @@ class _ExitRow extends StatelessWidget {
   final bool checking;
   final VoidCallback onRefresh;
   final IpQuality? quality;
+  final DklyIpInfo? dkly;
+  final bool dklyActive;
+  final bool dklyLoading;
+  final bool dklyError;
   final bool active;
   final _OutboundMetrics metrics;
   final bool large;
@@ -343,6 +380,9 @@ class _ExitRow extends StatelessWidget {
     ).copyWith(letterSpacing: 0);
     final info = this.info;
     final appLocalizations = context.appLocalizations;
+    final openDetails = info == null
+        ? null
+        : () => showIpQualitySheet(context, ip: info.ip);
     final Widget ip = info != null
         ? Tooltip(
             message: appLocalizations.details(appLocalizations.outboundIp),
@@ -350,7 +390,7 @@ class _ExitRow extends StatelessWidget {
               shape: AppShape.xs,
               standsOff: true,
               child: PressRegion(
-                onTap: () => showIpQualitySheet(context, ip: info.ip),
+                onTap: openDetails,
                 shape: AppShape.xs,
                 overlay: PressRegion.focusOverlay,
                 child: _IpText(ip: info.ip, style: style),
@@ -369,7 +409,7 @@ class _ExitRow extends StatelessWidget {
       spacing: 12,
       children: [
         _CountryBadge(
-          countryCode: info?.countryCode,
+          countryCode: info?.countryCode ?? dkly?.countryCode,
           size: metrics.badgeSize,
           active: active,
           checking: checking,
@@ -402,7 +442,16 @@ class _ExitRow extends StatelessWidget {
                   ),
                 )
               else
-                _IpChips(quality: quality, loading: loading, large: large),
+                _IpChips(
+                  quality: quality,
+                  dkly: dkly,
+                  dklyActive: dklyActive,
+                  dklyLoading: dklyLoading,
+                  dklyError: dklyError,
+                  loading: loading,
+                  large: large,
+                  onTap: dklyActive ? openDetails : null,
+                ),
             ],
           ),
         ),
@@ -433,52 +482,122 @@ const _chipSkeletonWidths = [48.0, 72.0];
 class _IpChips extends StatelessWidget {
   const _IpChips({
     required this.quality,
+    required this.dkly,
+    required this.dklyActive,
+    required this.dklyLoading,
+    required this.dklyError,
     required this.loading,
     required this.large,
+    this.onTap,
   });
 
   final IpQuality? quality;
+  final DklyIpInfo? dkly;
+  final bool dklyActive;
+  final bool dklyLoading;
+  final bool dklyError;
   final bool loading;
   final bool large;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final quality = this.quality;
+    final dkly = this.dkly;
     final height = _chipHeight(large);
-    // Chips that do not fit wrap onto a clipped second line; the details
-    // sheet still lists them all.
-    return SizedBox(
+    final localizations = context.appLocalizations;
+    final List<Widget> children;
+    if (dklyActive && dkly != null) {
+      final security = dklySecuritySummaryTag(context, dkly);
+      final typeTag = switch (dkly.effectiveType) {
+        final type? => dklyConnectionTypeTag(context, type),
+        null => null,
+      };
+      children = [
+        if (security != null)
+          DklyBadge(
+            label: security.label,
+            tone: security.tone,
+            dot: true,
+            large: large,
+          ),
+        if (dkly.shortLocation case final location?)
+          DklyBadge(
+            label: location,
+            leadingEmoji: dkly.countryEmoji,
+            tone: DklyBadgeTone.sky,
+            large: large,
+          ),
+        if (typeTag != null)
+          DklyBadge(label: typeTag.label, tone: typeTag.tone, large: large),
+        if (quality != null)
+          DashboardChip(
+            label:
+                '${localizations.ipQualityShort} ${quality.level.label(context)}',
+            tone: switch (quality.level) {
+              IpQualityLevel.good => DashboardChipTone.ok,
+              IpQualityLevel.normal => DashboardChipTone.idle,
+              IpQualityLevel.risky => DashboardChipTone.warn,
+            },
+            large: large,
+          ),
+      ];
+    } else if (dklyActive && dklyLoading) {
+      children = [
+        for (final width in _chipSkeletonWidths)
+          SkeletonPill(width: width, height: height),
+      ];
+    } else {
+      children = [
+        if (dklyActive && dklyError)
+          DklyBadge(
+            label: localizations.dklyIpErrorShort,
+            tone: DklyBadgeTone.rose,
+            dot: true,
+            large: large,
+          ),
+        ...switch (quality) {
+          final quality? => [
+            DashboardChip(label: quality.type.label(context), large: large),
+            DashboardChip(
+              label:
+                  '${localizations.ipQualityShort} ${quality.level.label(context)}',
+              tone: switch (quality.level) {
+                IpQualityLevel.good => DashboardChipTone.ok,
+                IpQualityLevel.normal => DashboardChipTone.idle,
+                IpQualityLevel.risky => DashboardChipTone.warn,
+              },
+              large: large,
+            ),
+          ],
+          null when loading => [
+            for (final width in _chipSkeletonWidths)
+              SkeletonPill(width: width, height: height),
+          ],
+          null when !(dklyActive && dklyError) => [
+            DashboardChip(label: localizations.ipTypeUnknown, large: large),
+          ],
+          null => const [],
+        },
+      ];
+    }
+    final strip = SizedBox(
       height: height,
       child: ClipRect(
-        child: Wrap(
-          spacing: 6,
-          runSpacing: height,
-          children: switch (quality) {
-            final quality? => [
-              DashboardChip(label: quality.type.label(context), large: large),
-              DashboardChip(
-                label:
-                    '${context.appLocalizations.ipQualityShort} ${quality.level.label(context)}',
-                tone: switch (quality.level) {
-                  IpQualityLevel.good => DashboardChipTone.ok,
-                  IpQualityLevel.normal => DashboardChipTone.idle,
-                  IpQualityLevel.risky => DashboardChipTone.warn,
-                },
-                large: large,
-              ),
-            ],
-            null when loading => [
-              for (final width in _chipSkeletonWidths)
-                SkeletonPill(width: width, height: height),
-            ],
-            null => [
-              DashboardChip(
-                label: context.appLocalizations.ipTypeUnknown,
-                large: large,
-              ),
-            ],
-          },
-        ),
+        child: Wrap(spacing: 6, runSpacing: height, children: children),
+      ),
+    );
+    final onTap = this.onTap;
+    if (onTap == null) {
+      return strip;
+    }
+    return Tooltip(
+      message: localizations.details(localizations.outboundIp),
+      child: PressRegion(
+        onTap: onTap,
+        shape: AppShape.xs,
+        overlay: PressRegion.focusOverlay,
+        child: strip,
       ),
     );
   }
@@ -611,12 +730,14 @@ class _CountryBadgeState extends State<_CountryBadge>
 class _Cells extends StatelessWidget {
   const _Cells({
     required this.quality,
+    required this.dkly,
     required this.loading,
     required this.active,
     required this.gap,
   });
 
   final IpQuality? quality;
+  final DklyIpInfo? dkly;
   final bool loading;
   final bool active;
   final double gap;
@@ -626,8 +747,12 @@ class _Cells extends StatelessWidget {
     final appLocalizations = context.appLocalizations;
     final organization = switch (quality) {
       IpQuality(organization: final name?) when name.isNotEmpty => name,
-      IpQuality(asn: final asn?) => 'AS$asn',
-      _ => null,
+      _ =>
+        dkly?.displayOrganization ??
+            switch (quality?.asn ?? dkly?.asn) {
+              final asn? => 'AS$asn',
+              null => null,
+            },
     };
     return Row(
       spacing: gap,

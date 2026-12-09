@@ -1,7 +1,11 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/node_info.dart';
+import 'package:fl_clash/features/features.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/dkly_ip.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
@@ -102,6 +106,10 @@ class _NodeInfoViewState extends ConsumerState<NodeInfoView> {
       final value when value < 0 => delayFailureText(value, appLocalizations),
       final value => '$value ms',
     };
+    final showOutboundIp =
+        group == null &&
+        ref.watch(isStartProvider) &&
+        ref.watch(appSettingProvider.select((state) => state.isDklyIpActive));
     return FutureBuilder(
       future: _resolved,
       builder: (context, snapshot) {
@@ -134,6 +142,7 @@ class _NodeInfoViewState extends ConsumerState<NodeInfoView> {
                     title: appLocalizations.delay,
                     value: delayText,
                   ),
+                  if (showOutboundIp) _NodeOutboundIpRow(proxyName: proxy.name),
                   if (memberOf.isNotEmpty)
                     DetailRow.text(
                       title: appLocalizations.belongsToGroups,
@@ -266,6 +275,83 @@ class _SecretRowState extends State<_SecretRow> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _NodeOutboundIpRow extends ConsumerWidget {
+  const _NodeOutboundIpRow({required this.proxyName});
+
+  final String proxyName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final entry = ref.watch(
+      outboundIpProbeProvider.select((state) => state.entryOf(proxyName)),
+    );
+    final info = entry.value;
+    final probing = entry.phase == ProbePhase.probing;
+    final dklyState = info != null
+        ? ref.watch(dklyIpInfoProvider(info.ip))
+        : null;
+    final dkly = dklyState == null || dklyState.hasError
+        ? null
+        : dklyState.value;
+    if (info != null) {
+      final summary = dkly == null
+          ? null
+          : dklySecuritySummaryTag(context, dkly);
+      final flag =
+          dkly?.countryEmoji ??
+          (info.countryCode.isEmpty ? null : info.countryCode.countryFlagEmoji);
+      return DecorationListItem(
+        title: Text(appLocalizations.outboundIp),
+        onPressed: () => showIpQualitySheet(context, ip: info.ip),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            if (flag != null && flag.isNotEmpty)
+              Text(
+                flag,
+                style: context.listValueStyle.copyWith(
+                  fontFamily: FontFamily.twEmoji.value,
+                ),
+              ),
+            Flexible(
+              child: IpQualityText(
+                ip: info.ip,
+                style: context.listValueStyle.toTabular,
+              ),
+            ),
+            if (summary != null)
+              DklyBadge(
+                label: summary.label,
+                tone: summary.tone,
+                dot: true,
+                compact: true,
+              ),
+          ],
+        ),
+      );
+    }
+    return DecorationListItem(
+      title: Text(appLocalizations.outboundIp),
+      onPressed: probing
+          ? null
+          : () =>
+                ref.read(outboundIpProbeProvider.notifier).refresh([proxyName]),
+      trailing: probing
+          ? const ActivityIndicator(size: 16)
+          : Text(
+              entry.phase == ProbePhase.failed
+                  ? appLocalizations.retry
+                  : appLocalizations.dklyIpCheckOutbound,
+              style: context.listValueStyle.copyWith(
+                color: context.colorScheme.primary,
+              ),
+            ),
     );
   }
 }
