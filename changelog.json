@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.40",
+      "tag": "v0.9.40",
+      "date": "2026-12-09",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "75a5602",
+              "scope": "proxies",
+              "text": "Refine node UDP layout and add scenario support chips"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.39",
       "tag": "v0.9.39",
       "date": "2026-12-09",

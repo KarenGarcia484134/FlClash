@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.40 (2026-12-09)
+
+**Features**
+
+- **proxies** Refine node UDP layout and add scenario support chips (75a5602)
+
 ## v0.9.39 (2026-12-09)
 
 **Features**
