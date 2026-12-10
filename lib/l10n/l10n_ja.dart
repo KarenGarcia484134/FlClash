@@ -4811,4 +4811,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / 通話';
+
+  @override
+  String get udpScenarioGaming => 'ゲーム';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
 }

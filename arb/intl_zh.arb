@@ -1469,5 +1469,9 @@
   "udpNatFullCone": "Full Cone",
   "udpNatRestrictedCone": "Restricted Cone",
   "udpNatPortRestrictedCone": "Port Restricted",
-  "udpNatSymmetric": "Symmetric"
+  "udpNatSymmetric": "Symmetric",
+  "udpScenarioQuic": "QUIC",
+  "udpScenarioVoip": "VoWiFi / 语音",
+  "udpScenarioGaming": "游戏联机",
+  "udpScenarioP2p": "P2P 打洞"
 }

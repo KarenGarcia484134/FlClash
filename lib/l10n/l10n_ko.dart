@@ -4892,4 +4892,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / 음성';
+
+  @override
+  String get udpScenarioGaming => '게임';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
 }

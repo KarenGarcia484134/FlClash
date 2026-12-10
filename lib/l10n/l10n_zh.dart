@@ -4752,4 +4752,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / 语音';
+
+  @override
+  String get udpScenarioGaming => '游戏联机';
+
+  @override
+  String get udpScenarioP2p => 'P2P 打洞';
 }

@@ -428,36 +428,176 @@ class _NodeUdpRow extends ConsumerWidget {
     };
 
     final showDelay = result.status == 'supported' && result.delay > 0;
-    final subtitle =
-        result.status == 'supported' && result.externalAddr.isNotEmpty
-        ? Text(result.externalAddr)
-        : null;
+    final statusValue = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.listValueStyle.copyWith(color: color),
+          ),
+        ),
+        if (showDelay)
+          Text(
+            '${result.delay} ms',
+            style: context.listValueStyle.toTabular.copyWith(
+              color: colorScheme.delayColor(result.delay),
+            ),
+          ),
+      ],
+    );
+
+    if (result.status != 'supported') {
+      return DecorationListItem(
+        key: const ValueKey('node-udp-row'),
+        title: const Text('UDP'),
+        onPressed: result.status == 'disabled' ? null : onCheck,
+        trailing: statusValue,
+      );
+    }
 
     return DecorationListItem(
       key: const ValueKey('node-udp-row'),
-      title: const Text('UDP'),
-      subtitle: subtitle,
-      onPressed: result.status == 'disabled' ? null : onCheck,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
+      onPressed: onCheck,
+      title: Row(
+        spacing: 12,
         children: [
-          Flexible(
-            child: Text(
+          const Text('UDP'),
+          Expanded(
+            child: Align(alignment: Alignment.centerRight, child: statusValue),
+          ),
+        ],
+      ),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 6,
+          children: [
+            if (result.externalAddr.isNotEmpty)
+              Text(
+                result.externalAddr,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.footnote
+                    .of(context)
+                    .toTabular
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            _UdpScenarioChips(natType: result.natType),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _UdpSupportLevel { supported, limited, unsupported, unknown }
+
+class _UdpScenarioChips extends StatelessWidget {
+  const _UdpScenarioChips({required this.natType});
+
+  final String natType;
+
+  @override
+  Widget build(BuildContext context) {
+    final appLocalizations = context.appLocalizations;
+    final (voip, gaming, p2p) = switch (natType) {
+      'full-cone' => (
+        _UdpSupportLevel.supported,
+        _UdpSupportLevel.supported,
+        _UdpSupportLevel.supported,
+      ),
+      'restricted-cone' || 'port-restricted-cone' => (
+        _UdpSupportLevel.supported,
+        _UdpSupportLevel.supported,
+        _UdpSupportLevel.limited,
+      ),
+      'symmetric' => (
+        _UdpSupportLevel.limited,
+        _UdpSupportLevel.limited,
+        _UdpSupportLevel.unsupported,
+      ),
+      _ => (
+        _UdpSupportLevel.supported,
+        _UdpSupportLevel.unknown,
+        _UdpSupportLevel.unknown,
+      ),
+    };
+    final scenarios = [
+      ('quic', appLocalizations.udpScenarioQuic, _UdpSupportLevel.supported),
+      ('voip', appLocalizations.udpScenarioVoip, voip),
+      ('gaming', appLocalizations.udpScenarioGaming, gaming),
+      ('p2p', appLocalizations.udpScenarioP2p, p2p),
+    ];
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final (id, label, level) in scenarios)
+          _UdpScenarioChip(
+            key: ValueKey('node-udp-scenario-$id-${level.name}'),
+            label: label,
+            level: level,
+          ),
+      ],
+    );
+  }
+}
+
+class _UdpScenarioChip extends StatelessWidget {
+  const _UdpScenarioChip({super.key, required this.label, required this.level});
+
+  final String label;
+  final _UdpSupportLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final (background, foreground, glyph) = switch (level) {
+      _UdpSupportLevel.supported => (
+        colorScheme.successContainer,
+        colorScheme.onSuccessContainer,
+        AppGlyphs.check,
+      ),
+      _UdpSupportLevel.limited => (
+        colorScheme.warningContainer,
+        colorScheme.onWarningContainer,
+        AppGlyphs.warning,
+      ),
+      _UdpSupportLevel.unsupported => (
+        colorScheme.errorContainer,
+        colorScheme.onErrorContainer,
+        AppGlyphs.close,
+      ),
+      _UdpSupportLevel.unknown => (
+        colorScheme.surfaceContainerHighest,
+        colorScheme.onSurfaceVariant,
+        AppGlyphs.info,
+      ),
+    };
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: background, shape: AppShape.sm),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            GlyphIcon(glyph, size: 12, color: foreground),
+            Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.listValueStyle.copyWith(color: color),
+              style: AppTextStyle.caption1
+                  .of(context, emphasized: true)
+                  .copyWith(color: foreground),
             ),
-          ),
-          if (showDelay)
-            Text(
-              '${result.delay} ms',
-              style: context.listValueStyle.toTabular.copyWith(
-                color: colorScheme.delayColor(result.delay),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

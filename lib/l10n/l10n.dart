@@ -8891,6 +8891,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Symmetric'**
   String get udpNatSymmetric;
+
+  /// No description provided for @udpScenarioQuic.
+  ///
+  /// In en, this message translates to:
+  /// **'QUIC'**
+  String get udpScenarioQuic;
+
+  /// No description provided for @udpScenarioVoip.
+  ///
+  /// In en, this message translates to:
+  /// **'VoWiFi / Voice'**
+  String get udpScenarioVoip;
+
+  /// No description provided for @udpScenarioGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get udpScenarioGaming;
+
+  /// No description provided for @udpScenarioP2p.
+  ///
+  /// In en, this message translates to:
+  /// **'P2P'**
+  String get udpScenarioP2p;
 }
 
 class _AppLocalizationsDelegate

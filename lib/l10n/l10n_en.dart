@@ -5025,4 +5025,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / Voice';
+
+  @override
+  String get udpScenarioGaming => 'Gaming';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
 }

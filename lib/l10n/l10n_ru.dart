@@ -5024,4 +5024,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / Голос';
+
+  @override
+  String get udpScenarioGaming => 'Игры';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
 }

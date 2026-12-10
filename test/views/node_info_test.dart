@@ -305,6 +305,91 @@ void main() {
     expect(find.text('Full Cone'), findsOneWidget);
     expect(find.text('48 ms'), findsOneWidget);
     expect(find.text('203.0.113.10:40001'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-quic-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-voip-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-gaming-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-p2p-supported')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('port-restricted node marks P2P limited on narrow mobile width', (
+    tester,
+  ) async {
+    final prContainer = ProviderContainer(
+      overrides: [
+        profilesProvider.overrideWith(TestProfiles.new),
+        runTimeProvider.overrideWithBuild((_, _) => 1),
+        udpProbeProvider.overrideWithBuild(
+          (_, _) => const {
+            'UK': UdpProbeEntry(
+              phase: UdpProbePhase.done,
+              result: UdpProbeResult(
+                status: 'supported',
+                natType: 'port-restricted-cone',
+                delay: 226,
+                externalAddr: '18.175.54.146:52527',
+              ),
+            ),
+          },
+        ),
+      ],
+    );
+    addTearDown(prContainer.dispose);
+    prContainer.listen(groupsProvider, (_, _) {});
+    prContainer.read(groupsProvider.notifier).value = const [];
+    globalState.container = prContainer;
+
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: prContainer,
+        child: TestApp(
+          locale: const Locale('zh'),
+          child: SizedBox.expand(
+            child: NodeInfoView(
+              proxy: const Proxy(name: 'UK', type: 'Vless'),
+              loadConfig: () async => {'proxies': <Object>[]},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Port Restricted'), findsOneWidget);
+    expect(find.text('226 ms'), findsOneWidget);
+    expect(find.text('18.175.54.146:52527'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-quic-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-voip-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-gaming-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-p2p-limited')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping Check triggers a UDP probe and shows symmetric result', (
@@ -351,6 +436,22 @@ void main() {
     expect(checked, ['UK']);
     expect(find.text('Symmetric'), findsOneWidget);
     expect(find.text('62 ms'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-quic-supported')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-voip-limited')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-gaming-limited')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('node-udp-scenario-p2p-unsupported')),
+      findsOneWidget,
+    );
   });
 }
 
