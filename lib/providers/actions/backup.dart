@@ -116,8 +116,9 @@ class BackupAction extends _$BackupAction {
     final config = option == RestoreOption.onlyProfiles || configMap == null
         ? null
         : Config.fromJson(configMap);
+    final previousProfileId = ref.read(currentProfileIdProvider);
+    final strategy = ref.read(appSettingProvider).restoreStrategy;
     if (data.snapshot case final snapshot?) {
-      final strategy = ref.read(appSettingProvider).restoreStrategy;
       final previousProviders = await database.clashProvidersDao.query().get();
       final putBack = stagingDirPath == null
           ? null
@@ -135,13 +136,47 @@ class BackupAction extends _$BackupAction {
     }
     if (config != null) {
       _restoreSettings(config, configMap?['patchClashConfig']);
+    } else if (data.snapshot != null && strategy == RestoreStrategy.override) {
+      final keptIds = {
+        for (final id in await database.profilesDao.ids().get()) '$id',
+      };
+      final saved = ref.read(appSettingProvider).outboundIpGroups;
+      if (saved.keys.any((key) => !keptIds.contains(key))) {
+        ref
+            .read(appSettingProvider.notifier)
+            .update(
+              (state) => state.copyWith(
+                outboundIpGroups: {
+                  for (final entry in state.outboundIpGroups.entries)
+                    if (keptIds.contains(entry.key)) entry.key: entry.value,
+                },
+              ),
+            );
+      }
     }
-    if (data.snapshot == null) return;
-    final action = ref.read(mitmModulesActionProvider.notifier);
-    await action.recheckConsent();
-    await action.clean();
-    if (ref.mounted) {
-      unawaited(ref.read(resourcesActionProvider.notifier).autoUpdateModules());
+    if (data.snapshot != null) {
+      final action = ref.read(mitmModulesActionProvider.notifier);
+      await action.recheckConsent();
+      await action.clean();
+      if (ref.mounted) {
+        unawaited(
+          ref.read(resourcesActionProvider.notifier).autoUpdateModules(),
+        );
+      }
+    }
+    _reapplyAfterRestore(previousProfileId);
+  }
+
+  void _reapplyAfterRestore(int? previousProfileId) {
+    if (!ref.mounted || !ref.read(initProvider)) {
+      return;
+    }
+    final currentProfileId = ref.read(currentProfileIdProvider);
+    if (currentProfileId != previousProfileId) {
+      return;
+    }
+    if (currentProfileId != null) {
+      unawaited(ref.read(setupActionProvider.notifier).fullSetup());
     }
   }
 

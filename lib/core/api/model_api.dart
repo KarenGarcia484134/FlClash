@@ -60,6 +60,18 @@ extension ModelApi on CoreApi {
       serviceCheckItemOf(item),
   ];
 
+  Future<UdpProbeResult> probeUdp(
+    UdpProbeParams params, {
+    Duration? guard,
+  }) async => udpProbeResultOf(
+    await udpProbe(
+      params.proxyName,
+      params.servers,
+      timeout: params.timeout,
+      guard: guard,
+    ),
+  );
+
   Future<MitmCertificate?> getMitmCertificate() async {
     final certificate = await mitmCertificate();
     return certificate == null ? null : MitmCertificate.fromJson(certificate);

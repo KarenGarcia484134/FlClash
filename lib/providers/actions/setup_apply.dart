@@ -271,6 +271,17 @@ class _SetupConfigApplier {
       await preferences.saveAppliedConfigMark(AppliedConfigMark.valid(md5));
     }
     await onUpdated?.call();
+    if (_ref.read(isStartProvider) &&
+        _ref.read(appSettingProvider).closeConnectionsOnApply) {
+      try {
+        await _core().api.closeConnections();
+      } catch (error) {
+        commonPrint.log(
+          'closeConnectionsOnApply error: ${compactError(error)}',
+          logLevel: LogLevel.warning,
+        );
+      }
+    }
   }
 
   Future<SetupResult> apply({

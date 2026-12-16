@@ -3,9 +3,12 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:fl_clash/views/config/custom_routings.dart';
+import 'package:fl_clash/views/config/dialer_proxy.dart';
 import 'package:fl_clash/views/config/dns.dart';
 import 'package:fl_clash/views/config/filters.dart';
 import 'package:fl_clash/views/config/icon_sets.dart';
+import 'package:fl_clash/views/config/listeners.dart';
 import 'package:fl_clash/views/config/mitm.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
 import 'package:fl_clash/views/config/network.dart';
@@ -45,6 +48,30 @@ class AdvancedConfigView extends ConsumerWidget {
         title: Text(appLocalizations.addedRules),
         leading: const GlyphIcon(AppGlyphs.rules),
         widget: const AddedRulesView(),
+      ),
+      ListItem.open(
+        title: Text(appLocalizations.customRouting),
+        leading: const GlyphIcon(AppGlyphs.split),
+        widget: const CustomRoutingsView(),
+      ),
+      ListItem.open(
+        title: Text(appLocalizations.listeners),
+        leading: const GlyphIcon(AppGlyphs.devices),
+        widget: const ListenersView(),
+      ),
+      Consumer(
+        builder: (context, ref, _) => ListItem.open(
+          title: Text(appLocalizations.dialerProxy),
+          subtitle: switch (dialerProxySkippedCount(ref)) {
+            0 => null,
+            final count => Text(
+              appLocalizations.dialerProxySkippedTip(count),
+              style: TextStyle(color: context.colorScheme.error),
+            ),
+          },
+          leading: const GlyphIcon(AppGlyphs.link),
+          widget: const DialerProxyView(),
+        ),
       ),
       ListItem.open(
         title: Text(appLocalizations.script),

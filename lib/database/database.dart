@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 part 'clash_providers.dart';
 part 'converter.dart';
 part 'custom_proxies.dart';
+part 'custom_routings.dart';
 part 'dialers.dart';
 part 'generated/database.g.dart';
 part 'groups.dart';
@@ -37,6 +38,8 @@ part 'table_ext.dart';
     ClashProviders,
     CustomProxies,
     ProxyDialers,
+    CustomRoutings,
+    ProfileCustomRoutings,
     IpQualities,
     MitmModules,
   ],
@@ -50,6 +53,7 @@ part 'table_ext.dart';
     ClashProvidersDao,
     CustomProxiesDao,
     ProxyDialersDao,
+    CustomRoutingsDao,
     IpQualitiesDao,
     MitmModulesDao,
   ],
@@ -70,7 +74,7 @@ class Database extends _$Database {
   static Future<String> _appDatabasePath() => appPath.databasePath;
 
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   static QueryExecutor _openFile(File file) {
     return NativeDatabase.createInBackground(
@@ -246,6 +250,11 @@ class Database extends _$Database {
           await _recordMitmConsent();
         }
         if (from < 27) {
+          await _addColumnIfMissing(m, profiles, profiles.trustInbounds);
+        }
+        if (from < 28) {
+          await _createTableIfMissing(m, customRoutings);
+          await _createTableIfMissing(m, profileCustomRoutings);
           await _addColumnIfMissing(m, profiles, profiles.trustInbounds);
         }
       }),
@@ -618,6 +627,10 @@ class Database extends _$Database {
       proxyDialers: await read(
         proxyDialers.readable((row) => row.toProxyDialer()),
       ),
+      customRoutings: await read(customRoutingsDao.query()),
+      profileCustomRoutings: await read(
+        profileCustomRoutings.readable((row) => row.toProfileCustomRouting()),
+      ),
       mitmModules: await read(mitmModulesDao.query()),
       iconSets: includeIconSets ? await read(iconSetsDao.query()) : null,
       complete: complete,
@@ -649,6 +662,11 @@ class Database extends _$Database {
           clashProvidersDao.setAllWithBatch(b, snapshot.clashProviders);
           // Rewriting profiles or custom proxies cascades into these.
           proxyDialersDao.setAllWithBatch(b, snapshot.proxyDialers);
+          customRoutingsDao.setAllWithBatch(
+            b,
+            snapshot.customRoutings,
+            snapshot.profileCustomRoutings,
+          );
           mitmModulesDao.setAllWithBatch(b, snapshot.mitmModules);
           return;
         }
@@ -662,6 +680,11 @@ class Database extends _$Database {
         customProxiesDao.putAllWithBatch(b, snapshot.customProxies);
         clashProvidersDao.putAllWithBatch(b, snapshot.clashProviders);
         proxyDialersDao.putAllWithBatch(b, snapshot.proxyDialers);
+        customRoutingsDao.putAllWithBatch(
+          b,
+          snapshot.customRoutings,
+          snapshot.profileCustomRoutings,
+        );
         mitmModulesDao.putAllWithBatch(b, snapshot.mitmModules);
       });
       await _purgeOrphans();
@@ -677,6 +700,8 @@ class Database extends _$Database {
     final ruleIds = selectOnly(rules)..addColumns([rules.id]);
     final customProxyIds = selectOnly(customProxies)
       ..addColumns([customProxies.id]);
+    final customRoutingIds = selectOnly(customRoutings)
+      ..addColumns([customRoutings.id]);
     await rules.remove(
       (t) => t.profileId.isNotNull() & t.profileId.isNotInQuery(profileIds),
     );
@@ -689,6 +714,11 @@ class Database extends _$Database {
       (t) =>
           t.profileId.isNotInQuery(profileIds) |
           t.proxyId.isNotInQuery(customProxyIds),
+    );
+    await profileCustomRoutings.remove(
+      (t) =>
+          t.profileId.isNotInQuery(profileIds) |
+          t.routingId.isNotInQuery(customRoutingIds),
     );
   }
 }

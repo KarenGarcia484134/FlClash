@@ -46,6 +46,87 @@ class TailscaleSetting extends _$TailscaleSetting
   }
 }
 
+/// Extra inbound listeners, app-wide.
+@riverpod
+class ListenersSetting extends _$ListenersSetting
+    with AutoDisposeNotifierMixin {
+  @override
+  ListenersProps build() {
+    return const ListenersProps();
+  }
+
+  void put(InboundListenerProps item) {
+    update((state) {
+      final items = [...state.items];
+      final index = items.indexWhere((e) => e.id == item.id);
+      if (index == -1) {
+        items.add(item);
+      } else {
+        items[index] = item;
+      }
+      return state.copyWith(items: items);
+    });
+  }
+
+  void remove(String id) {
+    update(
+      (state) =>
+          state.copyWith(items: state.items.where((e) => e.id != id).toList()),
+    );
+  }
+
+  void reorder(int oldIndex, int newIndex) {
+    update((state) {
+      final items = [...state.items];
+      final item = items.removeAt(oldIndex);
+      items.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, item);
+      return state.copyWith(items: items);
+    });
+  }
+}
+
+/// The user's dialer-proxy per node, per profile id.
+@riverpod
+class DialerProxySetting extends _$DialerProxySetting
+    with AutoDisposeNotifierMixin {
+  @override
+  Map<String, Map<String, String>> build() {
+    return const {};
+  }
+
+  void set(int profileId, String node, String? target) {
+    update((state) {
+      final key = profileId.toString();
+      final next = {...?state[key]};
+      if (target == null || target.isEmpty) {
+        next.remove(node);
+      } else {
+        next[node] = target;
+      }
+      return {
+        for (final entry in state.entries)
+          if (entry.key != key) entry.key: entry.value,
+        if (next.isNotEmpty) key: next,
+      };
+    });
+  }
+
+  void clear(int profileId) {
+    update(
+      (state) => {
+        for (final entry in state.entries)
+          if (entry.key != profileId.toString()) entry.key: entry.value,
+      },
+    );
+  }
+}
+
+@riverpod
+Map<String, String> profileDialerProxies(Ref ref, int profileId) {
+  return ref.watch(dialerProxySettingProvider)[profileId.toString()] ??
+      const {};
+}
+
 @riverpod
 class ThemeSetting extends _$ThemeSetting with AutoDisposeNotifierMixin {
   @override
@@ -132,6 +213,8 @@ Config _config(Ref ref) {
   final patchClashConfig = ref.watch(patchClashConfigProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
   final tailscale = ref.watch(tailscaleSettingProvider);
+  final dialerProxies = ref.watch(dialerProxySettingProvider);
+  final listenersProps = ref.watch(listenersSettingProvider);
   return Config(
     appSettingProps: appSettingProps,
     windowProps: windowProps,
@@ -145,6 +228,8 @@ Config _config(Ref ref) {
     patchClashConfig: patchClashConfig,
     excludeSSIDs: excludeSSIDs,
     tailscale: tailscale,
+    dialerProxies: dialerProxies,
+    listenersProps: listenersProps,
   );
 }
 
@@ -163,6 +248,8 @@ void writeConfig(Ref ref, Config config) {
       .ensureControllerSecret();
   ref.read(excludeSSIDsProvider.notifier).value = config.excludeSSIDs;
   ref.read(tailscaleSettingProvider.notifier).value = config.tailscale;
+  ref.read(dialerProxySettingProvider.notifier).value = config.dialerProxies;
+  ref.read(listenersSettingProvider.notifier).value = config.listenersProps;
 }
 
 List<Override> buildConfigOverrides(Config config) {
@@ -185,5 +272,9 @@ List<Override> buildConfigOverrides(Config config) {
     ),
     excludeSSIDsProvider.overrideWithBuild((_, _) => config.excludeSSIDs),
     tailscaleSettingProvider.overrideWithBuild((_, _) => config.tailscale),
+    dialerProxySettingProvider.overrideWithBuild(
+      (_, _) => config.dialerProxies,
+    ),
+    listenersSettingProvider.overrideWithBuild((_, _) => config.listenersProps),
   ];
 }

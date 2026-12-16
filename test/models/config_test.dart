@@ -197,6 +197,7 @@ void main() {
     test('a saved outboundModeV2 card folds into outboundMode', () {
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': ['networkSpeed', 'outboundModeV2', 'outboundMode'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -206,6 +207,7 @@ void main() {
 
       final alone = AppSettingProps.fromJson({
         'dashboardWidgets': ['outboundModeV2', 'trafficUsage'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(alone.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -223,6 +225,7 @@ void main() {
       }
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': ['currentOutbound', 'usageToday'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -237,6 +240,7 @@ void main() {
     test('the traffic usage card folds into the network speed one', () {
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': ['currentOutbound', 'trafficUsage', 'profiles'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -246,6 +250,7 @@ void main() {
 
       final both = AppSettingProps.fromJson({
         'dashboardWidgets': ['currentOutbound', 'networkSpeed', 'trafficUsage'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(both.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -372,7 +377,10 @@ void main() {
         <String>[],
         ['runTime'],
       ]) {
-        final restored = AppSettingProps.fromJson({'dashboardWidgets': saved});
+        final restored = AppSettingProps.fromJson({
+          'dashboardWidgets': saved,
+          'seededDashboardWidgets': seededDashboardWidgetNames,
+        });
         expect(restored.dashboardWidgets, [DashboardWidget.currentOutbound]);
       }
     });
@@ -385,6 +393,7 @@ void main() {
           'profiles',
           'intranetIp',
         ],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -404,6 +413,7 @@ void main() {
           'tunButton',
           'vpnButton',
         ],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
@@ -1393,6 +1403,7 @@ void main() {
     test('drops only the dashboard cards it does not know', () {
       final props = AppSettingProps.safeFromJson({
         'dashboardWidgets': ['currentOutbound', 'futureCard', 'proxyGroups'],
+        'seededDashboardWidgets': seededDashboardWidgetNames,
         'hideIp': true,
       });
 
@@ -1422,6 +1433,34 @@ void main() {
         ]),
         [DashboardWidget.currentOutbound, DashboardWidget.memoryInfo],
       );
+    });
+
+    test('migrates legacy tailscaleProps into tailscale when absent', () {
+      final migrated = Config.realFromJson({
+        'tailscaleProps': {
+          'enable': true,
+          'hostname': 'mac-work',
+          'authKey': 'tskey-auth-123',
+          'controlUrl': 'https://headscale.example.com',
+          'ephemeral': true,
+          'acceptRoutes': false,
+          'exitNode': '100.64.0.5',
+        },
+      });
+      expect(migrated.tailscale.enable, isTrue);
+      expect(migrated.tailscale.hostname, 'mac-work');
+      expect(migrated.tailscale.authKey, 'tskey-auth-123');
+      expect(migrated.tailscale.controlUrl, 'https://headscale.example.com');
+      expect(migrated.tailscale.ephemeral, isTrue);
+      expect(migrated.tailscale.acceptRoutes, isFalse);
+      expect(migrated.tailscale.exitNode, '100.64.0.5');
+
+      final preserved = Config.realFromJson({
+        'tailscale': {'enable': false, 'hostname': 'native-host'},
+        'tailscaleProps': {'enable': true, 'hostname': 'legacy-host'},
+      });
+      expect(preserved.tailscale.enable, isFalse);
+      expect(preserved.tailscale.hostname, 'native-host');
     });
 
     test('fromJson keeps everything but the values it cannot read', () {

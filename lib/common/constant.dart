@@ -105,6 +105,8 @@ const downloadTimeoutDuration = Duration(seconds: 20);
 /// A healthy source answers within a second; past this the outbound is down.
 const outboundIpTimeoutDuration = Duration(seconds: 6);
 
+const udpProbeTimeoutDuration = Duration(seconds: 8);
+
 /// Each test in flight holds one of the 200 requests the Core admits at once.
 const maxConcurrentDelayTests = 32;
 const maxConcurrentImports = 4;
@@ -141,7 +143,12 @@ const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
 const appliedConfigMd5Key = 'applied_config_md5';
 const hostCredentialKey = 'host_credential';
-const repository = 'concord-net/FlClash';
+const defaultSystemDnsFallback = '223.5.5.5';
+// Updates, release pages and the project link follow this fork.
+const repository = 'KarenGarcia484134/FlClash';
+const upstreamRepository = 'concord-net/FlClash';
+const coreRepositoryUrl =
+    'https://github.com/KarenGarcia484134/concord/tree/flclash-patched-v0.9.6';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';

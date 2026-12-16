@@ -208,6 +208,7 @@ class _DashboardFlowState extends ConsumerState<DashboardFlow>
             ),
           ),
         );
+    unawaited(ref.read(storeActionProvider.notifier).savePreferencesNow());
   }
 
   void _remove(DashboardWidget card) {

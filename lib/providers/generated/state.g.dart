@@ -4040,7 +4040,7 @@ final class SetupStateProvider
   }
 }
 
-String _$setupStateHash() => r'4f887ff9c932c2e94cc612ba0c47d1187c8df6a2';
+String _$setupStateHash() => r'42fb2d72fa95ab47162d4c847195324784c61ade';
 
 final class SetupStateFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SetupState>, int?> {
@@ -4110,3 +4110,131 @@ final class ProfileProvidersProvider
 }
 
 String _$profileProvidersHash() => r'689856f32a4b40e6a26b1eedd16db418d140371a';
+
+@ProviderFor(dialerGraph)
+final dialerGraphProvider = DialerGraphFamily._();
+
+final class DialerGraphProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<DialerGraph>,
+          DialerGraph,
+          FutureOr<DialerGraph>
+        >
+    with $FutureModifier<DialerGraph>, $FutureProvider<DialerGraph> {
+  DialerGraphProvider._({
+    required DialerGraphFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'dialerGraphProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$dialerGraphHash();
+
+  @override
+  String toString() {
+    return r'dialerGraphProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<DialerGraph> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<DialerGraph> create(Ref ref) {
+    final argument = this.argument as int;
+    return dialerGraph(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DialerGraphProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$dialerGraphHash() => r'971b586930fe0db954e6917603681e8c1ce0182f';
+
+final class DialerGraphFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<DialerGraph>, int> {
+  DialerGraphFamily._()
+    : super(
+        retry: null,
+        name: r'dialerGraphProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  DialerGraphProvider call(int profileId) =>
+      DialerGraphProvider._(argument: profileId, from: this);
+
+  @override
+  String toString() => r'dialerGraphProvider';
+}
+
+/// Settings outside the patch config and the database that end up in the
+/// generated config of the current profile. Database edits reapply from
+/// their notifiers.
+
+@ProviderFor(generatedConfigInputs)
+final generatedConfigInputsProvider = GeneratedConfigInputsProvider._();
+
+/// Settings outside the patch config and the database that end up in the
+/// generated config of the current profile. Database edits reapply from
+/// their notifiers.
+
+final class GeneratedConfigInputsProvider
+    extends $FunctionalProvider<(int, Object)?, (int, Object)?, (int, Object)?>
+    with $Provider<(int, Object)?> {
+  /// Settings outside the patch config and the database that end up in the
+  /// generated config of the current profile. Database edits reapply from
+  /// their notifiers.
+  GeneratedConfigInputsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'generatedConfigInputsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$generatedConfigInputsHash();
+
+  @$internal
+  @override
+  $ProviderElement<(int, Object)?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  (int, Object)? create(Ref ref) {
+    return generatedConfigInputs(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue((int, Object)? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<(int, Object)?>(value),
+    );
+  }
+}
+
+String _$generatedConfigInputsHash() =>
+    r'822e06856db6c00e46ccfbdb45948c358b76bfeb';

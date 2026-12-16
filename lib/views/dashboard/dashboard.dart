@@ -329,9 +329,19 @@ class _DesktopDashboard extends ConsumerWidget {
                 (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
               ]
             : const [(2, VpnTile())];
-        final summaries = row(const [
-          (2, ConnectionStatsCard()),
-          (2, ProxyGroupsSummaryCard()),
+        Widget shortcutTiles(Axis direction) => Flex(
+          direction: direction,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: const [
+            Expanded(child: CustomRoutingCard(dense: true)),
+            Expanded(child: RestartCoreCard(dense: true)),
+          ],
+        );
+        final summaries = row([
+          (2, const ConnectionStatsCard()),
+          (1, const ProxyGroupsSummaryCard()),
+          (1, shortcutTiles(Axis.vertical)),
         ]);
         final cellsTop = padding.top + heights.top + heights.control + gap * 2;
         final rowsHeight = cellsTop + heights.middle + gap + padding.bottom;
@@ -371,8 +381,8 @@ class _DesktopDashboard extends ConsumerWidget {
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: gap,
-                              children: const [
-                                Expanded(
+                              children: [
+                                const Expanded(
                                   flex: 3,
                                   child: RepaintBoundary(
                                     child: ConnectionsTableCard(),
@@ -380,8 +390,21 @@ class _DesktopDashboard extends ConsumerWidget {
                                 ),
                                 Expanded(
                                   flex: 2,
-                                  child: RepaintBoundary(
-                                    child: ProxyGroupsCard(),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    spacing: gap,
+                                    children: [
+                                      const Expanded(
+                                        child: RepaintBoundary(
+                                          child: ProxyGroupsCard(),
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        height: heights.control,
+                                        child: shortcutTiles(Axis.horizontal),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],

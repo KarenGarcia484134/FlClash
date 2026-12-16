@@ -191,6 +191,22 @@ abstract class TrackerInfo with _$TrackerInfo {
 
 typedef RequestTraffic = ({int upload, int download});
 
+extension MetadataExt on Metadata {
+  /// The process as the Core names it, else the file name of its path.
+  String get processName {
+    final name = process.trim();
+    if (name.isNotEmpty) {
+      return name;
+    }
+    final path = processPath.trim();
+    if (path.isNotEmpty) {
+      final base = path.split(RegExp(r'[\\/]')).last;
+      return base.isEmpty ? path : base;
+    }
+    return '';
+  }
+}
+
 extension TrackerInfoExt on TrackerInfo {
   bool get isActive => closedAt == null;
 
@@ -222,6 +238,7 @@ extension TrackerInfoExt on TrackerInfo {
     metadata.sourceIP,
     metadata.sourcePort,
     metadata.process,
+    metadata.processName,
     metadata.processPath,
     metadata.remoteDestination,
     metadata.destinationIPASN,

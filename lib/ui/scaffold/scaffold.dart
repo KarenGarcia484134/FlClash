@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
 
+import 'detachable_back_layer.dart';
+
 part 'scaffold_actions.dart';
 part 'scaffold_search_motion.dart';
 part 'scaffold_search.dart';
@@ -329,6 +331,19 @@ class ScaffoldState extends State<Scaffold>
     _searchFocusNode.unfocus();
   }
 
+  final _backLayerKey = GlobalKey<DetachableBackLayerScopeState>();
+
+  /// Runs [action] as if the search or sorting layer were not on the route,
+  /// so a pop it makes reaches the route.
+  void runWithoutBackLayer(VoidCallback action) {
+    final layer = _backLayerKey.currentState;
+    if (layer == null) {
+      action();
+      return;
+    }
+    layer.runWithoutLayer(action);
+  }
+
   void _handleExitAppBarLayer() {
     handleExitSearching();
     if (_sorting) {
@@ -564,7 +579,8 @@ class ScaffoldState extends State<Scaffold>
           if (barSearch)
             Positioned.fill(child: _buildBarSearch(fills: _searchFillsBar)),
           if (_isSearch || _sorting)
-            BackLayerScope(
+            DetachableBackLayerScope(
+              key: _backLayerKey,
               onBack: _handleExitAppBarLayer,
               child: const SizedBox.shrink(),
             ),

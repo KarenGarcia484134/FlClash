@@ -1,6 +1,7 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/dkly_ip.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
 import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -37,30 +38,54 @@ class ExitStatusContent extends ConsumerStatefulWidget {
 
 class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
   late final OutboundIpProbe _probe;
+  String? _watchedTarget;
 
   @override
   void initState() {
     super.initState();
-    _probe = ref.read(outboundIpProbeProvider.notifier)..watch(routedOutbound);
+    _probe = ref.read(outboundIpProbeProvider.notifier);
   }
 
   @override
   void dispose() {
-    _probe.unwatch(routedOutbound);
+    _watchTarget(null);
     super.dispose();
   }
 
-  void _refresh(String? ip) {
-    _probe.refresh(const [routedOutbound]);
+  void _watchTarget(String? target) {
+    final previous = _watchedTarget;
+    if (target == previous) {
+      return;
+    }
+    _watchedTarget = target;
+    if (target != null) {
+      _probe.watch(target);
+    }
+    if (previous != null) {
+      _probe.unwatch(previous);
+    }
+  }
+
+  void _refresh(String target, String? ip, {required bool dklyActive}) {
+    _probe.refresh([target]);
     if (ip != null && ref.read(ipQualityProvider(ip)).hasError) {
       ref.invalidate(ipQualityProvider(ip));
+    }
+    if (ip != null && dklyActive && ref.read(dklyIpInfoProvider(ip)).hasError) {
+      ref.invalidate(dklyIpInfoProvider(ip));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final proxied = ref.watch(
+      routeTrackerProvider.select((state) => state.proxied),
+    );
+    final configuredGroup = ref.watch(dashboardOutboundIpGroupProvider);
+    final target = proxied ? configuredGroup : routedOutbound;
+    _watchTarget(target);
     final entry = ref.watch(
-      outboundIpProbeProvider.select((state) => state.entryOf(routedOutbound)),
+      outboundIpProbeProvider.select((state) => state.entryOf(target)),
     );
     final ipInfo = entry.value;
     final phase = entry.phase;
@@ -72,6 +97,15 @@ class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
     final quality = qualityState?.value;
     final qualityLoading =
         qualityState != null && quality == null && qualityState.isLoading;
+    final dklyActive = ref.watch(
+      appSettingProvider.select((state) => state.isDklyIpActive),
+    );
+    final dklyState = ipInfo == null || !dklyActive
+        ? null
+        : ref.watch(dklyIpInfoProvider(ipInfo.ip));
+    final dklyInfo = dklyState?.value;
+    final dklyLoading =
+        dklyState != null && dklyInfo == null && dklyState.isLoading;
     final countryCode = ipInfo?.countryCode ?? '';
     return _ExitColumn(
       header: widget.header,
@@ -84,10 +118,11 @@ class _ExitStatusContentState extends ConsumerState<ExitStatusContent> {
           ? const AwaitedFlag()
           : const UnknownFlag(),
       failed: failed,
-      loading: awaitingExit || qualityLoading,
-      checking: phase == ProbePhase.probing || qualityLoading,
+      loading: awaitingExit || qualityLoading || dklyLoading,
+      checking: phase == ProbePhase.probing || qualityLoading || dklyLoading,
       quality: quality,
-      onRefresh: () => _refresh(ipInfo?.ip),
+      dklyInfo: dklyInfo,
+      onRefresh: () => _refresh(target, ipInfo?.ip, dklyActive: dklyActive),
     );
   }
 }
@@ -121,6 +156,7 @@ class ExitStatusPreview extends StatelessWidget {
       loading: false,
       checking: false,
       quality: null,
+      dklyInfo: null,
       onRefresh: () {},
     );
   }
@@ -137,6 +173,7 @@ class _ExitColumn extends StatelessWidget {
     required this.loading,
     required this.checking,
     required this.quality,
+    required this.dklyInfo,
     required this.onRefresh,
   });
 
@@ -149,6 +186,7 @@ class _ExitColumn extends StatelessWidget {
   final bool loading;
   final bool checking;
   final IpQuality? quality;
+  final DklyIpInfo? dklyInfo;
   final VoidCallback onRefresh;
 
   @override
@@ -170,6 +208,7 @@ class _ExitColumn extends StatelessWidget {
             checking: checking,
             onRefresh: onRefresh,
             quality: quality,
+            dklyInfo: dklyInfo,
             active: running,
             badgeSize: metrics.badgeSize,
             ipStyle: metrics.ip,
@@ -178,6 +217,7 @@ class _ExitColumn extends StatelessWidget {
           if (density.isDesktop) const Spacer() else const SizedBox(height: 16),
           _Cells(
             quality: quality,
+            dklyInfo: dklyInfo,
             loading: loading,
             active: running && !suspended,
             gap: metrics.cellGap,
@@ -191,12 +231,14 @@ class _ExitColumn extends StatelessWidget {
 class _Cells extends StatelessWidget {
   const _Cells({
     required this.quality,
+    required this.dklyInfo,
     required this.loading,
     required this.active,
     required this.gap,
   });
 
   final IpQuality? quality;
+  final DklyIpInfo? dklyInfo;
   final bool loading;
   final bool active;
   final double gap;
@@ -204,9 +246,11 @@ class _Cells extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
-    final organization = switch (quality) {
-      IpQuality(organization: final name?) when name.isNotEmpty => name,
-      IpQuality(asn: final asn?) => 'AS$asn',
+    final organization = switch ((dklyInfo, quality)) {
+      (DklyIpInfo(organization: final name?), _) when name.isNotEmpty => name,
+      (_, IpQuality(organization: final name?)) when name.isNotEmpty => name,
+      (DklyIpInfo(asn: final asn?), _) => 'AS$asn',
+      (_, IpQuality(asn: final asn?)) => 'AS$asn',
       _ => null,
     };
     return Row(

@@ -290,6 +290,18 @@ models.ServiceCheckItem serviceCheckItemOf(ServiceItem item) =>
       routeVersion: item.stamp.version,
     );
 
+models.UdpProbeResult udpProbeResultOf(UdpProbeDto dto) =>
+    models.UdpProbeResult(
+      status: dto.status,
+      natType: dto.natType,
+      mapping: dto.mapping,
+      filtering: dto.filtering,
+      delay: dto.delay,
+      externalAddr: dto.externalAddr,
+      server: dto.server,
+      error: dto.error,
+    );
+
 models.ProfileBase profileBaseOf(ProfileInspect inspect) => models.ProfileBase(
   config: inspect.config,
   digest: inspect.digest,

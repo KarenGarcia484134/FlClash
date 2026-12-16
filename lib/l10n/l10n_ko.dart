@@ -5177,4 +5177,563 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get outboundIpGroup => '아웃바운드 IP 그룹';
+
+  @override
+  String get followRules => '규칙 따르기';
+
+  @override
+  String get upstreamProject => '업스트림 프로젝트';
+
+  @override
+  String get sidebarBlurDesc => '배경 흐림은 창 뒤의 바탕화면을 사이드바에 비쳐 보이게 합니다.';
+
+  @override
+  String get customRouting => 'Custom routing';
+
+  @override
+  String get customRoutingDesc =>
+      'Selected entries go in order ahead of every rule of this profile, in both standard and script mode';
+
+  @override
+  String get goToConfigureCustomRouting => 'Go to custom routing configuration';
+
+  @override
+  String get addCustomRouting => 'Add custom routing';
+
+  @override
+  String get editCustomRouting => 'Edit custom routing';
+
+  @override
+  String get routingCondition => 'Condition';
+
+  @override
+  String get addRoutingCondition => 'Add condition';
+
+  @override
+  String get routingLogic => 'Match logic';
+
+  @override
+  String get routingLogicOr => 'Any condition (OR)';
+
+  @override
+  String get routingLogicAnd => 'All conditions (AND)';
+
+  @override
+  String get routingTarget => 'Outbound';
+
+  @override
+  String get routingValuesHint => 'One value per line';
+
+  @override
+  String get routingValueCommaTip => 'A value cannot contain a comma';
+
+  @override
+  String routingTargetMissingTip(Object target) {
+    return '$target is not in the current profile, so this entry is skipped';
+  }
+
+  @override
+  String get routingConditionsEmptyTip =>
+      'Add at least one condition with a value';
+
+  @override
+  String get routingTargetEmptyTip => 'Choose an outbound';
+
+  @override
+  String currentExtendMode(Object mode) {
+    return 'Current extend mode: $mode';
+  }
+
+  @override
+  String get recommended => 'Recommended';
+
+  @override
+  String get testAllDelays => 'Test all';
+
+  @override
+  String get sortByDelay => 'Sort by latency';
+
+  @override
+  String get hideTimeoutNodes => 'Hide timeouts';
+
+  @override
+  String customRoutingCardCount(int applied, int total) {
+    return '$applied of $total active';
+  }
+
+  @override
+  String get customRoutingCardNoProfile => 'No profile selected';
+
+  @override
+  String get customRoutingUseInProfile => 'Use in current profile';
+
+  @override
+  String get setDialerProxy => 'Set dialer proxy';
+
+  @override
+  String dialerProxyVia(Object name) {
+    return 'via $name';
+  }
+
+  @override
+  String get dialerProxyFromProfile => 'from profile';
+
+  @override
+  String get dialerProxyNone => 'None';
+
+  @override
+  String get dialerProxyMissingNode => 'node gone, skipped';
+
+  @override
+  String get dialerProxyMissingTarget => 'dialer proxy gone, skipped';
+
+  @override
+  String get dialerProxyCycle => 'would loop, skipped';
+
+  @override
+  String get dialerProxyEmpty => 'No dialer proxies in this profile';
+
+  @override
+  String get dialerProxyClearAll => 'Clear all';
+
+  @override
+  String get dialerProxyClearAllTip =>
+      'Clear all dialer proxies set for this profile?';
+
+  @override
+  String get dialerProxyProviderTip =>
+      'This node comes from a proxy provider and cannot take its own dialer proxy';
+
+  @override
+  String dialerProxySkippedTip(Object count) {
+    return '$count dialer proxy settings were skipped';
+  }
+
+  @override
+  String get appliedTip => 'Applied';
+
+  @override
+  String get applyFailed => 'Failed to apply config';
+
+  @override
+  String get closeConnectionsOnApply => 'Close connections on apply';
+
+  @override
+  String get restartCoreCardDesc => 'Tap to restart';
+
+  @override
+  String get restartingCore => 'Restarting…';
+
+  @override
+  String get restartCoreDone => 'Core restarted';
+
+  @override
+  String get restartCoreFailed => 'Failed to restart core';
+
+  @override
+  String get listeners => 'Multi-port';
+
+  @override
+  String get listenersEnable => 'Enable extra listeners';
+
+  @override
+  String get listenersDesc =>
+      'Each listener is an extra local proxy port (mihomo listeners) that can send its traffic through a fixed outbound instead of the rules. Applies to every profile.';
+
+  @override
+  String get addListener => 'Add listener';
+
+  @override
+  String get editListener => 'Edit listener';
+
+  @override
+  String get listenerListen => 'Listen address';
+
+  @override
+  String get listenerLocalOnly => 'This device only';
+
+  @override
+  String get listenerLan => 'LAN';
+
+  @override
+  String get listenerLanWarning =>
+      'Devices on your network can use this port; add a username and password.';
+
+  @override
+  String get listenerOutbound => 'Outbound';
+
+  @override
+  String get listenerFollowRules => 'Follow rules';
+
+  @override
+  String get listenerSubRule => 'Sub-rule';
+
+  @override
+  String get listenerUsers => 'Users';
+
+  @override
+  String get listenerUsersEmpty =>
+      'No users: the app\'s own authentication applies.';
+
+  @override
+  String get listenerPortInvalid => 'Port must be 1–65535';
+
+  @override
+  String get listenerListenInvalid => 'Not a valid IP address';
+
+  @override
+  String get listenerUserInvalid => 'Username is required';
+
+  @override
+  String get listenerDuplicateName => 'Name already used';
+
+  @override
+  String get listenerDuplicatePort => 'Port used by another listener';
+
+  @override
+  String get listenerAppPort => 'Port used by the app itself';
+
+  @override
+  String get listenerUnsupported => 'Not supported on this platform';
+
+  @override
+  String get listenerMissingRule => 'Sub-rule not in this profile, skipped';
+
+  @override
+  String get listenerActive => 'Listening';
+
+  @override
+  String get listenerInactive => 'Not listening';
+
+  @override
+  String get listenerMissingTarget => 'Outbound not in this profile, skipped';
+
+  @override
+  String get colorSchemes => '색 구성표';
+
+  @override
+  String get tonalSpotScheme => '톤 스팟';
+
+  @override
+  String get fidelityScheme => '충실도';
+
+  @override
+  String get neutralScheme => '중립';
+
+  @override
+  String get vibrantScheme => '선명함';
+
+  @override
+  String get expressiveScheme => '표현력';
+
+  @override
+  String get contentScheme => '콘텐츠';
+
+  @override
+  String get rainbowScheme => '무지개';
+
+  @override
+  String get fruitSaladScheme => '과일 샐러드';
+
+  @override
+  String get timedOutGroups => '시간 초과된 그룹';
+
+  @override
+  String get timedOutGroupsDesc =>
+      '이 그룹들이 현재 사용 중인 노드가 마지막 지연 테스트에서 시간 초과되었거나 실패했습니다. 그룹을 탭하면 해당 그룹으로 이동합니다.';
+
+  @override
+  String get noTimedOutGroups => '시간 초과된 그룹이 없습니다';
+
+  @override
+  String groupFailureDetail(String node, String result) {
+    return '현재 노드: $node · $result';
+  }
+
+  @override
+  String get showTimedOutGroups => '시간 초과된 그룹 보기';
+
+  @override
+  String get updateNow => '지금 업데이트';
+
+  @override
+  String get openReleasePage => '웹페이지 열기';
+
+  @override
+  String get updateChecksumMismatch => '다운로드한 파일이 SHA256 검사에 실패하여 삭제했습니다.';
+
+  @override
+  String get allowUnknownAppsTip =>
+      '시스템 설정에서 FlClash의 알 수 없는 앱 설치를 허용한 뒤 돌아와 \'계속\'을 누르세요.';
+
+  @override
+  String get continueInstall => '계속';
+
+  @override
+  String get updateDmgOpened =>
+      '디스크 이미지를 열었습니다. FlClash를 응용 프로그램으로 드래그하여 업데이트를 완료하세요.';
+
+  @override
+  String get retryTimedOutGroups => '모두 재시도';
+
+  @override
+  String get retryingTimedOutGroups => '재시도 중…';
+
+  @override
+  String get allGroupsRecovered => '모든 그룹이 복구되었습니다';
+
+  @override
+  String get groupRecovered => '복구됨';
+
+  @override
+  String get viewNodeInfo => '노드 정보 보기';
+
+  @override
+  String get nodeInfoTitle => '노드 정보';
+
+  @override
+  String get currentSelection => '현재 선택';
+
+  @override
+  String get belongsToGroups => '소속 그룹';
+
+  @override
+  String groupMembers(int count) {
+    return '멤버 ($count)';
+  }
+
+  @override
+  String get nodeConfig => '노드 설정';
+
+  @override
+  String get nodeConfigMissing =>
+      '이 프로필에는 이 노드의 정의가 없습니다. 프록시 제공자에서 온 것일 수 있어 코어가 제공하는 정보만 표시합니다.';
+
+  @override
+  String get copyAsYaml => 'YAML로 복사';
+
+  @override
+  String get copyAsJson => 'JSON으로 복사';
+
+  @override
+  String get nodeConfigCopyTip => '복사한 설정에는 비밀번호와 키가 평문으로 포함됩니다.';
+
+  @override
+  String get revealSecret => '표시';
+
+  @override
+  String get hideSecret => '숨기기';
+
+  @override
+  String get quickRoutingCreate => '사용자 지정 라우팅 만들기';
+
+  @override
+  String get quickRoutingModeNew => '새로 만들기';
+
+  @override
+  String get quickRoutingModeAppend => '기존 항목에 추가';
+
+  @override
+  String get quickRoutingTargetRouting => '기존 라우팅';
+
+  @override
+  String quickRoutingCreated(String name) {
+    return '사용자 지정 라우팅이 생성되었습니다: $name';
+  }
+
+  @override
+  String quickRoutingAppended(String name) {
+    return '\"$name\"에 추가되었습니다';
+  }
+
+  @override
+  String get quickRoutingAlreadyExists => '선택한 조건이 모두 이 라우팅에 이미 있습니다';
+
+  @override
+  String quickRoutingMatchedExisting(String names) {
+    return '이미 포함됨: $names';
+  }
+
+  @override
+  String get quickRoutingAndLogicNote => '이 라우팅은 AND 논리를 사용하므로 모든 조건이 일치해야 합니다';
+
+  @override
+  String get routingFilterAll => '전체';
+
+  @override
+  String get routingFilterApplied => '현재 프로필에 적용됨';
+
+  @override
+  String get listenerFilterAll => '전체';
+
+  @override
+  String get listenerFilterIssues => '문제 있음';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase IP 조회';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API 토큰';
+
+  @override
+  String get dklyIpTokenNotSet => '미설정';
+
+  @override
+  String get dklyIpGetToken => '무료 API 토큰 받기';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => '위치';
+
+  @override
+  String get dklyIpRegion => '지역';
+
+  @override
+  String get dklyIpCity => '도시';
+
+  @override
+  String get dklyIpPostal => '우편번호';
+
+  @override
+  String get dklyIpCoordinates => '좌표';
+
+  @override
+  String get dklyIpTimeZone => '시간대';
+
+  @override
+  String get dklyIpCurrency => '통화';
+
+  @override
+  String get dklyIpRoute => '경로';
+
+  @override
+  String get dklyIpCompany => '회사';
+
+  @override
+  String get dklyIpCarrier => '통신사';
+
+  @override
+  String get dklyIpSecurity => '보안 검사';
+
+  @override
+  String get dklyIpClean => '안전';
+
+  @override
+  String get dklyIpRisky => '고위험';
+
+  @override
+  String get dklyIpAnonymous => '익명';
+
+  @override
+  String get dklyIpCloudProvider => '클라우드';
+
+  @override
+  String get dklyIpRelay => '릴레이';
+
+  @override
+  String get dklyIpTorExit => 'Tor 출구';
+
+  @override
+  String get dklyIpAttacker => '공격원';
+
+  @override
+  String get dklyIpThreat => '위협';
+
+  @override
+  String get dklyIpBogon => '예약 주소';
+
+  @override
+  String get dklyIpEu => 'EU';
+
+  @override
+  String get dklyIpDst => '서머타임';
+
+  @override
+  String get dklyIpTypeIsp => 'ISP';
+
+  @override
+  String get dklyIpTypeBusiness => '비즈니스';
+
+  @override
+  String get dklyIpTypeHosting => '호스팅';
+
+  @override
+  String get dklyIpTypeEducation => '교육망';
+
+  @override
+  String get dklyIpTypeGovernment => '정부기관';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API 토큰이 유효하지 않거나 비활성화되었습니다';
+
+  @override
+  String get dklyIpErrorForbidden => 'API 키 제한으로 요청이 차단되었습니다';
+
+  @override
+  String get dklyIpErrorRateLimited => '요청 속도 제한을 초과했습니다';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => '월간 할당량을 초과했습니다';
+
+  @override
+  String get dklyIpErrorInvalidIp => '유효하지 않거나 사설 IP 주소입니다';
+
+  @override
+  String get dklyIpErrorUnavailable => '서비스를 일시적으로 사용할 수 없습니다';
+
+  @override
+  String get dklyIpErrorShort => 'dkly 오류';
+
+  @override
+  String get dklyIpPoweredBy => 'dklyIPdatabase 제공';
+
+  @override
+  String get dklyIpCheckOutbound => '조회';
+
+  @override
+  String get udpProbeCheck => '검사';
+
+  @override
+  String get udpProbeSupported => '지원됨';
+
+  @override
+  String get udpProbeDisabled => '비활성화됨';
+
+  @override
+  String get udpProbeUnavailable => '사용 불가';
+
+  @override
+  String get udpProbeTimeout => '시간 초과';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / 음성';
+
+  @override
+  String get udpScenarioGaming => '게임';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
+
+  @override
+  String get restartCoreTip => '코어를 다시 시작하시겠습니까?';
 }

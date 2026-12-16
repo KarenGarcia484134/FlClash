@@ -220,6 +220,12 @@ void main() {
           profileDisabledRuleIdsProvider.overrideWith2(
             (_) => _TestDisabledRuleIds(),
           ),
+          customRoutingsProvider.overrideWith(
+            () => TestCustomRoutings(const []),
+          ),
+          profileCustomRoutingIdsProvider.overrideWith2(
+            (_) => TestProfileCustomRoutingIds(),
+          ),
           scriptsProvider.overrideWith(
             () => TestScripts([
               Script(id: 10, label: 'alpha', lastUpdateTime: DateTime(2026)),

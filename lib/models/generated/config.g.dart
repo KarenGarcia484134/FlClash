@@ -18,9 +18,17 @@ _AppSettingProps _$AppSettingPropsFromJson(
   Map<String, dynamic> json,
 ) => _AppSettingProps(
   locale: json['locale'] as String?,
-  dashboardWidgets: json['dashboardWidgets'] == null
+  dashboardWidgets: _readDashboardWidgets(json, 'dashboardWidgets') == null
       ? defaultDashboardWidgets
-      : dashboardWidgetsFromJson(json['dashboardWidgets'] as List?),
+      : dashboardWidgetsFromJson(
+          _readDashboardWidgets(json, 'dashboardWidgets') as List?,
+        ),
+  seededDashboardWidgets:
+      (_readSeededDashboardWidgets(json, 'seededDashboardWidgets')
+              as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      seededDashboardWidgetNames,
   dashboardSlots: json['dashboardSlots'] == null
       ? defaultDashboardSlots
       : dashboardSlotsFromJson(json['dashboardSlots'] as List?),
@@ -38,6 +46,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
   autoRun: json['autoRun'] as bool? ?? false,
   openLogs: json['openLogs'] as bool? ?? false,
   closeConnections: json['closeConnections'] as bool? ?? true,
+  closeConnectionsOnApply: json['closeConnectionsOnApply'] as bool? ?? false,
   delayTestTimeout:
       (json['delayTestTimeout'] as num?)?.toInt() ?? defaultDelayTestTimeout,
   tabAnimation:
@@ -107,6 +116,13 @@ _AppSettingProps _$AppSettingPropsFromJson(
       : RequestsViewProps.fromJson(
           json['requestsView'] as Map<String, dynamic>,
         ),
+  outboundIpGroups:
+      (json['outboundIpGroups'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, e as String),
+      ) ??
+      const {},
+  dklyIpEnable: json['dklyIpEnable'] as bool? ?? false,
+  dklyIpToken: json['dklyIpToken'] as String? ?? '',
 );
 
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
@@ -115,6 +131,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'dashboardWidgets': instance.dashboardWidgets
           .map((e) => _$DashboardWidgetEnumMap[e]!)
           .toList(),
+      'seededDashboardWidgets': instance.seededDashboardWidgets,
       'dashboardSlots': instance.dashboardSlots
           .map((e) => _$DashboardWidgetEnumMap[e]!)
           .toList(),
@@ -129,6 +146,7 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'autoRun': instance.autoRun,
       'openLogs': instance.openLogs,
       'closeConnections': instance.closeConnections,
+      'closeConnectionsOnApply': instance.closeConnectionsOnApply,
       'delayTestTimeout': instance.delayTestTimeout,
       'tabAnimation': _$TabAnimationEnumMap[instance.tabAnimation]!,
       'floatingNavigationBar': instance.floatingNavigationBar,
@@ -153,6 +171,9 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
       'tableColumnWidths': instance.tableColumnWidths,
       'usagePeriod': _$UsagePeriodEnumMap[instance.usagePeriod]!,
       'requestsView': instance.requestsView,
+      'outboundIpGroups': instance.outboundIpGroups,
+      'dklyIpEnable': instance.dklyIpEnable,
+      'dklyIpToken': instance.dklyIpToken,
     };
 
 const _$StatusCardStyleEnumMap = {
@@ -200,6 +221,8 @@ const _$DashboardWidgetEnumMap = {
   DashboardWidget.intranetIp: 'intranetIp',
   DashboardWidget.memoryInfo: 'memoryInfo',
   DashboardWidget.usageToday: 'usageToday',
+  DashboardWidget.customRouting: 'customRouting',
+  DashboardWidget.restartCore: 'restartCore',
 };
 
 _RequestsViewProps _$RequestsViewPropsFromJson(Map<String, dynamic> json) =>
@@ -635,6 +658,14 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
   tailscale: json['tailscale'] == null
       ? defaultTailscale
       : Tailscale.fromJson(json['tailscale'] as Map<String, dynamic>),
+  dialerProxies:
+      (json['dialerProxies'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, Map<String, String>.from(e as Map)),
+      ) ??
+      const {},
+  listenersProps: json['listenersProps'] == null
+      ? const ListenersProps()
+      : ListenersProps.fromJson(json['listenersProps'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
@@ -650,4 +681,6 @@ Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'patchClashConfig': instance.patchClashConfig,
   'excludeSSIDs': instance.excludeSSIDs,
   'tailscale': instance.tailscale,
+  'dialerProxies': instance.dialerProxies,
+  'listenersProps': instance.listenersProps,
 };

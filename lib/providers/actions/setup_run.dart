@@ -135,6 +135,7 @@ final class _AndroidRun extends _RunDispatch {
     }
     if (!next.wanted && previous?.wanted == true) {
       debouncer.cancel(FunctionTag.applyProfile);
+      debouncer.cancel(FunctionTag.reapplyProfile);
       _setup._pendingForceApply = false;
     }
     final failed = next.failedOperation;

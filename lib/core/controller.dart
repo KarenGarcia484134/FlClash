@@ -221,12 +221,21 @@ extension type CoreController._(CoreBackend _backend) implements CoreBackend {
     return {
       'proxies': [
         for (final item in outbounds.proxies)
-          {'name': item.name, 'type': item.type},
+          {
+            'name': item.name,
+            'type': item.type,
+            if (item.dialerProxy != null && item.dialerProxy!.isNotEmpty)
+              'dialer-proxy': item.dialerProxy,
+          },
       ],
       'proxy-groups': [
         for (final item in outbounds.proxyGroups)
           {'name': item.name, 'type': item.type},
       ],
+      if (outbounds.subRules.isNotEmpty)
+        'sub-rules': {
+          for (final name in outbounds.subRules) name: const <String>[],
+        },
     };
   }
 

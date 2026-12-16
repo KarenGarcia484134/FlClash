@@ -488,7 +488,7 @@ void main() {
           upgradeVersion: 0,
         );
 
-        final config = await Migration(store: store).run();
+        final config = await Migration(store: store, windows: false).run();
 
         expect(config.themeProps, defaultThemeProps);
         expect(config.appSettingProps.statusCardStyle, StatusCardStyle.bloom);
@@ -498,6 +498,106 @@ void main() {
           hasLength(1),
         );
       });
+
+      test('writes back a dashboard seeded while reading, once', () async {
+        final configMap = _createConfigMap();
+        (configMap['appSettingProps'] as Map<String, Object?>)
+          ..['dashboardWidgets'] = ['networkSpeed', 'currentOutbound']
+          ..remove('seededDashboardWidgets');
+        final store = _FakeMigrationStore(
+          configMap: configMap,
+          version: Migration.currentVersion,
+        );
+
+        final config = await Migration(store: store).run();
+
+        expect(config.appSettingProps.dashboardWidgets, const [
+          DashboardWidget.networkSpeed,
+          DashboardWidget.currentOutbound,
+          DashboardWidget.customRouting,
+          DashboardWidget.restartCore,
+        ]);
+        expect(store.events, ['getConfigMap', 'getVersion', 'saveConfig']);
+
+        final later = _FakeMigrationStore(
+          configMap:
+              jsonDecode(jsonEncode(store.savedConfig)) as Map<String, Object?>,
+          version: Migration.currentVersion,
+        );
+        final kept = await Migration(store: later).run();
+        expect(kept.appSettingProps.dashboardWidgets, const [
+          DashboardWidget.networkSpeed,
+          DashboardWidget.currentOutbound,
+          DashboardWidget.customRouting,
+          DashboardWidget.restartCore,
+        ]);
+        expect(later.events, ['getConfigMap', 'getVersion']);
+      });
+
+      test('turns process lookup on once on Windows only', () async {
+        final configMap = _createConfigMap()
+          ..['patchClashConfig'] = {'find-process-mode': 'strict'};
+        final winStore = _FakeMigrationStore(
+          configMap: Map<String, Object?>.from(configMap),
+          version: Migration.currentVersion,
+          upgradeVersion: 7,
+        );
+        final macStore = _FakeMigrationStore(
+          configMap: Map<String, Object?>.from(configMap),
+          version: Migration.currentVersion,
+          upgradeVersion: 7,
+        );
+
+        expect(
+          (await Migration(
+            store: winStore,
+            windows: true,
+          ).run()).patchClashConfig.findProcessMode,
+          FindProcessMode.always,
+        );
+        expect(
+          (await Migration(
+            store: macStore,
+            windows: false,
+          ).run()).patchClashConfig.findProcessMode,
+          FindProcessMode.strict,
+        );
+      });
+
+      test('a new Windows install looks processes up', () async {
+        final store = _FakeMigrationStore(
+          configMap: null,
+          version: 0,
+          upgradeVersion: 0,
+        );
+        final config = await Migration(store: store, windows: true).run();
+        expect(config.patchClashConfig.findProcessMode, FindProcessMode.always);
+      });
+
+      test(
+        'backfills legacy tailscaleProps.dialerProxy onto current profile once',
+        () async {
+          final configMap = _createConfigMap()
+            ..['currentProfileId'] = 42
+            ..remove('tailscale')
+            ..['tailscaleProps'] = {
+              'enable': true,
+              'hostname': 'legacy-box',
+              'dialerProxy': 'HK',
+            };
+          final store = _FakeMigrationStore(
+            configMap: configMap,
+            version: Migration.currentVersion,
+          );
+
+          final config = await Migration(store: store).run();
+
+          expect(config.tailscale.enable, isTrue);
+          expect(config.tailscale.hostname, 'legacy-box');
+          expect(store.backfilledTailscaleDialer, (42, 'HK'));
+          expect(store.savedConfig, config);
+        },
+      );
 
       test('waits for the next launch when saving fails', () async {
         final store = _FakeMigrationStore(
@@ -643,5 +743,16 @@ class _FakeMigrationStore implements MigrationStore {
   Future<void> setUpgradeVersion(int version) async {
     events.add('setUpgradeVersion');
     upgradeVersion = version;
+  }
+
+  (int, String)? backfilledTailscaleDialer;
+
+  @override
+  Future<void> backfillTailscaleDialer(
+    int profileId,
+    String dialerProxy,
+  ) async {
+    events.add('backfillTailscaleDialer');
+    backfilledTailscaleDialer = (profileId, dialerProxy);
   }
 }

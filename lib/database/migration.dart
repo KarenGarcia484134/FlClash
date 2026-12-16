@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';
@@ -45,21 +46,47 @@ interface class MigrationStore {
 
   Future<void> setUpgradeVersion(int version) =>
       preferences.setUpgradeVersion(version);
+
+  Future<void> backfillTailscaleDialer(
+    int profileId,
+    String dialerProxy,
+  ) async {
+    final profile = await database.profilesDao.get(profileId);
+    if (profile == null ||
+        (profile.overrides.tailscaleDialerProxy?.isNotEmpty ?? false)) {
+      return;
+    }
+    await database.profilesDao.putAll([
+      profile
+          .copyWith(
+            overrides: profile.overrides.copyWith(
+              tailscaleDialerProxy: dialerProxy,
+            ),
+          )
+          .toCompanion(),
+    ]);
+  }
 }
 
 class Migration {
   final MigrationStore _store;
   final MigrationTransform _migrateV0;
 
-  Migration({required MigrationStore store, MigrationTransform? migrateV0})
-    : _store = store,
-      _migrateV0 = migrateV0 ?? oldToNowTask;
+  Migration({
+    required MigrationStore store,
+    MigrationTransform? migrateV0,
+    bool? windows,
+  }) : _store = store,
+       _migrateV0 = migrateV0 ?? oldToNowTask,
+       _windows = windows ?? Platform.isWindows;
+
+  final bool _windows;
 
   static const currentVersion = 1;
 
   /// One-off setting changes for upgrades, apart from [currentVersion], which
   /// backups carry and an older app refuses when it is newer than its own.
-  static const upgradeVersion = 7;
+  static const upgradeVersion = 8;
 
   static const Map<int, Config Function(Config config)> _upgrades = {
     1: _resetThemeColors,
@@ -74,25 +101,81 @@ class Migration {
   Future<Config> run() async {
     final configMap = await _store.getConfigMap();
     final config = await _migrate(configMap);
-    return _upgrade(config, installed: configMap != null);
+    final (config: upgraded, :saved) = await _upgrade(
+      config,
+      installed: configMap != null,
+    );
+    final backfilled = await _migrateLegacyTailscaleDialer(configMap, upgraded);
+    if (!saved && !backfilled) {
+      await _recordDashboard(configMap, upgraded);
+    }
+    return upgraded;
   }
 
-  Future<Config> _upgrade(Config config, {required bool installed}) async {
+  Future<bool> _migrateLegacyTailscaleDialer(
+    Map<String, Object?>? configMap,
+    Config config,
+  ) async {
+    if (configMap == null || configMap.containsKey('tailscale')) {
+      return false;
+    }
+    final legacy = configMap['tailscaleProps'];
+    if (legacy is! Map) {
+      return false;
+    }
+    final dialer = legacy['dialerProxy'];
+    if (dialer is String &&
+        dialer.trim().isNotEmpty &&
+        config.currentProfileId != null) {
+      await _store.backfillTailscaleDialer(
+        config.currentProfileId!,
+        dialer.trim(),
+      );
+    }
+    return _store.saveConfig(config);
+  }
+
+  Future<void> _recordDashboard(
+    Map<String, Object?>? configMap,
+    Config config,
+  ) async {
+    final stored = configMap?['appSettingProps'];
+    if (stored is! Map) {
+      return;
+    }
+    final current = config.appSettingProps.toJson();
+    for (final key in _dashboardKeys) {
+      if (jsonEncode(stored[key]) != jsonEncode(current[key])) {
+        await _store.saveConfig(config);
+        return;
+      }
+    }
+  }
+
+  Future<({Config config, bool saved})> _upgrade(
+    Config config, {
+    required bool installed,
+  }) async {
     final from = await _store.getUpgradeVersion();
     if (from >= upgradeVersion) {
-      return config;
+      return (config: config, saved: false);
     }
     var upgraded = config;
     if (installed) {
       for (var version = from + 1; version <= upgradeVersion; version++) {
-        upgraded = _upgrades[version]!(upgraded);
+        upgraded = version == 8
+            ? findProcessesOnWindows(upgraded, windows: _windows)
+            : _upgrades[version]!(upgraded);
       }
+    } else {
+      upgraded = findProcessesOnWindows(upgraded, windows: _windows);
     }
-    if (upgraded != config && !await _store.saveConfig(upgraded)) {
-      return config;
+    final changed = upgraded != config;
+    if (changed && !await _store.saveConfig(upgraded)) {
+      return (config: config, saved: false);
     }
     await _store.setUpgradeVersion(upgradeVersion);
-    return upgraded;
+    return (config: upgraded, saved: changed);
   }
 
   Future<Config> _migrate(Map<String, Object?>? configMap) async {
@@ -299,3 +382,15 @@ String? _getStoredDavPassword(Map<String, Object?>? configMap) {
 }
 
 final migration = Migration(store: const MigrationStore());
+
+const _dashboardKeys = ['dashboardWidgets', 'seededDashboardWidgets'];
+
+Config findProcessesOnWindows(Config config, {required bool windows}) {
+  if (!windows ||
+      config.patchClashConfig.findProcessMode != FindProcessMode.strict) {
+    return config;
+  }
+  return config.copyWith.patchClashConfig(
+    findProcessMode: FindProcessMode.always,
+  );
+}

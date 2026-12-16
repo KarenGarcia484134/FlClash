@@ -9356,6 +9356,1062 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 inbound of this subscription was ignored. You can trust the subscription in its settings.} other{{count} inbounds of this subscription were ignored. You can trust the subscription in its settings.}}'**
   String ignoredInbounds(num count);
+
+  /// No description provided for @outboundIpGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound IP group'**
+  String get outboundIpGroup;
+
+  /// No description provided for @followRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow rules'**
+  String get followRules;
+
+  /// No description provided for @upstreamProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Upstream project'**
+  String get upstreamProject;
+
+  /// No description provided for @sidebarBlurDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Background blur lets the desktop behind the window show through the sidebar.'**
+  String get sidebarBlurDesc;
+
+  /// No description provided for @customRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom routing'**
+  String get customRouting;
+
+  /// No description provided for @customRoutingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected entries go in order ahead of every rule of this profile, in both standard and script mode'**
+  String get customRoutingDesc;
+
+  /// No description provided for @goToConfigureCustomRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to custom routing configuration'**
+  String get goToConfigureCustomRouting;
+
+  /// No description provided for @addCustomRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Add custom routing'**
+  String get addCustomRouting;
+
+  /// No description provided for @editCustomRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit custom routing'**
+  String get editCustomRouting;
+
+  /// No description provided for @routingCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get routingCondition;
+
+  /// No description provided for @addRoutingCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get addRoutingCondition;
+
+  /// No description provided for @routingLogic.
+  ///
+  /// In en, this message translates to:
+  /// **'Match logic'**
+  String get routingLogic;
+
+  /// No description provided for @routingLogicOr.
+  ///
+  /// In en, this message translates to:
+  /// **'Any condition (OR)'**
+  String get routingLogicOr;
+
+  /// No description provided for @routingLogicAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'All conditions (AND)'**
+  String get routingLogicAnd;
+
+  /// No description provided for @routingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound'**
+  String get routingTarget;
+
+  /// No description provided for @routingValuesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One value per line'**
+  String get routingValuesHint;
+
+  /// No description provided for @routingValueCommaTip.
+  ///
+  /// In en, this message translates to:
+  /// **'A value cannot contain a comma'**
+  String get routingValueCommaTip;
+
+  /// No description provided for @routingTargetMissingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{target} is not in the current profile, so this entry is skipped'**
+  String routingTargetMissingTip(Object target);
+
+  /// No description provided for @routingConditionsEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one condition with a value'**
+  String get routingConditionsEmptyTip;
+
+  /// No description provided for @routingTargetEmptyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an outbound'**
+  String get routingTargetEmptyTip;
+
+  /// No description provided for @currentExtendMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Current extend mode: {mode}'**
+  String currentExtendMode(Object mode);
+
+  /// No description provided for @recommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get recommended;
+
+  /// No description provided for @testAllDelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Test all'**
+  String get testAllDelays;
+
+  /// No description provided for @sortByDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by latency'**
+  String get sortByDelay;
+
+  /// No description provided for @hideTimeoutNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide timeouts'**
+  String get hideTimeoutNodes;
+
+  /// No description provided for @customRoutingCardCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{applied} of {total} active'**
+  String customRoutingCardCount(int applied, int total);
+
+  /// No description provided for @customRoutingCardNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No profile selected'**
+  String get customRoutingCardNoProfile;
+
+  /// No description provided for @customRoutingUseInProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in current profile'**
+  String get customRoutingUseInProfile;
+
+  /// No description provided for @setDialerProxy.
+  ///
+  /// In en, this message translates to:
+  /// **'Set dialer proxy'**
+  String get setDialerProxy;
+
+  /// No description provided for @dialerProxyVia.
+  ///
+  /// In en, this message translates to:
+  /// **'via {name}'**
+  String dialerProxyVia(Object name);
+
+  /// No description provided for @dialerProxyFromProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'from profile'**
+  String get dialerProxyFromProfile;
+
+  /// No description provided for @dialerProxyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get dialerProxyNone;
+
+  /// No description provided for @dialerProxyMissingNode.
+  ///
+  /// In en, this message translates to:
+  /// **'node gone, skipped'**
+  String get dialerProxyMissingNode;
+
+  /// No description provided for @dialerProxyMissingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'dialer proxy gone, skipped'**
+  String get dialerProxyMissingTarget;
+
+  /// No description provided for @dialerProxyCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'would loop, skipped'**
+  String get dialerProxyCycle;
+
+  /// No description provided for @dialerProxyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No dialer proxies in this profile'**
+  String get dialerProxyEmpty;
+
+  /// No description provided for @dialerProxyClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get dialerProxyClearAll;
+
+  /// No description provided for @dialerProxyClearAllTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all dialer proxies set for this profile?'**
+  String get dialerProxyClearAllTip;
+
+  /// No description provided for @dialerProxyProviderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'This node comes from a proxy provider and cannot take its own dialer proxy'**
+  String get dialerProxyProviderTip;
+
+  /// No description provided for @dialerProxySkippedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dialer proxy settings were skipped'**
+  String dialerProxySkippedTip(Object count);
+
+  /// No description provided for @appliedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get appliedTip;
+
+  /// No description provided for @applyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to apply config'**
+  String get applyFailed;
+
+  /// No description provided for @closeConnectionsOnApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Close connections on apply'**
+  String get closeConnectionsOnApply;
+
+  /// No description provided for @restartCoreCardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to restart'**
+  String get restartCoreCardDesc;
+
+  /// No description provided for @restartingCore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restarting…'**
+  String get restartingCore;
+
+  /// No description provided for @restartCoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Core restarted'**
+  String get restartCoreDone;
+
+  /// No description provided for @restartCoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restart core'**
+  String get restartCoreFailed;
+
+  /// No description provided for @listeners.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-port'**
+  String get listeners;
+
+  /// No description provided for @listenersEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable extra listeners'**
+  String get listenersEnable;
+
+  /// No description provided for @listenersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Each listener is an extra local proxy port (mihomo listeners) that can send its traffic through a fixed outbound instead of the rules. Applies to every profile.'**
+  String get listenersDesc;
+
+  /// No description provided for @addListener.
+  ///
+  /// In en, this message translates to:
+  /// **'Add listener'**
+  String get addListener;
+
+  /// No description provided for @editListener.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit listener'**
+  String get editListener;
+
+  /// No description provided for @listenerListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen address'**
+  String get listenerListen;
+
+  /// No description provided for @listenerLocalOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This device only'**
+  String get listenerLocalOnly;
+
+  /// No description provided for @listenerLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get listenerLan;
+
+  /// No description provided for @listenerLanWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices on your network can use this port; add a username and password.'**
+  String get listenerLanWarning;
+
+  /// No description provided for @listenerOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound'**
+  String get listenerOutbound;
+
+  /// No description provided for @listenerFollowRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow rules'**
+  String get listenerFollowRules;
+
+  /// No description provided for @listenerSubRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-rule'**
+  String get listenerSubRule;
+
+  /// No description provided for @listenerUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get listenerUsers;
+
+  /// No description provided for @listenerUsersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No users: the app\'s own authentication applies.'**
+  String get listenerUsersEmpty;
+
+  /// No description provided for @listenerPortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Port must be 1–65535'**
+  String get listenerPortInvalid;
+
+  /// No description provided for @listenerListenInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid IP address'**
+  String get listenerListenInvalid;
+
+  /// No description provided for @listenerUserInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Username is required'**
+  String get listenerUserInvalid;
+
+  /// No description provided for @listenerDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name already used'**
+  String get listenerDuplicateName;
+
+  /// No description provided for @listenerDuplicatePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port used by another listener'**
+  String get listenerDuplicatePort;
+
+  /// No description provided for @listenerAppPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port used by the app itself'**
+  String get listenerAppPort;
+
+  /// No description provided for @listenerUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported on this platform'**
+  String get listenerUnsupported;
+
+  /// No description provided for @listenerMissingRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Sub-rule not in this profile, skipped'**
+  String get listenerMissingRule;
+
+  /// No description provided for @listenerActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get listenerActive;
+
+  /// No description provided for @listenerInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listening'**
+  String get listenerInactive;
+
+  /// No description provided for @listenerMissingTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Outbound not in this profile, skipped'**
+  String get listenerMissingTarget;
+
+  /// No description provided for @colorSchemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Color schemes'**
+  String get colorSchemes;
+
+  /// No description provided for @tonalSpotScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonal spot'**
+  String get tonalSpotScheme;
+
+  /// No description provided for @fidelityScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Fidelity'**
+  String get fidelityScheme;
+
+  /// No description provided for @neutralScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get neutralScheme;
+
+  /// No description provided for @vibrantScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrant'**
+  String get vibrantScheme;
+
+  /// No description provided for @expressiveScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Expressive'**
+  String get expressiveScheme;
+
+  /// No description provided for @contentScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get contentScheme;
+
+  /// No description provided for @rainbowScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Rainbow'**
+  String get rainbowScheme;
+
+  /// No description provided for @fruitSaladScheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Fruit salad'**
+  String get fruitSaladScheme;
+
+  /// No description provided for @timedOutGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed-out groups'**
+  String get timedOutGroups;
+
+  /// No description provided for @timedOutGroupsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The node each of these groups currently uses failed its last delay test (timed out or errored). Tap a group to jump to it.'**
+  String get timedOutGroupsDesc;
+
+  /// No description provided for @noTimedOutGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No groups have timed out'**
+  String get noTimedOutGroups;
+
+  /// No description provided for @groupFailureDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Current node: {node} · {result}'**
+  String groupFailureDetail(String node, String result);
+
+  /// No description provided for @showTimedOutGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Show timed-out groups'**
+  String get showTimedOutGroups;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// No description provided for @openReleasePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open webpage'**
+  String get openReleasePage;
+
+  /// No description provided for @updateChecksumMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file failed its SHA256 check and was deleted.'**
+  String get updateChecksumMismatch;
+
+  /// No description provided for @allowUnknownAppsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow FlClash to install unknown apps in the system settings, then come back and tap Continue.'**
+  String get allowUnknownAppsTip;
+
+  /// No description provided for @continueInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueInstall;
+
+  /// No description provided for @updateDmgOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The disk image is open. Drag FlClash into Applications to finish updating.'**
+  String get updateDmgOpened;
+
+  /// No description provided for @retryTimedOutGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry all'**
+  String get retryTimedOutGroups;
+
+  /// No description provided for @retryingTimedOutGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying…'**
+  String get retryingTimedOutGroups;
+
+  /// No description provided for @allGroupsRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'All groups have recovered'**
+  String get allGroupsRecovered;
+
+  /// No description provided for @groupRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered'**
+  String get groupRecovered;
+
+  /// No description provided for @viewNodeInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'View node info'**
+  String get viewNodeInfo;
+
+  /// No description provided for @nodeInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Node info'**
+  String get nodeInfoTitle;
+
+  /// No description provided for @currentSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Current selection'**
+  String get currentSelection;
+
+  /// No description provided for @belongsToGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'In groups'**
+  String get belongsToGroups;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members ({count})'**
+  String groupMembers(int count);
+
+  /// No description provided for @nodeConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'Node config'**
+  String get nodeConfig;
+
+  /// No description provided for @nodeConfigMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile has no config for this node. It may come from a proxy provider, so only what the Core reports is shown.'**
+  String get nodeConfigMissing;
+
+  /// No description provided for @copyAsYaml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as YAML'**
+  String get copyAsYaml;
+
+  /// No description provided for @copyAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as JSON'**
+  String get copyAsJson;
+
+  /// No description provided for @nodeConfigCopyTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The copied config includes passwords and keys in plain text.'**
+  String get nodeConfigCopyTip;
+
+  /// No description provided for @revealSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get revealSecret;
+
+  /// No description provided for @hideSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hideSecret;
+
+  /// No description provided for @quickRoutingCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom routing'**
+  String get quickRoutingCreate;
+
+  /// No description provided for @quickRoutingModeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new'**
+  String get quickRoutingModeNew;
+
+  /// No description provided for @quickRoutingModeAppend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to existing'**
+  String get quickRoutingModeAppend;
+
+  /// No description provided for @quickRoutingTargetRouting.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing routing'**
+  String get quickRoutingTargetRouting;
+
+  /// No description provided for @quickRoutingCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created custom routing: {name}'**
+  String quickRoutingCreated(String name);
+
+  /// No description provided for @quickRoutingAppended.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {name}'**
+  String quickRoutingAppended(String name);
+
+  /// No description provided for @quickRoutingAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'All selected conditions already exist in this routing'**
+  String get quickRoutingAlreadyExists;
+
+  /// No description provided for @quickRoutingMatchedExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in: {names}'**
+  String quickRoutingMatchedExisting(String names);
+
+  /// No description provided for @quickRoutingAndLogicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This routing uses AND logic; every condition must match'**
+  String get quickRoutingAndLogicNote;
+
+  /// No description provided for @routingFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get routingFilterAll;
+
+  /// No description provided for @routingFilterApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied in current profile'**
+  String get routingFilterApplied;
+
+  /// No description provided for @listenerFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listenerFilterAll;
+
+  /// No description provided for @listenerFilterIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get listenerFilterIssues;
+
+  /// No description provided for @dklyIpEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase IP lookup'**
+  String get dklyIpEnable;
+
+  /// No description provided for @dklyIpToken.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase API token'**
+  String get dklyIpToken;
+
+  /// No description provided for @dklyIpTokenNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get dklyIpTokenNotSet;
+
+  /// No description provided for @dklyIpGetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Get free API token'**
+  String get dklyIpGetToken;
+
+  /// No description provided for @dklyIpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'dklyIPdatabase'**
+  String get dklyIpSection;
+
+  /// No description provided for @dklyIpLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get dklyIpLocation;
+
+  /// No description provided for @dklyIpRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get dklyIpRegion;
+
+  /// No description provided for @dklyIpCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get dklyIpCity;
+
+  /// No description provided for @dklyIpPostal.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal code'**
+  String get dklyIpPostal;
+
+  /// No description provided for @dklyIpCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get dklyIpCoordinates;
+
+  /// No description provided for @dklyIpTimeZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get dklyIpTimeZone;
+
+  /// No description provided for @dklyIpCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get dklyIpCurrency;
+
+  /// No description provided for @dklyIpRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route'**
+  String get dklyIpRoute;
+
+  /// No description provided for @dklyIpCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get dklyIpCompany;
+
+  /// No description provided for @dklyIpCarrier.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrier'**
+  String get dklyIpCarrier;
+
+  /// No description provided for @dklyIpSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get dklyIpSecurity;
+
+  /// No description provided for @dklyIpClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get dklyIpClean;
+
+  /// No description provided for @dklyIpRisky.
+  ///
+  /// In en, this message translates to:
+  /// **'High risk'**
+  String get dklyIpRisky;
+
+  /// No description provided for @dklyIpAnonymous.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous'**
+  String get dklyIpAnonymous;
+
+  /// No description provided for @dklyIpCloudProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud'**
+  String get dklyIpCloudProvider;
+
+  /// No description provided for @dklyIpRelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Relay'**
+  String get dklyIpRelay;
+
+  /// No description provided for @dklyIpTorExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Tor exit'**
+  String get dklyIpTorExit;
+
+  /// No description provided for @dklyIpAttacker.
+  ///
+  /// In en, this message translates to:
+  /// **'Attacker'**
+  String get dklyIpAttacker;
+
+  /// No description provided for @dklyIpThreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Threat'**
+  String get dklyIpThreat;
+
+  /// No description provided for @dklyIpBogon.
+  ///
+  /// In en, this message translates to:
+  /// **'Bogon'**
+  String get dklyIpBogon;
+
+  /// No description provided for @dklyIpEu.
+  ///
+  /// In en, this message translates to:
+  /// **'EU'**
+  String get dklyIpEu;
+
+  /// No description provided for @dklyIpDst.
+  ///
+  /// In en, this message translates to:
+  /// **'DST'**
+  String get dklyIpDst;
+
+  /// No description provided for @dklyIpTypeIsp.
+  ///
+  /// In en, this message translates to:
+  /// **'ISP'**
+  String get dklyIpTypeIsp;
+
+  /// No description provided for @dklyIpTypeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get dklyIpTypeBusiness;
+
+  /// No description provided for @dklyIpTypeHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosting'**
+  String get dklyIpTypeHosting;
+
+  /// No description provided for @dklyIpTypeEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get dklyIpTypeEducation;
+
+  /// No description provided for @dklyIpTypeGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get dklyIpTypeGovernment;
+
+  /// No description provided for @dklyIpErrorInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API token is invalid or disabled'**
+  String get dklyIpErrorInvalidKey;
+
+  /// No description provided for @dklyIpErrorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Request blocked by API key restrictions'**
+  String get dklyIpErrorForbidden;
+
+  /// No description provided for @dklyIpErrorRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate limit exceeded'**
+  String get dklyIpErrorRateLimited;
+
+  /// No description provided for @dklyIpErrorQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly quota exceeded'**
+  String get dklyIpErrorQuotaExceeded;
+
+  /// No description provided for @dklyIpErrorInvalidIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or private IP address'**
+  String get dklyIpErrorInvalidIp;
+
+  /// No description provided for @dklyIpErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Service temporarily unavailable'**
+  String get dklyIpErrorUnavailable;
+
+  /// No description provided for @dklyIpErrorShort.
+  ///
+  /// In en, this message translates to:
+  /// **'dkly error'**
+  String get dklyIpErrorShort;
+
+  /// No description provided for @dklyIpPoweredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Data provided by dklyIPdatabase'**
+  String get dklyIpPoweredBy;
+
+  /// No description provided for @dklyIpCheckOutbound.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get dklyIpCheckOutbound;
+
+  /// No description provided for @udpProbeCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get udpProbeCheck;
+
+  /// No description provided for @udpProbeSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported'**
+  String get udpProbeSupported;
+
+  /// No description provided for @udpProbeDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get udpProbeDisabled;
+
+  /// No description provided for @udpProbeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get udpProbeUnavailable;
+
+  /// No description provided for @udpProbeTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get udpProbeTimeout;
+
+  /// No description provided for @udpNatFullCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Cone'**
+  String get udpNatFullCone;
+
+  /// No description provided for @udpNatRestrictedCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted Cone'**
+  String get udpNatRestrictedCone;
+
+  /// No description provided for @udpNatPortRestrictedCone.
+  ///
+  /// In en, this message translates to:
+  /// **'Port Restricted'**
+  String get udpNatPortRestrictedCone;
+
+  /// No description provided for @udpNatSymmetric.
+  ///
+  /// In en, this message translates to:
+  /// **'Symmetric'**
+  String get udpNatSymmetric;
+
+  /// No description provided for @udpScenarioQuic.
+  ///
+  /// In en, this message translates to:
+  /// **'QUIC'**
+  String get udpScenarioQuic;
+
+  /// No description provided for @udpScenarioVoip.
+  ///
+  /// In en, this message translates to:
+  /// **'VoWiFi / Voice'**
+  String get udpScenarioVoip;
+
+  /// No description provided for @udpScenarioGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get udpScenarioGaming;
+
+  /// No description provided for @udpScenarioP2p.
+  ///
+  /// In en, this message translates to:
+  /// **'P2P'**
+  String get udpScenarioP2p;
+
+  /// No description provided for @restartCoreTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to restart the core?'**
+  String get restartCoreTip;
 }
 
 class _AppLocalizationsDelegate

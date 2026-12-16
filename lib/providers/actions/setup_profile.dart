@@ -41,6 +41,16 @@ class _SetupProfileBuilder {
     final profileBase = profileId != null && !isCustom && !hasScript && !full
         ? await core.getProfileBase(profileId)
         : null;
+    final needsForkOutline =
+        profileBase != null &&
+        profileId != null &&
+        (setupState.customRoutings.isNotEmpty ||
+            setupState.dialerProxies.isNotEmpty ||
+            (setupState.listeners.enable &&
+                setupState.listeners.items.isNotEmpty));
+    final forkOutline = needsForkOutline
+        ? await core.getProfileOutbounds(profileId)
+        : null;
     Map<String, dynamic> rawConfig = isCustom
         ? {
             'proxies': appProxiesPayload(
@@ -49,10 +59,13 @@ class _SetupProfileBuilder {
               groups: setupState.proxyGroups,
             ),
           }
-        : profileBase?.base.config ??
-              (profileId == null
-                  ? {}
-                  : await core.readConfig(profileId, requiredContent: full));
+        : profileBase != null
+        ? (forkOutline != null
+              ? withProfileOutline(profileBase.base.config, forkOutline)
+              : profileBase.base.config)
+        : (profileId == null
+              ? {}
+              : await core.readConfig(profileId, requiredContent: full));
     final proxyGroups = isCustom ? setupState.proxyGroups : <ProxyGroup>[];
     final rules = isCustom ? setupState.rules : <Rule>[];
     var ignoredInbounds = 0;
@@ -88,6 +101,9 @@ class _SetupProfileBuilder {
         bypassPrivateRoute: inputs.bypassPrivateRoute,
         appendSystemDns: inputs.appendSystemDns,
         addedRules: setupState.addedRules,
+        customRoutings: setupState.customRoutings,
+        dialerProxies: setupState.dialerProxies,
+        listeners: setupState.listeners,
         defaultUA: defaultUA,
         authentication: inputs.authentication.credentials,
         exitTargets: setupState.exitTargets,
@@ -103,6 +119,7 @@ class _SetupProfileBuilder {
             ? null
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: _ref.read(safeModeProvider),
+        outlineOnly: profileBase != null,
         mitmModules: setupState.mitmModules,
         tailscale: await inputs.tailscale.withDefaultHostname(
           () => _ref.read(tailnetDefaultHostnameProvider.future),

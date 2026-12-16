@@ -546,23 +546,33 @@ class ProfileInspect {
 class OutboundRef {
   final String name;
   final String type;
+  final String? dialerProxy;
 
-  const OutboundRef({required this.name, required this.type});
+  const OutboundRef({required this.name, required this.type, this.dialerProxy});
 
-  factory OutboundRef.fromJson(JsonMap json) =>
-      OutboundRef(name: json['name'] as String, type: json['type'] as String);
+  factory OutboundRef.fromJson(JsonMap json) => OutboundRef(
+    name: json['name'] as String,
+    type: json['type'] as String,
+    dialerProxy: json['dialerProxy'] as String?,
+  );
 }
 
 @immutable
 class ProfileOutbounds {
   final List<OutboundRef> proxies;
   final List<OutboundRef> proxyGroups;
+  final List<String> subRules;
 
-  const ProfileOutbounds({required this.proxies, required this.proxyGroups});
+  const ProfileOutbounds({
+    required this.proxies,
+    required this.proxyGroups,
+    this.subRules = const [],
+  });
 
   factory ProfileOutbounds.fromJson(JsonMap json) => ProfileOutbounds(
     proxies: _list(json['proxies'], OutboundRef.fromJson),
     proxyGroups: _list(json['proxyGroups'], OutboundRef.fromJson),
+    subRules: _strings(json['subRules']),
   );
 }
 
@@ -803,6 +813,41 @@ class OutboundIp {
     chains: _strings(json['chains']),
     error: json['error'] as String?,
     stamp: RouteStampDto.fromJson(json),
+  );
+}
+
+@immutable
+class UdpProbeDto {
+  final String status;
+  final String natType;
+  final String mapping;
+  final String filtering;
+  final int delay;
+  final String externalAddr;
+  final String server;
+  final String error;
+
+  const UdpProbeDto({
+    required this.status,
+    this.natType = '',
+    this.mapping = '',
+    this.filtering = '',
+    this.delay = 0,
+    this.externalAddr = '',
+    this.server = '',
+    this.error = '',
+  });
+
+  factory UdpProbeDto.fromJson(JsonMap json) => UdpProbeDto(
+    status: json['status'] as String? ?? '',
+    natType: (json['natType'] ?? json['nat-type']) as String? ?? '',
+    mapping: json['mapping'] as String? ?? '',
+    filtering: json['filtering'] as String? ?? '',
+    delay: (json['delay'] as num?)?.toInt() ?? 0,
+    externalAddr:
+        (json['externalAddr'] ?? json['external-addr']) as String? ?? '',
+    server: json['server'] as String? ?? '',
+    error: json['error'] as String? ?? '',
   );
 }
 

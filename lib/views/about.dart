@@ -68,10 +68,16 @@ class AboutView extends ConsumerWidget {
           label: 'github.com/$repository',
         ),
         _buildLinkItem(
+          leading: buildLeading(AppGlyphs.code),
+          title: appLocalizations.upstreamProject,
+          url: 'https://github.com/$upstreamRepository',
+          label: 'github.com/$upstreamRepository',
+        ),
+        _buildLinkItem(
           leading: buildLeading(AppGlyphs.cpu),
           title: appLocalizations.core,
-          url: 'https://github.com/concord-net/concord',
-          label: 'github.com/concord-net/concord',
+          url: coreRepositoryUrl,
+          label: 'github.com/KarenGarcia484134/concord',
         ),
         _buildLinkItem(
           leading: buildLeading(AppGlyphs.layers),

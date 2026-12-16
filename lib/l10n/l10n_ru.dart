@@ -5337,4 +5337,569 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get outboundIpGroup => 'Группа для исходящего IP';
+
+  @override
+  String get followRules => 'По правилам';
+
+  @override
+  String get upstreamProject => 'Исходный проект';
+
+  @override
+  String get sidebarBlurDesc =>
+      'Размытие фона показывает рабочий стол за окном сквозь боковую панель.';
+
+  @override
+  String get customRouting => 'Пользовательская маршрутизация';
+
+  @override
+  String get customRoutingDesc =>
+      'Выбранные записи по порядку вставляются перед всеми правилами профиля в стандартном и скриптовом режимах';
+
+  @override
+  String get goToConfigureCustomRouting => 'Перейти к настройке маршрутизации';
+
+  @override
+  String get addCustomRouting => 'Добавить маршрутизацию';
+
+  @override
+  String get editCustomRouting => 'Изменить маршрутизацию';
+
+  @override
+  String get routingCondition => 'Условие';
+
+  @override
+  String get addRoutingCondition => 'Добавить условие';
+
+  @override
+  String get routingLogic => 'Логика совпадения';
+
+  @override
+  String get routingLogicOr => 'Любое условие (OR)';
+
+  @override
+  String get routingLogicAnd => 'Все условия (AND)';
+
+  @override
+  String get routingTarget => 'Выход';
+
+  @override
+  String get routingValuesHint => 'Одно значение на строку';
+
+  @override
+  String get routingValueCommaTip => 'Значение не может содержать запятую';
+
+  @override
+  String routingTargetMissingTip(Object target) {
+    return '$target отсутствует в текущем профиле, запись будет пропущена';
+  }
+
+  @override
+  String get routingConditionsEmptyTip =>
+      'Добавьте хотя бы одно условие со значением';
+
+  @override
+  String get routingTargetEmptyTip => 'Выберите выход';
+
+  @override
+  String currentExtendMode(Object mode) {
+    return 'Текущий режим расширения: $mode';
+  }
+
+  @override
+  String get recommended => 'Рекомендуется';
+
+  @override
+  String get testAllDelays => 'Проверить все';
+
+  @override
+  String get sortByDelay => 'По задержке';
+
+  @override
+  String get hideTimeoutNodes => 'Скрыть тайм-ауты';
+
+  @override
+  String customRoutingCardCount(int applied, int total) {
+    return 'Активно $applied из $total';
+  }
+
+  @override
+  String get customRoutingCardNoProfile => 'Профиль не выбран';
+
+  @override
+  String get customRoutingUseInProfile => 'Использовать в текущем профиле';
+
+  @override
+  String get setDialerProxy => 'Задать промежуточный прокси';
+
+  @override
+  String dialerProxyVia(Object name) {
+    return 'через $name';
+  }
+
+  @override
+  String get dialerProxyFromProfile => 'из профиля';
+
+  @override
+  String get dialerProxyNone => 'Не использовать';
+
+  @override
+  String get dialerProxyMissingNode => 'узел отсутствует, пропущено';
+
+  @override
+  String get dialerProxyMissingTarget => 'прокси отсутствует, пропущено';
+
+  @override
+  String get dialerProxyCycle => 'образует цикл, пропущено';
+
+  @override
+  String get dialerProxyEmpty => 'В этом профиле нет промежуточных прокси';
+
+  @override
+  String get dialerProxyClearAll => 'Очистить всё';
+
+  @override
+  String get dialerProxyClearAllTip =>
+      'Удалить все промежуточные прокси этого профиля?';
+
+  @override
+  String get dialerProxyProviderTip =>
+      'Этот узел из провайдера прокси, для него нельзя задать промежуточный прокси';
+
+  @override
+  String dialerProxySkippedTip(Object count) {
+    return 'Пропущено настроек промежуточного прокси: $count';
+  }
+
+  @override
+  String get appliedTip => 'Применено';
+
+  @override
+  String get applyFailed => 'Не удалось применить конфигурацию';
+
+  @override
+  String get closeConnectionsOnApply => 'Закрывать соединения при применении';
+
+  @override
+  String get restartCoreCardDesc => 'Нажмите для перезапуска';
+
+  @override
+  String get restartingCore => 'Перезапуск…';
+
+  @override
+  String get restartCoreDone => 'Ядро перезапущено';
+
+  @override
+  String get restartCoreFailed => 'Не удалось перезапустить ядро';
+
+  @override
+  String get listeners => 'Мультипорт';
+
+  @override
+  String get listenersEnable => 'Включить дополнительные порты';
+
+  @override
+  String get listenersDesc =>
+      'Каждый порт — дополнительный локальный прокси (mihomo listeners), трафик которого можно направить в фиксированный выход вместо правил. Действует для всех профилей.';
+
+  @override
+  String get addListener => 'Добавить порт';
+
+  @override
+  String get editListener => 'Изменить порт';
+
+  @override
+  String get listenerListen => 'Адрес прослушивания';
+
+  @override
+  String get listenerLocalOnly => 'Только это устройство';
+
+  @override
+  String get listenerLan => 'Локальная сеть';
+
+  @override
+  String get listenerLanWarning =>
+      'Устройства в вашей сети смогут пользоваться этим портом; задайте логин и пароль.';
+
+  @override
+  String get listenerOutbound => 'Выход';
+
+  @override
+  String get listenerFollowRules => 'По правилам';
+
+  @override
+  String get listenerSubRule => 'Подправило';
+
+  @override
+  String get listenerUsers => 'Пользователи';
+
+  @override
+  String get listenerUsersEmpty =>
+      'Нет пользователей: действует аутентификация приложения.';
+
+  @override
+  String get listenerPortInvalid => 'Порт должен быть 1–65535';
+
+  @override
+  String get listenerListenInvalid => 'Неверный IP-адрес';
+
+  @override
+  String get listenerUserInvalid => 'Нужно имя пользователя';
+
+  @override
+  String get listenerDuplicateName => 'Имя уже занято';
+
+  @override
+  String get listenerDuplicatePort => 'Порт занят другим портом';
+
+  @override
+  String get listenerAppPort => 'Порт занят самим приложением';
+
+  @override
+  String get listenerUnsupported => 'Не поддерживается на этой платформе';
+
+  @override
+  String get listenerMissingRule => 'Подправила нет в профиле, пропущено';
+
+  @override
+  String get listenerActive => 'Слушает';
+
+  @override
+  String get listenerInactive => 'Не слушает';
+
+  @override
+  String get listenerMissingTarget => 'Выхода нет в профиле, пропущено';
+
+  @override
+  String get colorSchemes => 'Цветовые схемы';
+
+  @override
+  String get tonalSpotScheme => 'Тональный акцент';
+
+  @override
+  String get fidelityScheme => 'Точная передача';
+
+  @override
+  String get neutralScheme => 'Нейтральная';
+
+  @override
+  String get vibrantScheme => 'Яркая';
+
+  @override
+  String get expressiveScheme => 'Экспрессивная';
+
+  @override
+  String get contentScheme => 'Контентная';
+
+  @override
+  String get rainbowScheme => 'Радуга';
+
+  @override
+  String get fruitSaladScheme => 'Фруктовый микс';
+
+  @override
+  String get timedOutGroups => 'Группы с тайм-аутом';
+
+  @override
+  String get timedOutGroupsDesc =>
+      'Узел, который сейчас использует каждая из этих групп, не прошёл последнюю проверку задержки (тайм-аут или ошибка). Нажмите на группу, чтобы перейти к ней.';
+
+  @override
+  String get noTimedOutGroups => 'Нет групп с тайм-аутом';
+
+  @override
+  String groupFailureDetail(String node, String result) {
+    return 'Текущий узел: $node · $result';
+  }
+
+  @override
+  String get showTimedOutGroups => 'Показать группы с тайм-аутом';
+
+  @override
+  String get updateNow => 'Обновить сейчас';
+
+  @override
+  String get openReleasePage => 'Открыть страницу';
+
+  @override
+  String get updateChecksumMismatch =>
+      'Загруженный файл не прошёл проверку SHA256 и был удалён.';
+
+  @override
+  String get allowUnknownAppsTip =>
+      'Разрешите FlClash устанавливать неизвестные приложения в настройках системы, затем вернитесь и нажмите «Продолжить».';
+
+  @override
+  String get continueInstall => 'Продолжить';
+
+  @override
+  String get updateDmgOpened =>
+      'Образ диска открыт. Перетащите FlClash в «Программы», чтобы завершить обновление.';
+
+  @override
+  String get retryTimedOutGroups => 'Повторить все';
+
+  @override
+  String get retryingTimedOutGroups => 'Повторная проверка…';
+
+  @override
+  String get allGroupsRecovered => 'Все группы восстановились';
+
+  @override
+  String get groupRecovered => 'Восстановлено';
+
+  @override
+  String get viewNodeInfo => 'Сведения об узле';
+
+  @override
+  String get nodeInfoTitle => 'Сведения об узле';
+
+  @override
+  String get currentSelection => 'Текущий выбор';
+
+  @override
+  String get belongsToGroups => 'В группах';
+
+  @override
+  String groupMembers(int count) {
+    return 'Участники ($count)';
+  }
+
+  @override
+  String get nodeConfig => 'Конфигурация узла';
+
+  @override
+  String get nodeConfigMissing =>
+      'В профиле нет описания этого узла. Возможно, он получен от провайдера прокси, поэтому показано только то, что сообщает ядро.';
+
+  @override
+  String get copyAsYaml => 'Копировать как YAML';
+
+  @override
+  String get copyAsJson => 'Копировать как JSON';
+
+  @override
+  String get nodeConfigCopyTip =>
+      'Скопированная конфигурация содержит пароли и ключи в открытом виде.';
+
+  @override
+  String get revealSecret => 'Показать';
+
+  @override
+  String get hideSecret => 'Скрыть';
+
+  @override
+  String get quickRoutingCreate => 'Создать правило маршрутизации';
+
+  @override
+  String get quickRoutingModeNew => 'Создать новое';
+
+  @override
+  String get quickRoutingModeAppend => 'Добавить к существующему';
+
+  @override
+  String get quickRoutingTargetRouting => 'Существующее правило';
+
+  @override
+  String quickRoutingCreated(String name) {
+    return 'Создано правило маршрутизации: $name';
+  }
+
+  @override
+  String quickRoutingAppended(String name) {
+    return 'Добавлено в «$name»';
+  }
+
+  @override
+  String get quickRoutingAlreadyExists =>
+      'Все выбранные условия уже есть в этом правиле';
+
+  @override
+  String quickRoutingMatchedExisting(String names) {
+    return 'Уже есть в: $names';
+  }
+
+  @override
+  String get quickRoutingAndLogicNote =>
+      'Это правило использует логику И: должны совпасть все условия';
+
+  @override
+  String get routingFilterAll => 'Все';
+
+  @override
+  String get routingFilterApplied => 'Применено в текущем профиле';
+
+  @override
+  String get listenerFilterAll => 'Все';
+
+  @override
+  String get listenerFilterIssues => 'С ошибками';
+
+  @override
+  String get dklyIpEnable => 'Запрос IP через dklyIPdatabase';
+
+  @override
+  String get dklyIpToken => 'API-токен dklyIPdatabase';
+
+  @override
+  String get dklyIpTokenNotSet => 'Не задан';
+
+  @override
+  String get dklyIpGetToken => 'Получить бесплатный API-токен';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Геолокация';
+
+  @override
+  String get dklyIpRegion => 'Регион';
+
+  @override
+  String get dklyIpCity => 'Город';
+
+  @override
+  String get dklyIpPostal => 'Индекс';
+
+  @override
+  String get dklyIpCoordinates => 'Координаты';
+
+  @override
+  String get dklyIpTimeZone => 'Часовой пояс';
+
+  @override
+  String get dklyIpCurrency => 'Валюта';
+
+  @override
+  String get dklyIpRoute => 'Маршрут';
+
+  @override
+  String get dklyIpCompany => 'Организация';
+
+  @override
+  String get dklyIpCarrier => 'Оператор';
+
+  @override
+  String get dklyIpSecurity => 'Безопасность';
+
+  @override
+  String get dklyIpClean => 'Чистый';
+
+  @override
+  String get dklyIpRisky => 'Высокий риск';
+
+  @override
+  String get dklyIpAnonymous => 'Анонимный';
+
+  @override
+  String get dklyIpCloudProvider => 'Облако';
+
+  @override
+  String get dklyIpRelay => 'Ретранслятор';
+
+  @override
+  String get dklyIpTorExit => 'Выход Tor';
+
+  @override
+  String get dklyIpAttacker => 'Источник атак';
+
+  @override
+  String get dklyIpThreat => 'Угроза';
+
+  @override
+  String get dklyIpBogon => 'Зарезервирован';
+
+  @override
+  String get dklyIpEu => 'ЕС';
+
+  @override
+  String get dklyIpDst => 'Летнее время';
+
+  @override
+  String get dklyIpTypeIsp => 'Провайдер';
+
+  @override
+  String get dklyIpTypeBusiness => 'Бизнес';
+
+  @override
+  String get dklyIpTypeHosting => 'Хостинг';
+
+  @override
+  String get dklyIpTypeEducation => 'Образование';
+
+  @override
+  String get dklyIpTypeGovernment => 'Госучреждение';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API-токен недействителен или отключён';
+
+  @override
+  String get dklyIpErrorForbidden =>
+      'Запрос заблокирован ограничениями API-ключа';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Превышен лимит запросов';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Исчерпана месячная квота';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Некорректный или частный IP-адрес';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Сервис временно недоступен';
+
+  @override
+  String get dklyIpErrorShort => 'Ошибка dkly';
+
+  @override
+  String get dklyIpPoweredBy => 'Данные предоставлены dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Проверить';
+
+  @override
+  String get udpProbeCheck => 'Проверить';
+
+  @override
+  String get udpProbeSupported => 'Поддерживается';
+
+  @override
+  String get udpProbeDisabled => 'Отключён';
+
+  @override
+  String get udpProbeUnavailable => 'Недоступен';
+
+  @override
+  String get udpProbeTimeout => 'Тайм-аут';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / Голос';
+
+  @override
+  String get udpScenarioGaming => 'Игры';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
+
+  @override
+  String get restartCoreTip => 'Вы уверены, что хотите перезапустить ядро?';
 }

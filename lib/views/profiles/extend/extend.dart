@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/config/custom_routings.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,10 +60,13 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
     final disabledRuleIds = ref
         .watch(profileDisabledRuleIdsProvider(profileId))
         .value;
-    if (rules == null || disabledRuleIds == null) {
+    final customRoutingIds = ref
+        .watch(profileCustomRoutingIdsProvider(profileId))
+        .value;
+    if (rules == null || disabledRuleIds == null || customRoutingIds == null) {
       return null;
     }
-    return [profile, rules, disabledRuleIds];
+    return [profile, rules, disabledRuleIds, customRoutingIds];
   }
 
   Future<void> _handleApplyNow(List<Object?> inputs) async {
@@ -128,6 +132,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
                 ),
                 const ScriptContent(),
                 const AddedRulesContent(),
+                const CustomRoutingContent(),
                 SliverToBoxAdapter(
                   child: SizedBox(height: context.bottomInset),
                 ),

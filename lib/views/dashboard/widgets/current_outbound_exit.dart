@@ -64,6 +64,7 @@ class OutboundExitRow extends StatelessWidget {
     required this.checking,
     required this.onRefresh,
     required this.quality,
+    this.dklyInfo,
     required this.active,
     required this.badgeSize,
     required this.ipStyle,
@@ -77,6 +78,7 @@ class OutboundExitRow extends StatelessWidget {
   final bool checking;
   final VoidCallback onRefresh;
   final IpQuality? quality;
+  final DklyIpInfo? dklyInfo;
   final bool active;
   final double badgeSize;
   final AppTextStyle ipStyle;
@@ -151,7 +153,12 @@ class OutboundExitRow extends StatelessWidget {
                   ),
                 )
               else
-                _IpChips(quality: quality, loading: loading, large: large),
+                _IpChips(
+                  quality: quality,
+                  dklyInfo: dklyInfo,
+                  loading: loading,
+                  large: large,
+                ),
             ],
           ),
         ),
@@ -180,17 +187,27 @@ double _chipHeight(bool large) => large ? 28 : 24;
 class _IpChips extends StatelessWidget {
   const _IpChips({
     required this.quality,
+    this.dklyInfo,
     required this.loading,
     required this.large,
   });
 
   final IpQuality? quality;
+  final DklyIpInfo? dklyInfo;
   final bool loading;
   final bool large;
 
   @override
   Widget build(BuildContext context) {
     final height = _chipHeight(large);
+    final dkly = dklyInfo;
+    final dklySummary = dkly == null
+        ? null
+        : dklySecuritySummaryTag(context, dkly);
+    final dklyType = switch (dkly?.effectiveType) {
+      final type? => dklyConnectionTypeTag(context, type),
+      null => null,
+    };
     return SizedBox(
       height: height,
       child: FittedBox(
@@ -198,8 +215,25 @@ class _IpChips extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: Row(
           spacing: 6,
-          children: switch (quality) {
-            final quality? => [
+          children: switch ((dkly, quality)) {
+            (final DklyIpInfo _, _)
+                when dklySummary != null || dklyType != null =>
+              [
+                if (dklyType != null)
+                  DklyBadge(
+                    label: dklyType.label,
+                    tone: dklyType.tone,
+                    compact: !large,
+                  ),
+                if (dklySummary != null)
+                  DklyBadge(
+                    label: dklySummary.label,
+                    tone: dklySummary.tone,
+                    dot: true,
+                    compact: !large,
+                  ),
+              ],
+            (_, final quality?) => [
               Semantics(
                 label: quality.type.label(context),
                 excludeSemantics: true,
@@ -211,11 +245,11 @@ class _IpChips extends StatelessWidget {
               if (quality.level case final level?)
                 _QualityChip(level: level, large: large),
             ],
-            null when loading => [
+            (_, null) when loading => [
               for (var i = 0; i < 2; i++)
                 SkeletonPill(width: 48, height: height),
             ],
-            null => [
+            (_, null) => [
               DashboardChip(
                 label: context.appLocalizations.ipTypeUnknown,
                 large: large,

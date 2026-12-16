@@ -1171,4 +1171,71 @@ void main() {
     expect(record?.quality, current);
     expect(await database.ipQualities.count.getSingle(), 1);
   });
+
+  test(
+    'database restore preserves custom routings and prunes orphan links',
+    () async {
+      const profile = Profile(id: 1, autoUpdateDuration: Duration.zero);
+      const staleProfile = Profile(id: 2, autoUpdateDuration: Duration.zero);
+      const staleRouting = CustomRouting(id: 70, label: 'Stale', order: 'a');
+      const keptRouting = CustomRouting(
+        id: 71,
+        label: 'Kept',
+        target: 'DIRECT',
+        order: 'b',
+      );
+
+      await database.restore(
+        const DatabaseSnapshot(
+          complete: true,
+          profiles: [profile, staleProfile],
+          customRoutings: [staleRouting, keptRouting],
+          profileCustomRoutings: [
+            ProfileCustomRouting(profileId: 2, routingId: 70),
+          ],
+        ),
+        isOverride: true,
+      );
+
+      await database.restore(
+        const DatabaseSnapshot(
+          complete: true,
+          profiles: [profile],
+          customRoutings: [keptRouting],
+          profileCustomRoutings: [
+            ProfileCustomRouting(profileId: 1, routingId: 71),
+            ProfileCustomRouting(profileId: 99, routingId: 71),
+            ProfileCustomRouting(profileId: 1, routingId: 999),
+          ],
+        ),
+        isOverride: true,
+      );
+
+      expect(await database.customRoutingsDao.query().get(), [keptRouting]);
+      expect(await database.customRoutingsDao.querySelectedIds(1).get(), [71]);
+    },
+  );
+
+  test(
+    'custom routings DAO skips unreadable rows while keeping valid ones',
+    () async {
+      const valid = CustomRouting(
+        id: 80,
+        label: 'Valid',
+        target: 'DIRECT',
+        order: 'a',
+        conditions: [
+          CustomRoutingCondition(values: ['example.com']),
+        ],
+      );
+      await database.customRoutingsDao.put(valid);
+      await database.customStatement(
+        'INSERT INTO custom_routings '
+        '(id, label, enabled, logic, conditions, target, "order") '
+        "VALUES (81, 'Corrupt', 1, 'or', 'not-json', 'DIRECT', 'b')",
+      );
+
+      expect(await database.customRoutingsDao.query().get(), [valid]);
+    },
+  );
 }

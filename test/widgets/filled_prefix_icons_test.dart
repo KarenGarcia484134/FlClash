@@ -428,7 +428,7 @@ void main() {
 
   testWidgets('long settings sections vary their glyph tones', (tester) async {
     await show(tester, const AdvancedConfigView());
-    expectVariedGlyphSections([4, 4, 4]);
+    expectVariedGlyphSections([7, 4, 4]);
     await show(tester, const HotKeyView());
     expectVariedGlyphSections([3, 4, 3]);
     await show(tester, RulePresetSheet(onAdd: (_) {}));

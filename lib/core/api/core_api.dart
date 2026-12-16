@@ -365,6 +365,13 @@ abstract interface class CoreApi {
     Duration? guard,
   });
 
+  Future<UdpProbeDto> udpProbe(
+    String proxy,
+    List<String> servers, {
+    required int timeout,
+    Duration? guard,
+  });
+
   Future<JsonMap?> mitmCertificate();
 
   Future<JsonMap> generateMitmCertificate();

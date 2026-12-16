@@ -6,6 +6,8 @@ import 'clash_config.dart';
 import 'common.dart';
 import 'config.dart';
 import 'core.dart';
+import 'custom_routing.dart';
+import 'listener.dart';
 import 'profile.dart';
 
 part 'generated/state.freezed.dart';
@@ -210,6 +212,9 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     required List<ProxyGroup> proxyGroups,
     required List<Rule> rules,
     required List<Rule> addedRules,
+    @Default([]) List<CustomRouting> customRoutings,
+    @Default({}) Map<String, String> dialerProxies,
+    @Default(ListenersProps()) ListenersProps listeners,
     required String defaultUA,
     @Default([]) List<String> authentication,
 
@@ -224,6 +229,7 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     Set<String>? outboundNames,
     String? defaultExitTarget,
     @Default(false) bool safeMode,
+    @Default(false) bool outlineOnly,
     @Default([]) List<MitmModuleSource> mitmModules,
     @Default(defaultTailscale) Tailscale tailscale,
   }) = _MakeRealProfileState;
@@ -265,6 +271,8 @@ abstract class DatabaseSnapshot with _$DatabaseSnapshot {
     @Default([]) List<ClashProvider> clashProviders,
     @Default([]) List<CustomProxy> customProxies,
     @Default([]) List<ProxyDialer> proxyDialers,
+    @Default([]) List<CustomRouting> customRoutings,
+    @Default([]) List<ProfileCustomRouting> profileCustomRoutings,
     @Default([]) List<MitmModule> mitmModules,
     List<IconSet>? iconSets,
   }) = _DatabaseSnapshot;
@@ -286,6 +294,9 @@ abstract class SetupState with _$SetupState {
     @Default({}) Map<String, int> profileProviders,
     @Default([]) List<CustomProxy> appProxies,
     @Default({}) Map<int, String> proxyDialers,
+    @Default([]) List<CustomRouting> customRoutings,
+    @Default({}) Map<String, String> dialerProxies,
+    @Default(ListenersProps()) ListenersProps listeners,
     @Default({}) Map<String, String> exitTargets,
     @Default([]) List<MitmModuleSource> mitmModules,
   }) = _SetupState;

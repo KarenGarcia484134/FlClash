@@ -67,6 +67,7 @@ class SetupAction extends _$SetupAction
   void _setLocalRunning(bool running) {
     if (!running) {
       debouncer.cancel(FunctionTag.applyProfile);
+      debouncer.cancel(FunctionTag.reapplyProfile);
       _pendingForceApply = false;
     }
     _clock.setRunning(running);
@@ -568,6 +569,46 @@ class SetupAction extends _$SetupAction
         ),
       ),
     );
+  }
+
+  /// Reapplies the running profile after an edit that changes its generated
+  /// config, such as custom routings, dialer proxies or listeners.
+  void reapplyForChange() {
+    debouncer.call(
+      FunctionTag.reapplyProfile,
+      _reapplyForChange,
+      duration: Duration(
+        microseconds: _applier.lastPushDuration.inMicroseconds.clamp(
+          const Duration(milliseconds: 800).inMicroseconds,
+          maxApplyDebounce.inMicroseconds,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _reapplyForChange() async {
+    if (!ref.read(isStartProvider) || await inputsApplied()) {
+      return;
+    }
+    final appLocalizations = currentAppLocalizations;
+    final bool applied;
+    try {
+      applied = await applyProfile(silence: true);
+    } catch (error) {
+      dialogs.showBanner(
+        '${appLocalizations.applyFailed}: $error',
+        level: BannerLevel.error,
+      );
+      return;
+    }
+    if (!applied) {
+      dialogs.showBanner(
+        appLocalizations.applyFailed,
+        level: BannerLevel.error,
+      );
+      return;
+    }
+    dialogs.showBanner(appLocalizations.appliedTip, level: BannerLevel.success);
   }
 
   void changeMode(Mode mode) {

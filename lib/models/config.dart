@@ -148,7 +148,33 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
   DashboardWidget.connectionStats,
+  DashboardWidget.customRouting,
+  DashboardWidget.restartCore,
 ];
+
+const seededDashboardWidgetNames = ['customRouting', 'restartCore'];
+
+Object? _readDashboardWidgets(Map<dynamic, dynamic> json, String key) {
+  final value = json[key];
+  if (value is! List) {
+    return value;
+  }
+  final seeded = json['seededDashboardWidgets'];
+  final done = seeded is List ? seeded : const [];
+  return [
+    ...value,
+    for (final name in seededDashboardWidgetNames)
+      if (!done.contains(name) && !value.contains(name)) name,
+  ];
+}
+
+Object? _readSeededDashboardWidgets(Map<dynamic, dynamic> json, String key) {
+  final value = json[key];
+  return {
+    if (value is List) ...value.whereType<String>(),
+    ...seededDashboardWidgetNames,
+  }.toList();
+}
 
 /// A phone starts without the VPN switch and the diagnostic cards, which stay
 /// addable.
@@ -158,6 +184,8 @@ const List<DashboardWidget> androidDefaultDashboardWidgets = [
   DashboardWidget.outboundMode,
   DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
+  DashboardWidget.customRouting,
+  DashboardWidget.restartCore,
 ];
 
 /// The field default keeps the shared list because it must be const.
@@ -222,13 +250,34 @@ List<DashboardWidget> dashboardSlotsFromJson(List<dynamic>? dashboardSlots) {
   return slots.take(dashboardSlotCount).toList();
 }
 
-/// The current outbound card cannot be removed: a list without it predates it.
 List<DashboardWidget> dashboardWidgetsFromJson(
   List<dynamic>? dashboardWidgets,
 ) {
   if (dashboardWidgets == null) {
     return platformDefaultDashboardWidgets;
   }
+  if (dashboardWidgets.contains(DashboardWidget.currentOutbound.name)) {
+    return _upstreamDashboardWidgetsFromJson(dashboardWidgets);
+  }
+  final forkNames = seededDashboardWidgetNames.toSet();
+  final forkCards = [
+    for (final name in dashboardWidgets)
+      if (forkNames.contains(name))
+        DashboardWidget.values.byName(name as String),
+  ];
+  final rest = dashboardWidgets.where((e) => !forkNames.contains(e)).toList();
+  final widgets = _upstreamDashboardWidgetsFromJson(rest);
+  return {
+    for (final widget in widgets)
+      if (!forkNames.contains(widget.name)) widget,
+    ...forkCards,
+  }.toList();
+}
+
+/// The current outbound card cannot be removed: a list without it predates it.
+List<DashboardWidget> _upstreamDashboardWidgetsFromJson(
+  List<dynamic> dashboardWidgets,
+) {
   final byName = DashboardWidget.values.asNameMap();
   if (dashboardWidgets.contains(DashboardWidget.currentOutbound.name)) {
     return dashboardWidgets
@@ -298,8 +347,14 @@ abstract class AppSettingProps with _$AppSettingProps {
   const factory AppSettingProps({
     String? locale,
     @Default(defaultDashboardWidgets)
-    @JsonKey(fromJson: dashboardWidgetsFromJson)
+    @JsonKey(
+      fromJson: dashboardWidgetsFromJson,
+      readValue: _readDashboardWidgets,
+    )
     List<DashboardWidget> dashboardWidgets,
+    @Default(seededDashboardWidgetNames)
+    @JsonKey(readValue: _readSeededDashboardWidgets)
+    List<String> seededDashboardWidgets,
     @Default(defaultDashboardSlots)
     @JsonKey(fromJson: dashboardSlotsFromJson)
     List<DashboardWidget> dashboardSlots,
@@ -314,6 +369,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default(false) bool autoRun,
     @Default(false) bool openLogs,
     @Default(true) bool closeConnections,
+    @Default(false) bool closeConnectionsOnApply,
     @Default(defaultDelayTestTimeout) int delayTestTimeout,
     @Default(TabAnimation.fade)
     @JsonKey(readValue: _readTabAnimation)
@@ -344,6 +400,9 @@ abstract class AppSettingProps with _$AppSettingProps {
     @Default({}) Map<String, Map<String, double>> tableColumnWidths,
     @Default(UsagePeriod.day) UsagePeriod usagePeriod,
     @Default(RequestsViewProps()) RequestsViewProps requestsView,
+    @Default({}) Map<String, String> outboundIpGroups,
+    @Default(false) bool dklyIpEnable,
+    @Default('') String dklyIpToken,
   }) = _AppSettingProps;
 
   factory AppSettingProps.fromJson(Map<String, Object?> json) =>
@@ -355,6 +414,10 @@ abstract class AppSettingProps with _$AppSettingProps {
     }
     return decodeSalvaging('app settings', json, AppSettingProps.fromJson);
   }
+}
+
+extension AppSettingPropsExt on AppSettingProps {
+  bool get isDklyIpActive => dklyIpEnable && dklyIpToken.trim().isNotEmpty;
 }
 
 @freezed
@@ -696,6 +759,8 @@ abstract class Config with _$Config {
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
     @Default([]) List<String> excludeSSIDs,
     @Default(defaultTailscale) Tailscale tailscale,
+    @Default({}) Map<String, Map<String, String>> dialerProxies,
+    @Default(ListenersProps()) ListenersProps listenersProps,
   }) = _Config;
 
   factory Config.fromJson(Map<String, Object?> json) =>
@@ -703,7 +768,11 @@ abstract class Config with _$Config {
 
   factory Config.strictFromJson(Map<String, Object?> json) =>
       _withLegacyOverrideDns(
-        _$ConfigFromJson(_withLegacyTestUrl(_withLegacyRouteMode(json))),
+        _$ConfigFromJson(
+          _withLegacyTailscaleProps(
+            _withLegacyTestUrl(_withLegacyRouteMode(json)),
+          ),
+        ),
         json,
       );
 
@@ -735,6 +804,29 @@ Config _withLegacyOverrideDns(Config config, Map<String, Object?> json) {
         )
       : <DnsOverrideKey>{};
   return config.copyWith.patchClashConfig(dnsOverrideKeys: keys);
+}
+
+Map<String, Object?> _withLegacyTailscaleProps(Map<String, Object?> json) {
+  if (json.containsKey('tailscale')) {
+    return json;
+  }
+  final legacy = json['tailscaleProps'];
+  if (legacy is! Map) {
+    return json;
+  }
+  return {
+    ...json,
+    'tailscale': {
+      if (legacy['enable'] is bool) 'enable': legacy['enable'],
+      if (legacy['hostname'] is String) 'hostname': legacy['hostname'],
+      if (legacy['authKey'] is String) 'authKey': legacy['authKey'],
+      if (legacy['controlUrl'] is String) 'controlUrl': legacy['controlUrl'],
+      if (legacy['ephemeral'] is bool) 'ephemeral': legacy['ephemeral'],
+      if (legacy['acceptRoutes'] is bool)
+        'acceptRoutes': legacy['acceptRoutes'],
+      if (legacy['exitNode'] is String) 'exitNode': legacy['exitNode'],
+    },
+  };
 }
 
 /// The test URL moved from the app settings into the general overrides.

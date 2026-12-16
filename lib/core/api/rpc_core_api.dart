@@ -548,6 +548,23 @@ final class RpcCoreApi implements CoreApi {
   );
 
   @override
+  Future<UdpProbeDto> udpProbe(
+    String proxy,
+    List<String> servers, {
+    required int timeout,
+    Duration? guard,
+  }) => _call(
+    'probe.udp',
+    (r) => UdpProbeDto.fromJson(_object(r)),
+    params: {
+      'proxy': proxy,
+      if (servers.isNotEmpty) 'servers': servers,
+      'timeout': timeout,
+    },
+    timeout: guard,
+  );
+
+  @override
   Future<JsonMap?> mitmCertificate() => _call(
     'mitm.certificate',
     (r) => _object(r)['certificate'] == null

@@ -159,6 +159,10 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
       ? ref.watch(mitmModulesProvider.future)
       : null;
   final mitmModules = ref.watch(enabledMitmModulesProvider.future);
+  final listeners = ref.watch(listenersSettingProvider);
+  final dialerProxies = profileId == null
+      ? const <String, String>{}
+      : ref.watch(profileDialerProxiesProvider(profileId));
   List<ProxyGroup> proxyGroups = [];
   List<Rule> rules = [];
   List<Rule> addedRules = [];
@@ -166,6 +170,7 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
   Map<String, int> profileProviders = const {};
   List<CustomProxy> appProxies = [];
   Map<int, String> proxyDialers = const {};
+  List<CustomRouting> customRoutings = [];
   Script? script;
   if (profileId != null) {
     if (profileType == ProfileType.custom) {
@@ -176,12 +181,14 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
       profileProviders = allProfileProviders;
       appProxies = custom.appProxies;
       proxyDialers = custom.proxyDialers;
+      customRoutings = custom.customRoutings;
     } else {
       final normal = await database.readApart(
         _normalSetupReader(profileId, scriptId),
       );
       addedRules = normal.addedRules;
       script = normal.script;
+      customRoutings = normal.customRoutings;
     }
   }
   return SetupState(
@@ -193,6 +200,9 @@ Future<SetupState> setupState(Ref ref, int? profileId) async {
     profileProviders: profileProviders,
     appProxies: appProxies,
     proxyDialers: proxyDialers,
+    customRoutings: customRoutings,
+    dialerProxies: dialerProxies,
+    listeners: listeners,
     rules: rules,
     proxyGroups: proxyGroups,
     profileId: profileId,
@@ -235,6 +245,7 @@ typedef _CustomSetupRead = ({
   List<ClashProvider> clashProviders,
   List<CustomProxy> appProxies,
   Map<int, String> proxyDialers,
+  List<CustomRouting> customRoutings,
 });
 
 Future<_CustomSetupRead> Function(Database) _customSetupReader(int profileId) =>
@@ -247,15 +258,20 @@ Future<_CustomSetupRead> Function(Database) _customSetupReader(int profileId) =>
         for (final dialer in await db.proxyDialersDao.query(profileId).get())
           dialer.proxyId: dialer.target,
       },
+      customRoutings: await db.customRoutingsDao.queryApplied(profileId).get(),
     );
 
-Future<({List<Rule> addedRules, Script? script})> Function(Database)
+Future<
+  ({List<Rule> addedRules, Script? script, List<CustomRouting> customRoutings})
+>
+Function(Database)
 _normalSetupReader(int profileId, int? scriptId) =>
     (db) async => (
       addedRules: await db.rulesDao.queryAddedRules(profileId).get(),
       script: scriptId == null
           ? null
           : await db.scriptsDao.get(scriptId).getSingleOrNull(),
+      customRoutings: await db.customRoutingsDao.queryApplied(profileId).get(),
     );
 
 /// Subscription profiles double as proxy providers for custom profiles.
@@ -266,4 +282,37 @@ Map<String, int> profileProviders(Ref ref) {
     for (final profile in profiles)
       if (profile.type != ProfileType.custom) profile.realLabel: profile.id,
   };
+}
+
+@riverpod
+Future<DialerGraph> dialerGraph(Ref ref, int profileId) async {
+  ref.watch(
+    profileProvider(
+      profileId,
+    ).select((state) => state?.lastUpdateDate?.millisecondsSinceEpoch),
+  );
+  final type = ref.read(profileProvider(profileId))?.type;
+  if (type == null || type == ProfileType.custom) {
+    return const DialerGraph();
+  }
+  if (ref.watch(coreStatusProvider) != CoreStatus.connected) {
+    return const DialerGraph();
+  }
+  final rawConfig = await ref.read(coreHandlerProvider).readConfig(profileId);
+  return DialerGraph.fromConfig(rawConfig);
+}
+
+@riverpod
+(int, Object)? generatedConfigInputs(Ref ref) {
+  final profileId = ref.watch(currentProfileIdProvider);
+  if (profileId == null) {
+    return null;
+  }
+  return (
+    profileId,
+    (
+      ref.watch(profileDialerProxiesProvider(profileId)),
+      ref.watch(listenersSettingProvider),
+    ),
+  );
 }

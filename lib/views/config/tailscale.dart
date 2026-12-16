@@ -17,6 +17,14 @@ import 'tailscale_devices.dart';
 
 part 'tailscale_status.dart';
 
+String? currentTailscaleProxyName(WidgetRef ref) =>
+    ref.watch(tailscaleSettingProvider.select((state) => state.enable))
+    ? tailscaleOutbound
+    : null;
+
+String? readCurrentTailscaleProxyName(WidgetRef ref) =>
+    ref.read(tailscaleSettingProvider).enable ? tailscaleOutbound : null;
+
 Future<void> _updateTailscale(
   WidgetRef ref,
   Object Function(Tailscale) select,

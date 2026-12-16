@@ -5045,4 +5045,553 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get outboundIpGroup => '出站 IP 检测分组';
+
+  @override
+  String get followRules => '跟随规则';
+
+  @override
+  String get upstreamProject => '上游项目';
+
+  @override
+  String get sidebarBlurDesc => '背景模糊会让侧边栏透出窗口后方的桌面。';
+
+  @override
+  String get customRouting => '自定义分流';
+
+  @override
+  String get customRoutingDesc => '选中的分流按顺序插入到当前配置所有规则的最前面，标准和脚本模式均生效';
+
+  @override
+  String get goToConfigureCustomRouting => '前往配置自定义分流';
+
+  @override
+  String get addCustomRouting => '添加自定义分流';
+
+  @override
+  String get editCustomRouting => '编辑自定义分流';
+
+  @override
+  String get routingCondition => '条件';
+
+  @override
+  String get addRoutingCondition => '添加条件';
+
+  @override
+  String get routingLogic => '匹配逻辑';
+
+  @override
+  String get routingLogicOr => '满足任一条件 (OR)';
+
+  @override
+  String get routingLogicAnd => '满足全部条件 (AND)';
+
+  @override
+  String get routingTarget => '出口';
+
+  @override
+  String get routingValuesHint => '每行一个值';
+
+  @override
+  String get routingValueCommaTip => '值不能包含逗号';
+
+  @override
+  String routingTargetMissingTip(Object target) {
+    return '当前配置中没有 $target，该分流会被跳过';
+  }
+
+  @override
+  String get routingConditionsEmptyTip => '请至少添加一个有值的条件';
+
+  @override
+  String get routingTargetEmptyTip => '请选择出口';
+
+  @override
+  String currentExtendMode(Object mode) {
+    return '当前扩展模式：$mode';
+  }
+
+  @override
+  String get recommended => '推荐';
+
+  @override
+  String get testAllDelays => '全部测速';
+
+  @override
+  String get sortByDelay => '按延迟排序';
+
+  @override
+  String get hideTimeoutNodes => '隐藏超时';
+
+  @override
+  String customRoutingCardCount(int applied, int total) {
+    return '已启用 $applied / $total';
+  }
+
+  @override
+  String get customRoutingCardNoProfile => '未选择配置';
+
+  @override
+  String get customRoutingUseInProfile => '在当前配置中使用';
+
+  @override
+  String get setDialerProxy => '设置前置代理';
+
+  @override
+  String dialerProxyVia(Object name) {
+    return '经 $name';
+  }
+
+  @override
+  String get dialerProxyFromProfile => '来自配置文件';
+
+  @override
+  String get dialerProxyNone => '不使用';
+
+  @override
+  String get dialerProxyMissingNode => '节点已不存在，已跳过';
+
+  @override
+  String get dialerProxyMissingTarget => '前置代理已不存在，已跳过';
+
+  @override
+  String get dialerProxyCycle => '会形成循环，已跳过';
+
+  @override
+  String get dialerProxyEmpty => '当前配置没有前置代理';
+
+  @override
+  String get dialerProxyClearAll => '清除全部';
+
+  @override
+  String get dialerProxyClearAllTip => '清除当前配置的全部前置代理设置？';
+
+  @override
+  String get dialerProxyProviderTip => '该节点来自代理集合，无法单独设置前置代理';
+
+  @override
+  String dialerProxySkippedTip(Object count) {
+    return '$count 个前置代理设置已失效';
+  }
+
+  @override
+  String get appliedTip => '已应用';
+
+  @override
+  String get applyFailed => '应用配置失败';
+
+  @override
+  String get closeConnectionsOnApply => '应用配置时关闭连接';
+
+  @override
+  String get restartCoreCardDesc => '点按重启';
+
+  @override
+  String get restartingCore => '正在重启…';
+
+  @override
+  String get restartCoreDone => '核心已重启';
+
+  @override
+  String get restartCoreFailed => '核心重启失败';
+
+  @override
+  String get listeners => '多端口';
+
+  @override
+  String get listenersEnable => '启用额外监听端口';
+
+  @override
+  String get listenersDesc =>
+      '每个监听器是一个额外的本地代理端口（mihomo listeners），可让其流量固定走某个出口而不经过规则。对所有配置生效。';
+
+  @override
+  String get addListener => '添加监听端口';
+
+  @override
+  String get editListener => '编辑监听端口';
+
+  @override
+  String get listenerListen => '监听地址';
+
+  @override
+  String get listenerLocalOnly => '仅本机';
+
+  @override
+  String get listenerLan => '局域网';
+
+  @override
+  String get listenerLanWarning => '局域网内的设备都能使用此端口，建议设置用户名和密码。';
+
+  @override
+  String get listenerOutbound => '出口';
+
+  @override
+  String get listenerFollowRules => '跟随规则';
+
+  @override
+  String get listenerSubRule => '子规则';
+
+  @override
+  String get listenerUsers => '用户认证';
+
+  @override
+  String get listenerUsersEmpty => '未设置用户：使用应用自身的认证设置。';
+
+  @override
+  String get listenerPortInvalid => '端口须在 1–65535 之间';
+
+  @override
+  String get listenerListenInvalid => '不是有效的 IP 地址';
+
+  @override
+  String get listenerUserInvalid => '用户名不能为空';
+
+  @override
+  String get listenerDuplicateName => '名称重复';
+
+  @override
+  String get listenerDuplicatePort => '端口与其他监听器重复';
+
+  @override
+  String get listenerAppPort => '端口与应用自身端口冲突';
+
+  @override
+  String get listenerUnsupported => '当前平台不支持';
+
+  @override
+  String get listenerMissingRule => '当前配置没有该子规则，已跳过';
+
+  @override
+  String get listenerActive => '监听中';
+
+  @override
+  String get listenerInactive => '未监听';
+
+  @override
+  String get listenerMissingTarget => '当前配置没有该出口，已跳过';
+
+  @override
+  String get colorSchemes => '配色方案';
+
+  @override
+  String get tonalSpotScheme => '调性点缀';
+
+  @override
+  String get fidelityScheme => '高保真';
+
+  @override
+  String get neutralScheme => '中性';
+
+  @override
+  String get vibrantScheme => '活力';
+
+  @override
+  String get expressiveScheme => '表现力';
+
+  @override
+  String get contentScheme => '内容主题';
+
+  @override
+  String get rainbowScheme => '彩虹';
+
+  @override
+  String get fruitSaladScheme => '果缤纷';
+
+  @override
+  String get timedOutGroups => '超时的策略组';
+
+  @override
+  String get timedOutGroupsDesc => '以下策略组当前使用的节点上次延迟测试超时或失败，点按可跳转到该策略组。';
+
+  @override
+  String get noTimedOutGroups => '没有超时的策略组';
+
+  @override
+  String groupFailureDetail(String node, String result) {
+    return '当前节点：$node · $result';
+  }
+
+  @override
+  String get showTimedOutGroups => '查看超时的策略组';
+
+  @override
+  String get updateNow => '立即更新';
+
+  @override
+  String get openReleasePage => '打开网页';
+
+  @override
+  String get updateChecksumMismatch => '下载的文件未通过 SHA256 校验，已删除。';
+
+  @override
+  String get allowUnknownAppsTip => '请在系统设置中允许 FlClash 安装未知应用，然后返回并点按「继续」。';
+
+  @override
+  String get continueInstall => '继续';
+
+  @override
+  String get updateDmgOpened => '安装镜像已打开，请将 FlClash 拖入「应用程序」以完成更新。';
+
+  @override
+  String get retryTimedOutGroups => '全部重试';
+
+  @override
+  String get retryingTimedOutGroups => '正在重试…';
+
+  @override
+  String get allGroupsRecovered => '所有策略组均已恢复';
+
+  @override
+  String get groupRecovered => '已恢复';
+
+  @override
+  String get viewNodeInfo => '查看节点信息';
+
+  @override
+  String get nodeInfoTitle => '节点信息';
+
+  @override
+  String get currentSelection => '当前选择';
+
+  @override
+  String get belongsToGroups => '所属策略组';
+
+  @override
+  String groupMembers(int count) {
+    return '成员（$count）';
+  }
+
+  @override
+  String get nodeConfig => '节点配置';
+
+  @override
+  String get nodeConfigMissing => '当前配置中没有该节点的定义，可能来自代理集合，仅显示内核提供的信息。';
+
+  @override
+  String get copyAsYaml => '复制为 YAML';
+
+  @override
+  String get copyAsJson => '复制为 JSON';
+
+  @override
+  String get nodeConfigCopyTip => '复制的配置包含明文密码和密钥，请注意保管。';
+
+  @override
+  String get revealSecret => '显示';
+
+  @override
+  String get hideSecret => '隐藏';
+
+  @override
+  String get quickRoutingCreate => '创建自定义分流';
+
+  @override
+  String get quickRoutingModeNew => '新建分流';
+
+  @override
+  String get quickRoutingModeAppend => '追加到已有';
+
+  @override
+  String get quickRoutingTargetRouting => '目标分流';
+
+  @override
+  String quickRoutingCreated(String name) {
+    return '已创建自定义分流：$name';
+  }
+
+  @override
+  String quickRoutingAppended(String name) {
+    return '已追加到「$name」';
+  }
+
+  @override
+  String get quickRoutingAlreadyExists => '所选条件已全部存在于该分流中';
+
+  @override
+  String quickRoutingMatchedExisting(String names) {
+    return '已存在于：$names';
+  }
+
+  @override
+  String get quickRoutingAndLogicNote => '该分流使用「满足全部 (AND)」逻辑，追加的条件需同时匹配';
+
+  @override
+  String get routingFilterAll => '全部';
+
+  @override
+  String get routingFilterApplied => '当前配置已启用';
+
+  @override
+  String get listenerFilterAll => '全部';
+
+  @override
+  String get listenerFilterIssues => '存在问题';
+
+  @override
+  String get dklyIpEnable => 'dklyIPdatabase 增强查询';
+
+  @override
+  String get dklyIpToken => 'dklyIPdatabase API Token';
+
+  @override
+  String get dklyIpTokenNotSet => '未设置';
+
+  @override
+  String get dklyIpGetToken => '获取免费 API Token';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => '地理位置';
+
+  @override
+  String get dklyIpRegion => '地区';
+
+  @override
+  String get dklyIpCity => '城市';
+
+  @override
+  String get dklyIpPostal => '邮编';
+
+  @override
+  String get dklyIpCoordinates => '经纬度';
+
+  @override
+  String get dklyIpTimeZone => '时区';
+
+  @override
+  String get dklyIpCurrency => '货币';
+
+  @override
+  String get dklyIpRoute => '路由段';
+
+  @override
+  String get dklyIpCompany => '所属机构';
+
+  @override
+  String get dklyIpCarrier => '运营商';
+
+  @override
+  String get dklyIpSecurity => '安全检测';
+
+  @override
+  String get dklyIpClean => '纯净';
+
+  @override
+  String get dklyIpRisky => '高风险';
+
+  @override
+  String get dklyIpAnonymous => '匿名';
+
+  @override
+  String get dklyIpCloudProvider => '云服务';
+
+  @override
+  String get dklyIpRelay => '中继';
+
+  @override
+  String get dklyIpTorExit => 'Tor 出口';
+
+  @override
+  String get dklyIpAttacker => '攻击源';
+
+  @override
+  String get dklyIpThreat => '威胁';
+
+  @override
+  String get dklyIpBogon => '保留地址';
+
+  @override
+  String get dklyIpEu => '欧盟';
+
+  @override
+  String get dklyIpDst => '夏令时';
+
+  @override
+  String get dklyIpTypeIsp => '宽带 ISP';
+
+  @override
+  String get dklyIpTypeBusiness => '商业';
+
+  @override
+  String get dklyIpTypeHosting => '托管机房';
+
+  @override
+  String get dklyIpTypeEducation => '教育网';
+
+  @override
+  String get dklyIpTypeGovernment => '政府机构';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'API Token 无效或已停用';
+
+  @override
+  String get dklyIpErrorForbidden => '请求被 API Token 限制规则拦截';
+
+  @override
+  String get dklyIpErrorRateLimited => '请求频率超限';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => '本月额度已用完';
+
+  @override
+  String get dklyIpErrorInvalidIp => '无效或私有 IP 地址';
+
+  @override
+  String get dklyIpErrorUnavailable => '服务暂时不可用';
+
+  @override
+  String get dklyIpErrorShort => 'dkly 异常';
+
+  @override
+  String get dklyIpPoweredBy => '数据由 dklyIPdatabase 提供';
+
+  @override
+  String get dklyIpCheckOutbound => '查询';
+
+  @override
+  String get udpProbeCheck => '检测';
+
+  @override
+  String get udpProbeSupported => '支持';
+
+  @override
+  String get udpProbeDisabled => '未启用';
+
+  @override
+  String get udpProbeUnavailable => '不可用';
+
+  @override
+  String get udpProbeTimeout => '超时';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / 语音';
+
+  @override
+  String get udpScenarioGaming => '游戏联机';
+
+  @override
+  String get udpScenarioP2p => 'P2P 打洞';
+
+  @override
+  String get restartCoreTip => '您确定要重启核心吗？';
 }

@@ -213,6 +213,62 @@ Future<RealProfile> makeRealProfileTask(MakeRealProfileState data) async {
   return compute<MakeRealProfileState, RealProfile>(_makeRealProfileTask, data);
 }
 
+/// The base config of a large profile with the outline of what the Core
+/// keeps, so the injections see the profile's proxies, groups and sub-rules.
+Map<String, dynamic> withProfileOutline(
+  Map<String, dynamic> config,
+  Map<String, dynamic> outline,
+) {
+  List<Map<String, dynamic>> maps(Object? list) => [
+    if (list is List)
+      for (final item in list)
+        if (item is Map) Map<String, dynamic>.from(item),
+  ];
+  final subRules = outline['sub-rules'];
+  return {
+    ...config,
+    'proxies': maps(outline['proxies']),
+    'proxy-groups': maps(outline['proxy-groups']),
+    if (subRules is Map)
+      'sub-rules': Map<String, dynamic>.from(subRules)
+    else if (subRules is List)
+      'sub-rules': {
+        for (final name in subRules.whereType<String>()) name: const <String>[],
+      },
+  };
+}
+
+Map<String, String?> _outlineDialers(Object? proxies) => {
+  if (proxies is List)
+    for (final item in proxies)
+      if (item is Map && item['name'] is String)
+        item['name'] as String: switch (item['dialer-proxy']) {
+          final String via when via.isNotEmpty => via,
+          _ => null,
+        },
+};
+
+/// New proxies stay whole; an outline proxy whose dialer-proxy changed is
+/// sent as a patch, a null clearing it in the Core's merge.
+List<Object?> _outlineProxyChanges(
+  Map<String, String?> original,
+  Object? proxies,
+) {
+  if (proxies is! List) {
+    return const [];
+  }
+  final current = _outlineDialers(proxies);
+  return [
+    for (final item in proxies)
+      if (item is! Map || item['name'] is! String)
+        item
+      else if (!original.containsKey(item['name']))
+        item
+      else if (current[item['name']] != original[item['name']])
+        {'name': item['name'], 'dialer-proxy': current[item['name']]},
+  ];
+}
+
 void _applyControlAndInbound(
   Map<dynamic, dynamic> rawConfig,
   MakeRealProfileState data,
@@ -514,6 +570,9 @@ void _applyRulesAndGroups(
 
 Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   final rawConfig = Map.from(data.rawConfig);
+  final outlineDialers = data.outlineOnly
+      ? _outlineDialers(rawConfig['proxies'])
+      : const <String, String?>{};
   final os = data.os ?? Platform.operatingSystem;
   _applyControlAndInbound(rawConfig, data, os);
   final tun = _applyTunConfig(rawConfig, data);
@@ -524,13 +583,63 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     _disableHostEffects(rawConfig);
   }
   _applyRulesAndGroups(rawConfig, data);
+  injectDialerProxies(
+    rawConfig,
+    data.dialerProxies,
+    extraTargets: {
+      if (data.tailscale.enable)
+        tailscaleOutbound: data.overrides.tailscaleDialerProxy,
+    },
+  );
+  if (!data.safeMode) {
+    injectListeners(
+      rawConfig,
+      data.listeners,
+      appPorts: appInboundPorts(data.realPatchConfig),
+      extraOutbounds: {if (data.tailscale.enable) tailscaleOutbound},
+      linux: os == 'linux',
+    );
+  }
+  if (data.customRoutings.isNotEmpty) {
+    final existingRules = List<String>.from(
+      rawConfig['rules'] as List? ?? const [],
+    );
+    rawConfig['rules'] = [
+      ...buildCustomRoutingRulesForConfig(
+        rawConfig,
+        data.customRoutings,
+        extraTargets: {if (data.tailscale.enable) tailscaleOutbound},
+      ),
+      ...existingRules,
+    ];
+  }
   final via = _applyMesh(rawConfig, data);
+  var counts = configCountsOf(rawConfig);
+  if (data.outlineOnly) {
+    final changes = _outlineProxyChanges(outlineDialers, rawConfig['proxies']);
+    if (changes.isNotEmpty) {
+      rawConfig['proxies'] = changes;
+    } else {
+      rawConfig.remove('proxies');
+    }
+    rawConfig.remove('proxy-groups');
+    rawConfig.remove('sub-rules');
+    counts = (
+      groups: 0,
+      proxies: changes
+          .where(
+            (item) => item is Map && !outlineDialers.containsKey(item['name']),
+          )
+          .length,
+      rules: (rawConfig['rules'] as List? ?? const []).length,
+    );
+  }
   final yaml = await _encodeYaml(Map<String, dynamic>.from(rawConfig));
   return (
     yaml: yaml,
     md5: yaml.toMd5(),
     via: via,
-    counts: configCountsOf(rawConfig),
+    counts: counts,
     overlay: data.keepOverlay ? Map<String, dynamic>.from(rawConfig) : null,
   );
 }

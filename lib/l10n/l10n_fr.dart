@@ -5389,4 +5389,569 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get outboundIpGroup => 'Groupe d’IP sortante';
+
+  @override
+  String get followRules => 'Suivre les règles';
+
+  @override
+  String get upstreamProject => 'Projet d\'origine';
+
+  @override
+  String get sidebarBlurDesc =>
+      'Le flou d’arrière-plan laisse voir le bureau derrière la fenêtre à travers la barre latérale.';
+
+  @override
+  String get customRouting => 'Custom routing';
+
+  @override
+  String get customRoutingDesc =>
+      'Selected entries go in order ahead of every rule of this profile, in both standard and script mode';
+
+  @override
+  String get goToConfigureCustomRouting => 'Go to custom routing configuration';
+
+  @override
+  String get addCustomRouting => 'Add custom routing';
+
+  @override
+  String get editCustomRouting => 'Edit custom routing';
+
+  @override
+  String get routingCondition => 'Condition';
+
+  @override
+  String get addRoutingCondition => 'Add condition';
+
+  @override
+  String get routingLogic => 'Match logic';
+
+  @override
+  String get routingLogicOr => 'Any condition (OR)';
+
+  @override
+  String get routingLogicAnd => 'All conditions (AND)';
+
+  @override
+  String get routingTarget => 'Outbound';
+
+  @override
+  String get routingValuesHint => 'One value per line';
+
+  @override
+  String get routingValueCommaTip => 'A value cannot contain a comma';
+
+  @override
+  String routingTargetMissingTip(Object target) {
+    return '$target is not in the current profile, so this entry is skipped';
+  }
+
+  @override
+  String get routingConditionsEmptyTip =>
+      'Add at least one condition with a value';
+
+  @override
+  String get routingTargetEmptyTip => 'Choose an outbound';
+
+  @override
+  String currentExtendMode(Object mode) {
+    return 'Current extend mode: $mode';
+  }
+
+  @override
+  String get recommended => 'Recommended';
+
+  @override
+  String get testAllDelays => 'Test all';
+
+  @override
+  String get sortByDelay => 'Sort by latency';
+
+  @override
+  String get hideTimeoutNodes => 'Hide timeouts';
+
+  @override
+  String customRoutingCardCount(int applied, int total) {
+    return '$applied of $total active';
+  }
+
+  @override
+  String get customRoutingCardNoProfile => 'No profile selected';
+
+  @override
+  String get customRoutingUseInProfile => 'Use in current profile';
+
+  @override
+  String get setDialerProxy => 'Set dialer proxy';
+
+  @override
+  String dialerProxyVia(Object name) {
+    return 'via $name';
+  }
+
+  @override
+  String get dialerProxyFromProfile => 'from profile';
+
+  @override
+  String get dialerProxyNone => 'None';
+
+  @override
+  String get dialerProxyMissingNode => 'node gone, skipped';
+
+  @override
+  String get dialerProxyMissingTarget => 'dialer proxy gone, skipped';
+
+  @override
+  String get dialerProxyCycle => 'would loop, skipped';
+
+  @override
+  String get dialerProxyEmpty => 'No dialer proxies in this profile';
+
+  @override
+  String get dialerProxyClearAll => 'Clear all';
+
+  @override
+  String get dialerProxyClearAllTip =>
+      'Clear all dialer proxies set for this profile?';
+
+  @override
+  String get dialerProxyProviderTip =>
+      'This node comes from a proxy provider and cannot take its own dialer proxy';
+
+  @override
+  String dialerProxySkippedTip(Object count) {
+    return '$count dialer proxy settings were skipped';
+  }
+
+  @override
+  String get appliedTip => 'Applied';
+
+  @override
+  String get applyFailed => 'Failed to apply config';
+
+  @override
+  String get closeConnectionsOnApply => 'Close connections on apply';
+
+  @override
+  String get restartCoreCardDesc => 'Tap to restart';
+
+  @override
+  String get restartingCore => 'Restarting…';
+
+  @override
+  String get restartCoreDone => 'Core restarted';
+
+  @override
+  String get restartCoreFailed => 'Failed to restart core';
+
+  @override
+  String get listeners => 'Multi-port';
+
+  @override
+  String get listenersEnable => 'Enable extra listeners';
+
+  @override
+  String get listenersDesc =>
+      'Each listener is an extra local proxy port (mihomo listeners) that can send its traffic through a fixed outbound instead of the rules. Applies to every profile.';
+
+  @override
+  String get addListener => 'Add listener';
+
+  @override
+  String get editListener => 'Edit listener';
+
+  @override
+  String get listenerListen => 'Listen address';
+
+  @override
+  String get listenerLocalOnly => 'This device only';
+
+  @override
+  String get listenerLan => 'LAN';
+
+  @override
+  String get listenerLanWarning =>
+      'Devices on your network can use this port; add a username and password.';
+
+  @override
+  String get listenerOutbound => 'Outbound';
+
+  @override
+  String get listenerFollowRules => 'Follow rules';
+
+  @override
+  String get listenerSubRule => 'Sub-rule';
+
+  @override
+  String get listenerUsers => 'Users';
+
+  @override
+  String get listenerUsersEmpty =>
+      'No users: the app\'s own authentication applies.';
+
+  @override
+  String get listenerPortInvalid => 'Port must be 1–65535';
+
+  @override
+  String get listenerListenInvalid => 'Not a valid IP address';
+
+  @override
+  String get listenerUserInvalid => 'Username is required';
+
+  @override
+  String get listenerDuplicateName => 'Name already used';
+
+  @override
+  String get listenerDuplicatePort => 'Port used by another listener';
+
+  @override
+  String get listenerAppPort => 'Port used by the app itself';
+
+  @override
+  String get listenerUnsupported => 'Not supported on this platform';
+
+  @override
+  String get listenerMissingRule => 'Sub-rule not in this profile, skipped';
+
+  @override
+  String get listenerActive => 'Listening';
+
+  @override
+  String get listenerInactive => 'Not listening';
+
+  @override
+  String get listenerMissingTarget => 'Outbound not in this profile, skipped';
+
+  @override
+  String get colorSchemes => 'Schémas de couleurs';
+
+  @override
+  String get tonalSpotScheme => 'Touche tonale';
+
+  @override
+  String get fidelityScheme => 'Fidélité';
+
+  @override
+  String get neutralScheme => 'Neutre';
+
+  @override
+  String get vibrantScheme => 'Vibrant';
+
+  @override
+  String get expressiveScheme => 'Expressif';
+
+  @override
+  String get contentScheme => 'Contenu';
+
+  @override
+  String get rainbowScheme => 'Arc-en-ciel';
+
+  @override
+  String get fruitSaladScheme => 'Salade de fruits';
+
+  @override
+  String get timedOutGroups => 'Groupes en délai dépassé';
+
+  @override
+  String get timedOutGroupsDesc =>
+      'Le nœud actuellement utilisé par chacun de ces groupes a échoué à son dernier test de latence (délai dépassé ou erreur). Touchez un groupe pour y accéder.';
+
+  @override
+  String get noTimedOutGroups => 'Aucun groupe en délai dépassé';
+
+  @override
+  String groupFailureDetail(String node, String result) {
+    return 'Nœud actuel : $node · $result';
+  }
+
+  @override
+  String get showTimedOutGroups => 'Afficher les groupes en délai dépassé';
+
+  @override
+  String get updateNow => 'Mettre à jour';
+
+  @override
+  String get openReleasePage => 'Ouvrir la page web';
+
+  @override
+  String get updateChecksumMismatch =>
+      'Le fichier téléchargé a échoué à la vérification SHA256 et a été supprimé.';
+
+  @override
+  String get allowUnknownAppsTip =>
+      'Autorisez FlClash à installer des applications inconnues dans les réglages du système, puis revenez et touchez Continuer.';
+
+  @override
+  String get continueInstall => 'Continuer';
+
+  @override
+  String get updateDmgOpened =>
+      'L’image disque est ouverte. Faites glisser FlClash dans Applications pour terminer la mise à jour.';
+
+  @override
+  String get retryTimedOutGroups => 'Tout réessayer';
+
+  @override
+  String get retryingTimedOutGroups => 'Nouvel essai…';
+
+  @override
+  String get allGroupsRecovered => 'Tous les groupes sont rétablis';
+
+  @override
+  String get groupRecovered => 'Rétabli';
+
+  @override
+  String get viewNodeInfo => 'Voir les infos du nœud';
+
+  @override
+  String get nodeInfoTitle => 'Infos du nœud';
+
+  @override
+  String get currentSelection => 'Sélection actuelle';
+
+  @override
+  String get belongsToGroups => 'Dans les groupes';
+
+  @override
+  String groupMembers(int count) {
+    return 'Membres ($count)';
+  }
+
+  @override
+  String get nodeConfig => 'Configuration du nœud';
+
+  @override
+  String get nodeConfigMissing =>
+      'Ce profil ne définit pas ce nœud. Il vient peut-être d’un fournisseur de proxys ; seules les informations du noyau sont affichées.';
+
+  @override
+  String get copyAsYaml => 'Copier en YAML';
+
+  @override
+  String get copyAsJson => 'Copier en JSON';
+
+  @override
+  String get nodeConfigCopyTip =>
+      'La configuration copiée contient les mots de passe et les clés en clair.';
+
+  @override
+  String get revealSecret => 'Afficher';
+
+  @override
+  String get hideSecret => 'Masquer';
+
+  @override
+  String get quickRoutingCreate => 'Créer un routage personnalisé';
+
+  @override
+  String get quickRoutingModeNew => 'Créer';
+
+  @override
+  String get quickRoutingModeAppend => 'Ajouter à un existant';
+
+  @override
+  String get quickRoutingTargetRouting => 'Routage existant';
+
+  @override
+  String quickRoutingCreated(String name) {
+    return 'Routage personnalisé créé : $name';
+  }
+
+  @override
+  String quickRoutingAppended(String name) {
+    return 'Ajouté à « $name »';
+  }
+
+  @override
+  String get quickRoutingAlreadyExists =>
+      'Toutes les conditions sélectionnées existent déjà dans ce routage';
+
+  @override
+  String quickRoutingMatchedExisting(String names) {
+    return 'Déjà présent dans : $names';
+  }
+
+  @override
+  String get quickRoutingAndLogicNote =>
+      'Ce routage utilise la logique ET : toutes les conditions doivent correspondre';
+
+  @override
+  String get routingFilterAll => 'Tout';
+
+  @override
+  String get routingFilterApplied => 'Appliqué au profil actuel';
+
+  @override
+  String get listenerFilterAll => 'Tout';
+
+  @override
+  String get listenerFilterIssues => 'Avec problèmes';
+
+  @override
+  String get dklyIpEnable => 'Recherche IP dklyIPdatabase';
+
+  @override
+  String get dklyIpToken => 'Jeton API dklyIPdatabase';
+
+  @override
+  String get dklyIpTokenNotSet => 'Non défini';
+
+  @override
+  String get dklyIpGetToken => 'Obtenir un jeton API gratuit';
+
+  @override
+  String get dklyIpSection => 'dklyIPdatabase';
+
+  @override
+  String get dklyIpLocation => 'Localisation';
+
+  @override
+  String get dklyIpRegion => 'Région';
+
+  @override
+  String get dklyIpCity => 'Ville';
+
+  @override
+  String get dklyIpPostal => 'Code postal';
+
+  @override
+  String get dklyIpCoordinates => 'Coordonnées';
+
+  @override
+  String get dklyIpTimeZone => 'Fuseau horaire';
+
+  @override
+  String get dklyIpCurrency => 'Devise';
+
+  @override
+  String get dklyIpRoute => 'Préfixe';
+
+  @override
+  String get dklyIpCompany => 'Entreprise';
+
+  @override
+  String get dklyIpCarrier => 'Opérateur';
+
+  @override
+  String get dklyIpSecurity => 'Sécurité';
+
+  @override
+  String get dklyIpClean => 'Sain';
+
+  @override
+  String get dklyIpRisky => 'Risque élevé';
+
+  @override
+  String get dklyIpAnonymous => 'Anonyme';
+
+  @override
+  String get dklyIpCloudProvider => 'Cloud';
+
+  @override
+  String get dklyIpRelay => 'Relais';
+
+  @override
+  String get dklyIpTorExit => 'Sortie Tor';
+
+  @override
+  String get dklyIpAttacker => 'Attaquant';
+
+  @override
+  String get dklyIpThreat => 'Menace';
+
+  @override
+  String get dklyIpBogon => 'Réservée';
+
+  @override
+  String get dklyIpEu => 'UE';
+
+  @override
+  String get dklyIpDst => 'Heure d’été';
+
+  @override
+  String get dklyIpTypeIsp => 'FAI';
+
+  @override
+  String get dklyIpTypeBusiness => 'Entreprise';
+
+  @override
+  String get dklyIpTypeHosting => 'Hébergement';
+
+  @override
+  String get dklyIpTypeEducation => 'Éducation';
+
+  @override
+  String get dklyIpTypeGovernment => 'Gouvernement';
+
+  @override
+  String get dklyIpErrorInvalidKey => 'Le jeton API est invalide ou désactivé';
+
+  @override
+  String get dklyIpErrorForbidden =>
+      'Requête bloquée par les restrictions de la clé API';
+
+  @override
+  String get dklyIpErrorRateLimited => 'Limite de débit dépassée';
+
+  @override
+  String get dklyIpErrorQuotaExceeded => 'Quota mensuel dépassé';
+
+  @override
+  String get dklyIpErrorInvalidIp => 'Adresse IP invalide ou privée';
+
+  @override
+  String get dklyIpErrorUnavailable => 'Service temporairement indisponible';
+
+  @override
+  String get dklyIpErrorShort => 'Erreur dkly';
+
+  @override
+  String get dklyIpPoweredBy => 'Données fournies par dklyIPdatabase';
+
+  @override
+  String get dklyIpCheckOutbound => 'Vérifier';
+
+  @override
+  String get udpProbeCheck => 'Tester';
+
+  @override
+  String get udpProbeSupported => 'Pris en charge';
+
+  @override
+  String get udpProbeDisabled => 'Désactivé';
+
+  @override
+  String get udpProbeUnavailable => 'Indisponible';
+
+  @override
+  String get udpProbeTimeout => 'Expiré';
+
+  @override
+  String get udpNatFullCone => 'Full Cone';
+
+  @override
+  String get udpNatRestrictedCone => 'Restricted Cone';
+
+  @override
+  String get udpNatPortRestrictedCone => 'Port Restricted';
+
+  @override
+  String get udpNatSymmetric => 'Symmetric';
+
+  @override
+  String get udpScenarioQuic => 'QUIC';
+
+  @override
+  String get udpScenarioVoip => 'VoWiFi / Voix';
+
+  @override
+  String get udpScenarioGaming => 'Jeux';
+
+  @override
+  String get udpScenarioP2p => 'P2P';
+
+  @override
+  String get restartCoreTip => 'Voulez-vous vraiment redémarrer le cœur ?';
 }

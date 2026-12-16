@@ -5,6 +5,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/config/dialer_proxy.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,8 +166,17 @@ class ProxyCard extends ConsumerWidget {
               children: [
                 Flexible(
                   flex: 1,
-                  child: TooltipText(
-                    text: Text(proxy.type, maxLines: 1, style: typeStyle),
+                  child: Consumer(
+                    builder: (context, ref, _) => TooltipText(
+                      text: Text(
+                        [
+                          proxy.type,
+                          ?dialerProxySubtitle(ref, context, proxy.name),
+                        ].join(' · '),
+                        maxLines: 1,
+                        style: typeStyle,
+                      ),
+                    ),
                   ),
                 ),
                 delayText,
@@ -190,42 +200,46 @@ class ProxyCard extends ConsumerWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
-        return ContextMenuRegion(
-          menuItems: _menuItems(
+        final card = Card(
+          radius: AppCorner.lg,
+          enterActionsOnRight: true,
+          key: key,
+          onPressed: () => _handleSelect(ref),
+          isSelected: inUse,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 4,
+                children: [
+                  Expanded(child: proxyNameText),
+                  if (pinned)
+                    SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
+                  else if (inUse)
+                    const SelectionBadge(),
+                ],
+              ),
+              const SizedBox(height: 8),
+              details,
+            ],
+          ),
+        );
+        final menuItems = [
+          ..._menuItems(
             context,
             ref,
             inUse: inUse,
             pinned: pinned,
             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
           ),
-          child: Card(
-            radius: AppCorner.lg,
-            enterActionsOnRight: true,
-            key: key,
-            onPressed: () => _handleSelect(ref),
-            isSelected: inUse,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: [
-                    Expanded(child: proxyNameText),
-                    if (pinned)
-                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                    else if (inUse)
-                      const SelectionBadge(),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                details,
-              ],
-            ),
-          ),
-        );
+          ...proxyNodeMenuItems(context, ref, proxy, testUrl: testUrl),
+        ];
+        return menuItems.isEmpty
+            ? card
+            : ContextMenuRegion(menuItems: menuItems, child: card);
       },
     );
   }
@@ -247,8 +261,12 @@ class _ProxyDesc extends ConsumerWidget {
             ).select((state) => state.proxyName),
           )
         : proxy.name;
+    final desc = nodeName == proxy.name
+        ? proxy.type
+        : '${proxy.type}($nodeName)';
+    final via = dialerProxySubtitle(ref, context, proxy.name);
     return EmojiText(
-      nodeName == proxy.name ? proxy.type : '${proxy.type}($nodeName)',
+      via == null ? desc : '$desc · $via',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,

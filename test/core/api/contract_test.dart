@@ -171,6 +171,12 @@ final Map<String, _Call> _calls = {
     timeout: 3000,
     guard: const Duration(seconds: 5),
   ),
+  'probe.udp': (api) => api.udpProbe(
+    'p',
+    ['stun.example.com:3478'],
+    timeout: 3000,
+    guard: const Duration(seconds: 5),
+  ),
   'mitm.certificate': (api) => api.mitmCertificate(),
   'mitm.generateCertificate': (api) => api.generateMitmCertificate(),
   'mitm.validate': (api) => api.validateMitm({'hostname': <String>[]}),
