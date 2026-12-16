@@ -1,0 +1,367 @@
+name: release
+
+# Fork release pipeline: builds Android, Windows amd64, and Linux amd64 using
+# Concord and publishes them to this repository's GitHub Releases. macOS Intel
+# is built locally on DevDisk.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      desktop:
+        description: 'Also build Windows / Linux'
+        type: boolean
+        default: true
+      version:
+        description: 'Version override, e.g. 0.9.41 or 0.9.41+2026121601 (blank = pubspec.yaml)'
+        type: string
+        required: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  FLUTTER_VERSION: '3.50.2'
+  GO_VERSION: '1.27.3'
+  NDK_VERSION: r28c
+  CA_BUNDLE: cacert-2026-09-25.pem
+  CA_BUNDLE_SHA256: a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      package_tag: ${{ steps.meta.outputs.package_tag }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      app_env: ${{ steps.meta.outputs.app_env }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout pubspec
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: pubspec.yaml
+          sparse-checkout-cone-mode: false
+
+      - id: meta
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          package_tag=""
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+            package_tag="$tag"
+            if [[ "$tag" == *-* ]]; then pre=true; else pre=false; fi
+          else
+            branch="${GITHUB_REF_NAME//\//-}"
+            tag="build-${branch}-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+            if [[ -n "$INPUT_VERSION" ]]; then
+              package_tag="v${INPUT_VERSION%%+*}"
+            fi
+            pre=true
+          fi
+          committed="$(sed -n 's/^version: .*+\([0-9]*\)$/\1/p' pubspec.yaml)"
+          build="$(date -u +%Y%m%d%H)"
+          if ((build <= ${committed:-0})); then
+            build=$((committed + 1))
+          fi
+          if [[ -n "$INPUT_VERSION" ]]; then
+            if [[ "$INPUT_VERSION" == *+* ]]; then
+              ver="$INPUT_VERSION"
+            else
+              ver="${INPUT_VERSION}+${build}"
+            fi
+          elif [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+            ver="${BASH_REMATCH[1]}+${build}"
+          else
+            name="$(sed -n 's/^version: *\([0-9][^ +]*\).*/\1/p' pubspec.yaml)"
+            ver="${name}+${build}"
+          fi
+          {
+            echo "tag=$tag"
+            echo "package_tag=$package_tag"
+            echo "prerelease=$pre"
+            echo "app_env=stable"
+            echo "version=$ver"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: meta
+    name: Build ${{ matrix.platform }}${{ matrix.arch && format(' {0}', matrix.arch) || '' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest
+          - platform: windows
+            os: windows-2022
+            arch: amd64
+            flutter-channel: master
+            desktop: true
+          - platform: linux
+            os: ubuntu-22.04
+            arch: amd64
+            desktop: true
+    steps:
+      - name: Skip desktop
+        id: gate
+        shell: bash
+        run: |
+          if [[ "${{ matrix.desktop }}" == "true" && "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.desktop }}" != "true" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Apply version
+        if: steps.gate.outputs.skip != 'true'
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
+          mv pubspec.yaml.tmp pubspec.yaml
+
+      - name: Setup Android signing
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'android'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE_BASE64" ]]; then
+            if [[ -z "$SIGNING_KEY_ALIAS" || -z "$SIGNING_STORE_PASSWORD" || -z "$SIGNING_KEY_PASSWORD" ]]; then
+              echo "::error::Android signing secrets are incomplete" >&2
+              exit 1
+            fi
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/keystore.jks
+            chmod 600 android/app/keystore.jks
+            {
+              printf 'keyAlias=%s\n' "$SIGNING_KEY_ALIAS"
+              printf 'storePassword=%s\n' "$SIGNING_STORE_PASSWORD"
+              printf 'keyPassword=%s\n' "$SIGNING_KEY_PASSWORD"
+            } >> android/local.properties
+          elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "::error::KEYSTORE secret is required for tag releases" >&2
+            exit 1
+          else
+            echo "::warning::No KEYSTORE secret, APK is signed with debug key"
+          fi
+
+      - name: Setup Gradle
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'android'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable git long paths (Windows)
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'windows'
+        run: git config --global core.longpaths true
+
+      - name: Install NASM (Windows)
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'windows'
+        shell: bash
+        run: |
+          choco install nasm --no-progress -y > /dev/null
+          echo 'C:\Program Files\NASM' >> "$GITHUB_PATH"
+          echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+
+      - name: Install Linux build dependencies
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev libsecret-1-dev rpm
+
+      - name: Setup Flutter
+        if: steps.gate.outputs.skip != 'true'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ matrix.flutter-channel || 'stable' }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Setup NDK
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'android'
+        uses: nttld/setup-ndk@v1
+        id: build-ndk
+        with:
+          ndk-version: ${{ env.NDK_VERSION }}
+          add-to-path: true
+          link-to-sdk: true
+
+      - name: Setup Go
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Fetch CA certificates
+        if: steps.gate.outputs.skip != 'true'
+        shell: bash
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+
+      - name: Install Flutter dependencies
+        if: steps.gate.outputs.skip != 'true'
+        run: flutter pub get
+
+      - name: Package
+        if: steps.gate.outputs.skip != 'true'
+        shell: bash
+        env:
+          ANDROID_NDK_HOME: ${{ steps.build-ndk.outputs.ndk-path }}
+          PACKAGE_TAG: ${{ needs.meta.outputs.package_tag }}
+          APP_ENV: ${{ needs.meta.outputs.app_env }}
+        run: |
+          args=(tool/package.dart "${{ matrix.platform }}" --env "$APP_ENV" -v)
+          if [[ -n "$PACKAGE_TAG" ]]; then
+            args+=(--tag "$PACKAGE_TAG")
+          fi
+          dart "${args[@]}"
+
+      - name: Verify Android signing
+        if: steps.gate.outputs.skip != 'true' && matrix.platform == 'android'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          test ${#apks[@]} -gt 0 || { echo "No APK in dist" >&2; exit 1; }
+          for apk in "${apks[@]}"; do
+            out="$("$apksigner" verify -v --print-certs --min-sdk-version 21 "$apk")" || { echo "$out"; exit 1; }
+            if [[ -f android/app/keystore.jks ]]; then
+              for scheme in v1 v2 v3; do
+                echo "$out" | grep -q "Verified using $scheme scheme.*: true" || {
+                  echo "::error::$apk is not signed with $scheme" >&2; exit 1; }
+              done
+            fi
+          done
+
+      - name: Upload artifact
+        if: steps.gate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-${{ matrix.platform }}${{ matrix.arch && format('-{0}', matrix.arch) }}
+          path: ./dist
+          overwrite: true
+
+  release:
+    needs: [meta, build]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - name: Apply version
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          sed -i "s/^version: .*/version: $VERSION/" pubspec.yaml
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts/
+          pattern: artifact-*
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Merge and verify artifacts
+        shell: bash
+        run: |
+          flutter pub get
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.rust_api.build_assets = false' pubspec.yaml
+          dart run tool/package.dart merge artifacts/* --out dist
+          sums_tmp="$(mktemp)"
+          dev_sums_tmp="$(mktemp)"
+          trap 'rm -f "$sums_tmp" "$dev_sums_tmp"' EXIT
+          release_version=""
+          while IFS=$'\t' read -r name sha version os arch form; do
+            release_version="$version"
+            printf '%s  %s\n' "$sha" "$name" >> "$sums_tmp"
+            legacy_suffix=""
+            dev_compat=0
+            case "$os/$arch/$form" in
+              android/arm64/) legacy_suffix="android-arm64-v8a.apk"; dev_compat=1 ;;
+              android/armv7/) legacy_suffix="android-armeabi-v7a.apk"; dev_compat=1 ;;
+              android/amd64/) legacy_suffix="android-x86_64.apk"; dev_compat=1 ;;
+              windows/amd64/setup) dev_compat=1 ;;
+              macos/arm64/) dev_compat=1 ;;
+              macos/amd64/) dev_compat=1 ;;
+            esac
+            if [[ -n "$legacy_suffix" ]]; then
+              legacy="FlClash-${version}-${legacy_suffix}"
+              if [[ "$name" != "$legacy" ]]; then
+                cp -f "dist/$name" "dist/$legacy"
+                printf '%s  %s\n' "$sha" "$legacy" >> "$sums_tmp"
+              fi
+            fi
+            if [[ "$dev_compat" -eq 1 && "$name" == FlClash-* && "$name" != FlClash-dev-* ]]; then
+              dev="FlClash-dev-${name#FlClash-}"
+              cp -f "dist/$name" "dist/$dev"
+              printf '%s  %s\n' "$sha" "$dev" >> "$dev_sums_tmp"
+              printf '%s  %s\n' "$sha" "$dev" >> "$sums_tmp"
+            fi
+          done < <(jq -r '.artifacts[] | [.name, .sha256, .version, .os, .arch, (.form // "")] | @tsv' dist/manifest.json)
+          if [[ -s "$dev_sums_tmp" && -n "$release_version" ]]; then
+            LC_ALL=C sort -k2,2 "$dev_sums_tmp" > "dist/FlClash-dev-${release_version}-SHA256SUMS"
+          fi
+          if [[ -s "$sums_tmp" ]]; then
+            LC_ALL=C sort -k2,2 "$sums_tmp" > dist/SHA256SUMS
+          fi
+          ls -la dist
+          test -n "$(ls dist)" || { echo "No artifacts were built" >&2; exit 1; }
+
+      - name: Generate fork release notes
+        shell: bash
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+          PRERELEASE: ${{ needs.meta.outputs.prerelease }}
+        run: |
+          fallback() {
+            {
+              echo "Automated build of \`${GITHUB_REF_NAME}\` @ \`${GITHUB_SHA::7}\`."
+              echo
+              echo "Build log: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            } > release.md
+          }
+          if [[ "$GITHUB_REF" != refs/tags/v* || "$PRERELEASE" == 'true' ]]; then
+            fallback
+            exit 0
+          fi
+          if ! jq -e --arg tag "$TAG" '.versions[] | select(.tag == $tag)' changelog.json > /dev/null; then
+            dart run tool/changelog.dart build
+          fi
+          dart run tool/changelog.dart render fork-release --tag "$TAG" --repo "$GITHUB_REPOSITORY" --assets dist --out release.md || fallback
+          git checkout -- pubspec.yaml changelog.json 2>/dev/null || true
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.meta.outputs.tag }}
+          files: ./dist/*
+          body_path: './release.md'
+          prerelease: ${{ needs.meta.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.meta.outputs.prerelease != 'true' }}

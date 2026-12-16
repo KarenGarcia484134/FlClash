@@ -199,3 +199,96 @@ File resolve(String root, String path) {
   }
   return File('$root$separator$path');
 }
+
+/// Rebuilding from git would otherwise drop the polished wording of versions
+/// already recorded. A recorded version keeps its text, scope, date and
+/// hand-added entries; git only adds the entries it is missing, and entries
+/// whose commit left the version's range (a rebased prerelease) are dropped.
+Changelog preserveRecorded(ChangelogBuildResult derived, Changelog recorded) {
+  final byTag = <String, ChangelogVersion>{
+    for (final version in recorded.versions) version.tag: version,
+  };
+  return Changelog(
+    versions: <ChangelogVersion>[
+      for (final version in derived.changelog.versions)
+        _preserveVersion(
+          version,
+          byTag[version.tag],
+          derived.commitIdsByTag[version.tag] ?? const <String>{},
+        ),
+    ],
+  );
+}
+
+ChangelogVersion _preserveVersion(
+  ChangelogVersion derived,
+  ChangelogVersion? recorded,
+  Set<String> range,
+) {
+  if (recorded == null) {
+    return derived;
+  }
+  Iterable<ChangelogEntry> entriesOf(
+    ChangelogVersion version,
+    ChangelogType type,
+  ) => version.groups
+      .where((group) => group.type == type)
+      .expand((group) => group.entries);
+
+  ChangelogEntry keepEntry(ChangelogEntry entry) {
+    final merges = [
+      for (final id in entry.merges)
+        if (range.contains(id)) id,
+    ];
+    return merges.length == entry.merges.length
+        ? entry
+        : ChangelogEntry(
+            id: entry.id,
+            text: entry.text,
+            scope: entry.scope,
+            merges: merges,
+          );
+  }
+
+  final recordedByType = <ChangelogType, List<ChangelogEntry>>{
+    for (final type in ChangelogType.values)
+      type: [
+        for (final entry in entriesOf(recorded, type))
+          if (range.contains(entry.id)) keepEntry(entry),
+      ],
+  };
+  final keptOmit = [
+    for (final id in recorded.omit)
+      if (range.contains(id)) id,
+  ];
+  final known = <String>{
+    for (final entries in recordedByType.values)
+      for (final entry in entries) ...[entry.id, ...entry.merges],
+    ...keptOmit,
+  };
+  final groups = <ChangelogGroup>[];
+  for (final type in ChangelogType.values) {
+    final entries = <ChangelogEntry>[
+      ...?recordedByType[type],
+      ...entriesOf(derived, type).where((entry) => !known.contains(entry.id)),
+    ];
+    if (entries.isNotEmpty) {
+      groups.add(ChangelogGroup(type: type, entries: entries));
+    }
+  }
+  return ChangelogVersion(
+    version: derived.version,
+    tag: derived.tag,
+    date: recorded.date.isEmpty ? derived.date : recorded.date,
+    prerelease: derived.prerelease,
+    groups: groups,
+    omit: keptOmit,
+  );
+}
+
+Changelog readRecorded(String root) {
+  final file = resolve(root, changelogDataPath);
+  return file.existsSync()
+      ? decodeChangelog(file.readAsStringSync())
+      : Changelog.empty;
+}

@@ -9,8 +9,6 @@ const forkHeader =
     '多端口监听等功能，并定期同步上游更新。\n'
     '> 安装包签名与上游不同：从上游版本切换过来需要先卸载，配置请提前备份。';
 
-/// Release headings stay bilingual so the page reads in Chinese while the
-/// group names still match `CHANGELOG.md`.
 const _sections = <(String, List<ChangelogType>)>[
   ('⚠️ 不兼容变更 Breaking Changes', [ChangelogType.breaking]),
   ('✨ 新功能 Features', [ChangelogType.feat]),
@@ -36,8 +34,6 @@ class _Platform {
   final List<_Asset> assets;
   final String hint;
 
-  /// The hint for a release that published only the asset with this suffix,
-  /// such as one from before the Intel Mac build.
   final Map<String, String>? partialHints;
 }
 

@@ -7,10 +7,9 @@ body:
     attributes:
       value: |
         这些不在本仓库处理 / Not handled here:
-        - 使用方法、机场或节点的问题，请到 Telegram 群交流 / Usage, subscription-provider and node problems: ask in the Telegram group.
+        - 使用方法、机场或节点的问题，请先在已有 issue 下讨论 / Usage, subscription-provider and node problems: check existing issues first.
         - 手机系统或安全软件拦截安装、报毒、停掉 VPN，FlClash 无法改变 / A phone's system or security app blocking the install, flagging it or stopping the VPN is outside FlClash's control.
-
-        缺项的 issue 会被标记 `needs-info`，7 天内未补全会被关闭。/ An incomplete issue is labelled `needs-info` and closed after 7 days.
+        - 请务必在[已有的问题](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue)中确认没有重复后再提交 / Search [existing issues](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue) before opening a new one.
   - type: input
     id: version
     attributes:
