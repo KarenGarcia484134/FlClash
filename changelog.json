@@ -2,6 +2,113 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.41",
+      "tag": "v0.9.41",
+      "date": "2026-12-16",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "985f814",
+              "text": "Migrate fork features onto upstream v0.9.6 and patched Concord core"
+            },
+            {
+              "id": "8e74096",
+              "scope": "concord",
+              "text": "The core no longer crashes when a Tailscale node answers a TSMP ping or refuses a peer's connection"
+            },
+            {
+              "id": "2cc4f11",
+              "scope": "usage",
+              "text": "Show the proxy share on a tick ring in traffic statistics and details, with a dash when there is no traffic"
+            },
+            {
+              "id": "8cd5c45",
+              "scope": "concord",
+              "text": "Delay tests report a timeout when dialing fails at the deadline"
+            },
+            {
+              "id": "c7b2777",
+              "scope": "dashboard",
+              "text": "Explore outbound quality and memory history on the dashboard"
+            },
+            {
+              "id": "0fd5a45",
+              "scope": "ui",
+              "text": "Refresh navigation, icons, text selection and accessibility"
+            },
+            {
+              "id": "7e648b0",
+              "scope": "profiles",
+              "text": "Import editable templates and protect unsaved profile changes"
+            },
+            {
+              "id": "bf11949",
+              "scope": "proxies",
+              "text": "Search large groups and see delay results as they arrive"
+            },
+            {
+              "id": "58bf395",
+              "scope": "usage",
+              "text": "Explore traffic totals and rankings by time period"
+            },
+            {
+              "id": "11a3170",
+              "scope": "requests",
+              "text": "Inspect routes and filter captured requests on desktop"
+            },
+            {
+              "id": "6542230",
+              "scope": "mitm",
+              "text": "Import Surge, Loon and Quantumult X modules"
+            },
+            {
+              "id": "503bd17",
+              "scope": "tailscale",
+              "text": "Join a tailnet and choose an upstream per profile"
+            },
+            {
+              "id": "5e1d1d5",
+              "scope": "core",
+              "text": "Run on Concord with smart groups and faster rule loading"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "6abb849",
+              "scope": "dashboard",
+              "text": "Bring the memory card settings and replace buttons closer together on wide dashboards"
+            },
+            {
+              "id": "6a35ac0",
+              "scope": "requests",
+              "text": "Give the top hosts table more room by removing the hint below it"
+            },
+            {
+              "id": "4cd3f6c",
+              "scope": "dashboard",
+              "text": "Simplify the dashboard traffic usage card on mobile and desktop"
+            },
+            {
+              "id": "e64db21",
+              "scope": "desktop",
+              "text": "Improve desktop service startup, shutdown and tray controls"
+            },
+            {
+              "id": "474c59c",
+              "scope": "android",
+              "text": "Keep VPN startup and restarts in sync with settings"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.40",
       "tag": "v0.9.40",
       "date": "2026-12-09",

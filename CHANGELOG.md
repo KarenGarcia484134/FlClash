@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.9.41 (2026-12-16)
+
+**Features**
+
+- Migrate fork features onto upstream v0.9.6 and patched Concord core (985f814)
+- **concord** The core no longer crashes when a Tailscale node answers a TSMP ping or refuses a peer's connection (8e74096)
+- **usage** Show the proxy share on a tick ring in traffic statistics and details, with a dash when there is no traffic (2cc4f11)
+- **concord** Delay tests report a timeout when dialing fails at the deadline (8cd5c45)
+- **dashboard** Explore outbound quality and memory history on the dashboard (c7b2777)
+- **ui** Refresh navigation, icons, text selection and accessibility (0fd5a45)
+- **profiles** Import editable templates and protect unsaved profile changes (7e648b0)
+- **proxies** Search large groups and see delay results as they arrive (bf11949)
+- **usage** Explore traffic totals and rankings by time period (58bf395)
+- **requests** Inspect routes and filter captured requests on desktop (11a3170)
+- **mitm** Import Surge, Loon and Quantumult X modules (6542230)
+- **tailscale** Join a tailnet and choose an upstream per profile (503bd17)
+- **core** Run on Concord with smart groups and faster rule loading (5e1d1d5)
+
+**Bug Fixes**
+
+- **dashboard** Bring the memory card settings and replace buttons closer together on wide dashboards (6abb849)
+- **requests** Give the top hosts table more room by removing the hint below it (6a35ac0)
+- **dashboard** Simplify the dashboard traffic usage card on mobile and desktop (4cd3f6c)
+- **desktop** Improve desktop service startup, shutdown and tray controls (e64db21)
+- **android** Keep VPN startup and restarts in sync with settings (474c59c)
+
 ## v0.9.40 (2026-12-09)
 
 **Features**
