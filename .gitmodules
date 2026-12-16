@@ -4,5 +4,5 @@
 	branch = main
 [submodule "concord"]
 	path = concord
-	url = https://github.com/concord-net/concord.git
-	branch = main
+	url = https://github.com/KarenGarcia484134/concord.git
+	branch = flclash-patched-v0.9.6
