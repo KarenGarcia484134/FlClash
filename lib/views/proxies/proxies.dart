@@ -11,14 +11,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'tab.dart';
 
 class ProxiesView extends ConsumerStatefulWidget {
-  const ProxiesView({super.key, this.picker = false, this.focusGroupName});
+  const ProxiesView({super.key, this.picker = false});
 
   /// Leaves the bar only its search and delay test, for picking a proxy from a
   /// sheet.
   final bool picker;
-
-  /// The group a sheet was opened for, scrolled to in the list layout.
-  final String? focusGroupName;
 
   @override
   ConsumerState<ProxiesView> createState() => _ProxiesViewState();
@@ -30,9 +27,6 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
   // The same instance on every build, so the bar changing with the current
   // group or its delay test leaves the page alone.
   late final _tabView = ProxiesTabView(key: _proxiesTabKey);
-  late ProxiesListView _listView = ProxiesListView(
-    focusGroupName: widget.focusGroupName,
-  );
   bool _isTab = false;
 
   void _updateStyle(
@@ -157,21 +151,19 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
   }
 
   @override
-  void didUpdateWidget(ProxiesView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.focusGroupName != widget.focusGroupName) {
-      _listView = ProxiesListView(focusGroupName: widget.focusGroupName);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final style = ref.watch(proxiesStyleSettingProvider);
     final isLoading = ref.watch(loadingProvider(LoadingTag.proxies));
+    final isInit = ref.watch(initProvider);
+    final isUnlisted =
+        !isInit &&
+        ref.watch(
+          currentGroupsStateProvider.select((state) => state.value.isEmpty),
+        );
     final picker = widget.picker;
     final primaryAction = _buildPrimaryAction();
     return Scaffold(
-      isLoading: isLoading,
+      isLoading: isLoading || !isInit,
       resizeToAvoidBottomInset: false,
       primaryAction: primaryAction,
       searchActions: [?primaryAction],
@@ -189,8 +181,9 @@ class _ProxiesViewState extends ConsumerState<ProxiesView> {
       title: context.appLocalizations.proxies,
       searchState: AppBarSearchState(onSearch: _onSearch),
       body: switch (style.type) {
+        _ when isUnlisted => const SizedBox.shrink(),
         ProxiesType.tab => _tabView,
-        ProxiesType.list => _listView,
+        ProxiesType.list => const ProxiesListView(),
       },
     );
   }

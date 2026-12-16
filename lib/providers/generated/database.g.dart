@@ -119,7 +119,7 @@ final class ProfilesProvider
   }
 }
 
-String _$profilesHash() => r'a4f1c25f1a28fc6662840d5acfc851ab95e6c590';
+String _$profilesHash() => r'0f7e5be5f04f855ed2ad3dc969e95b82eed7c2a5';
 
 abstract class _$Profiles extends $Notifier<List<Profile>> {
   List<Profile> build();
@@ -163,7 +163,7 @@ final class ScriptsProvider
   Scripts create() => Scripts();
 }
 
-String _$scriptsHash() => r'f88f4a2c9960c884fbc2317f754f0f968340ade2';
+String _$scriptsHash() => r'9d7a8aae00175274ee7986dc6f3f3894ab4932cf';
 
 abstract class _$Scripts extends $StreamNotifier<List<Script>> {
   Stream<List<Script>> build();
@@ -207,7 +207,7 @@ final class MitmModulesProvider
   MitmModules create() => MitmModules();
 }
 
-String _$mitmModulesHash() => r'f7ff19a7e8b913c8987f0176eadc80222882e633';
+String _$mitmModulesHash() => r'c10046dafac38d8fa738344c7de75ef57078892b';
 
 abstract class _$MitmModules extends $StreamNotifier<List<MitmModule>> {
   Stream<List<MitmModule>> build();
@@ -297,7 +297,7 @@ final class IconSetsProvider
   IconSets create() => IconSets();
 }
 
-String _$iconSetsHash() => r'156404c618b212fea961e9e108b3db1d3e17e2d1';
+String _$iconSetsHash() => r'534cadf2828a6bd875403102aa835142128bfad6';
 
 abstract class _$IconSets extends $StreamNotifier<List<IconSet>> {
   Stream<List<IconSet>> build();
@@ -826,142 +826,6 @@ final class ProfileDisabledRuleIdsFamily extends $Family
 }
 
 abstract class _$ProfileDisabledRuleIds extends $StreamNotifier<List<int>> {
-  late final _$args = ref.$arg as int;
-  int get profileId => _$args;
-
-  Stream<List<int>> build(int profileId);
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<List<int>>, List<int>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<int>>, List<int>>,
-              AsyncValue<List<int>>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(_$args));
-  }
-}
-
-@ProviderFor(CustomRoutings)
-final customRoutingsProvider = CustomRoutingsProvider._();
-
-final class CustomRoutingsProvider
-    extends $StreamNotifierProvider<CustomRoutings, List<CustomRouting>> {
-  CustomRoutingsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'customRoutingsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$customRoutingsHash();
-
-  @$internal
-  @override
-  CustomRoutings create() => CustomRoutings();
-}
-
-String _$customRoutingsHash() => r'9b3706894b83af4e6508f125476413ebacd805b4';
-
-abstract class _$CustomRoutings extends $StreamNotifier<List<CustomRouting>> {
-  Stream<List<CustomRouting>> build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<List<CustomRouting>>, List<CustomRouting>>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<CustomRouting>>, List<CustomRouting>>,
-              AsyncValue<List<CustomRouting>>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
-@ProviderFor(ProfileCustomRoutingIds)
-final profileCustomRoutingIdsProvider = ProfileCustomRoutingIdsFamily._();
-
-final class ProfileCustomRoutingIdsProvider
-    extends $StreamNotifierProvider<ProfileCustomRoutingIds, List<int>> {
-  ProfileCustomRoutingIdsProvider._({
-    required ProfileCustomRoutingIdsFamily super.from,
-    required int super.argument,
-  }) : super(
-         retry: null,
-         name: r'profileCustomRoutingIdsProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  @override
-  String debugGetCreateSourceHash() => _$profileCustomRoutingIdsHash();
-
-  @override
-  String toString() {
-    return r'profileCustomRoutingIdsProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  ProfileCustomRoutingIds create() => ProfileCustomRoutingIds();
-
-  @override
-  bool operator ==(Object other) {
-    return other is ProfileCustomRoutingIdsProvider &&
-        other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$profileCustomRoutingIdsHash() =>
-    r'0d6b8746ca461aa36f0bab6af14c12baffa25d9f';
-
-final class ProfileCustomRoutingIdsFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          ProfileCustomRoutingIds,
-          AsyncValue<List<int>>,
-          List<int>,
-          Stream<List<int>>,
-          int
-        > {
-  ProfileCustomRoutingIdsFamily._()
-    : super(
-        retry: null,
-        name: r'profileCustomRoutingIdsProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  ProfileCustomRoutingIdsProvider call(int profileId) =>
-      ProfileCustomRoutingIdsProvider._(argument: profileId, from: this);
-
-  @override
-  String toString() => r'profileCustomRoutingIdsProvider';
-}
-
-abstract class _$ProfileCustomRoutingIds extends $StreamNotifier<List<int>> {
   late final _$args = ref.$arg as int;
   int get profileId => _$args;
 

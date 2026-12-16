@@ -1,40 +1,12 @@
-import 'package:fl_clash/common/service_probe.dart';
+import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'app.dart';
-import 'config.dart';
 import 'core.dart';
 import 'route_state.dart';
 import 'routed_probe.dart';
 
 part 'generated/outbound_ip.g.dart';
-
-@riverpod
-String dashboardOutboundIpGroup(Ref ref) {
-  final profileId = ref.watch(currentProfileIdProvider);
-  if (profileId == null) {
-    return routedOutbound;
-  }
-  final configured =
-      ref.watch(
-        appSettingProvider.select(
-          (state) => state.outboundIpGroups['$profileId'],
-        ),
-      ) ??
-      '';
-  if (configured.isEmpty) {
-    return routedOutbound;
-  }
-  final groups = ref.watch(groupsProvider);
-  if (!groups.any(
-    (group) => group.hidden != true && group.name == configured,
-  )) {
-    return routedOutbound;
-  }
-  return configured;
-}
 
 /// Keyed by the outbound a lookup pins: a node name, `DIRECT`, or
 /// [routedOutbound] for whatever the rules pick right now.
@@ -63,7 +35,6 @@ class OutboundIpProbe extends _$OutboundIpProbe
         value: value,
         coreEpoch: result.coreEpoch,
         routeVersion: result.routeVersion,
-        hits: result.hits,
         timedOut: result.error == probeErrorTimeout,
       ),
       // A node leaves through the same address whatever it is asked for.
@@ -72,7 +43,6 @@ class OutboundIpProbe extends _$OutboundIpProbe
           value: value,
           coreEpoch: result.coreEpoch,
           routeVersion: result.routeVersion,
-          hits: result.nodeHits,
         ),
     };
   }

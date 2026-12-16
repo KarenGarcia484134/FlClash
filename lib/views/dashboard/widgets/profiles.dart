@@ -9,6 +9,7 @@ import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
+import 'package:fl_clash/views/profiles/profiles.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -268,7 +269,6 @@ class _ConfigStatsState extends ConsumerState<_ConfigStats>
     final label = DashboardText.label(context);
     Widget item(int? value, String name) => Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (value != null)
           Text(dashboardCount(value), maxLines: 1, style: figure)
@@ -280,20 +280,29 @@ class _ConfigStatsState extends ConsumerState<_ConfigStats>
       ],
     );
     return LayoutBuilder(
-      // The minimum width lets spaceBetween spread the row inside FittedBox.
       builder: (context, constraints) => FittedBox(
         fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
         child: ConstrainedBox(
           constraints: BoxConstraints(minWidth: constraints.maxWidth),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: 16,
-            children: [
-              item(stats?.groups, appLocalizations.proxyGroup),
-              item(stats?.proxies, appLocalizations.proxies),
-              item(stats?.rules, appLocalizations.rules),
-            ],
+          child: IntrinsicWidth(
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: item(stats?.groups, appLocalizations.proxyGroup),
+                  ),
+                ),
+                item(stats?.proxies, appLocalizations.proxies),
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: item(stats?.rules, appLocalizations.rules),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

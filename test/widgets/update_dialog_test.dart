@@ -17,8 +17,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:prism_ui/common_button.dart';
 
-import '../../tool/src/changelog/fork_release.dart' as tool;
-import '../../tool/src/changelog/models.dart' as tool;
 import '../helpers/app_paths.dart';
 import '../helpers/test_app.dart';
 import '../helpers/host_scaffold.dart';
@@ -63,10 +61,67 @@ const _bulletsOnly =
 String _bodyWith(String payload) =>
     '$_bulletsOnly\n<!-- flclash:changelog:json\n$payload\n-->\n';
 
-Map<String, dynamic> release(String? body) => <String, dynamic>{
-  'tag_name': 'v0.8.96',
-  'body': body,
-};
+class _FeedAdapter implements HttpClientAdapter {
+  _FeedAdapter(this.release, {this.gate});
+
+  final Map<String, dynamic> release;
+  final Future<void>? gate;
+  var requests = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests++;
+    await gate;
+    return ResponseBody.fromString(
+      jsonEncode(release),
+      200,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _FailingAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async => throw DioException.connectionError(
+    requestOptions: options,
+    reason: 'offline',
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+/// Answers the release check with a release of this [body]; [tag] defaults to
+/// one newer than the running build.
+_FeedAdapter _serveRelease(
+  String? body, {
+  String? tag = 'v0.8.96',
+  Future<void>? gate,
+}) {
+  final previous = request.dio.httpClientAdapter;
+  final adapter = _FeedAdapter({'tag_name': ?tag, 'body': body}, gate: gate);
+  request.dio.httpClientAdapter = adapter;
+  addTearDown(() => request.dio.httpClientAdapter = previous);
+  return adapter;
+}
+
+Future<UpdateCheckOutcome> checkUpdate(
+  ProviderContainer container, {
+  bool user = false,
+}) => container.read(updateActionProvider.notifier).checkUpdate(user: user);
 
 Future<ProviderContainer> pumpApp(WidgetTester tester, {Locale? locale}) async {
   final container = ProviderContainer();
@@ -114,9 +169,8 @@ void main() {
   ) async {
     final container = await pumpApp(tester);
 
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
+    _serveRelease(_bodyWith(_payload));
+    final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('v0.8.96'), findsOneWidget);
@@ -131,9 +185,8 @@ void main() {
   testWidgets('localizes the group titles but not the entries', (tester) async {
     final container = await pumpApp(tester, locale: const Locale('zh', 'CN'));
 
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
+    _serveRelease(_bodyWith(_payload));
+    final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
     // Entry copy comes from the release payload and is English only; the group
@@ -145,54 +198,13 @@ void main() {
     await shown;
   });
 
-  testWidgets('shows the Chinese notes of a fork release page', (tester) async {
-    final container = await pumpApp(tester, locale: const Locale('zh', 'CN'));
-    final body = tool.renderForkRelease(
-      const tool.ChangelogVersion(
-        version: '0.9.16',
-        tag: 'v0.9.16',
-        date: '2026-10-18',
-        groups: [
-          tool.ChangelogGroup(
-            type: tool.ChangelogType.fix,
-            entries: [
-              tool.ChangelogEntry(
-                id: 'abcdef0',
-                scope: 'ui',
-                text: '点击搜索结果会直接选中并生效',
-              ),
-            ],
-          ),
-        ],
-      ),
-      repository: 'KarenGarcia484134/FlClash',
-      previousTag: 'v0.9.15',
-    );
-
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: {'tag_name': 'v0.9.16', 'body': body});
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('v0.9.16'), findsOneWidget);
-    expect(find.textContaining('点击搜索结果会直接选中并生效'), findsOneWidget);
-    expect(find.textContaining('问题修复'), findsOneWidget);
-    // The fork header and download table stay on the release page.
-    expect(find.textContaining('分支版本'), findsNothing);
-    expect(find.textContaining('arm64-v8a'), findsNothing);
-
-    await tapCancel(tester);
-    await shown;
-  });
-
   testWidgets('falls back to the bullets of a release without a payload', (
     tester,
   ) async {
     final container = await pumpApp(tester);
 
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bulletsOnly));
+    _serveRelease(_bulletsOnly);
+    final shown = checkUpdate(container);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('- Override scripts'), findsOneWidget);
@@ -206,14 +218,154 @@ void main() {
   ) async {
     final container = await pumpApp(tester);
 
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(data: release(_bodyWith(_payload)));
+    _serveRelease(_bodyWith(_payload));
+    final shown = checkUpdate(container);
     await tester.pumpAndSettle();
     await tapCancel(tester);
     await shown;
 
     expect(container.read(appSettingProvider).autoCheckUpdate, isFalse);
+  });
+
+  group('the update check', () {
+    const title = 'New version found';
+    const noLongerRemind = "Don't remind me again";
+
+    UpdateState stateOf(ProviderContainer container) =>
+        container.read(appUpdateStateProvider);
+
+    testWidgets('moves from checking to prompted and back to idle', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final gate = Completer<void>();
+      final feed = _serveRelease(_bulletsOnly, gate: gate.future);
+
+      final shown = checkUpdate(container);
+
+      expect(stateOf(container), isA<UpdateChecking>());
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(stateOf(container), isA<UpdatePrompted>());
+      expect(find.text(title), findsOneWidget);
+      expect(
+        await checkUpdate(container, user: true),
+        UpdateCheckOutcome.settled,
+      );
+      expect(feed.requests, 1);
+
+      await tapCancel(tester);
+      await shown;
+
+      expect(stateOf(container), isA<UpdateIdle>());
+    });
+
+    testWidgets('serves checks that overlap with one request and one prompt', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final gate = Completer<void>();
+      final feed = _serveRelease(_bulletsOnly, gate: gate.future);
+
+      final automatic = checkUpdate(container);
+      final manual = checkUpdate(container, user: true);
+      final again = checkUpdate(container, user: true);
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(feed.requests, 1);
+      expect(find.text(title), findsOneWidget);
+      var answered = false;
+      unawaited(again.then((_) => answered = true));
+      await tester.pump();
+      expect(answered, isTrue, reason: 'a second ask has nothing to wait for');
+
+      await tapCancel(tester);
+      expect(await automatic, UpdateCheckOutcome.settled);
+      expect(await manual, UpdateCheckOutcome.settled);
+    });
+
+    testWidgets('prompts as the person asked when they join an automatic one', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final gate = Completer<void>();
+      _serveRelease(_bulletsOnly, gate: gate.future);
+
+      final shown = checkUpdate(container);
+      unawaited(checkUpdate(container, user: true));
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
+      expect(find.text(noLongerRemind), findsNothing);
+
+      await tapCancel(tester);
+      await shown;
+      expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
+    });
+
+    testWidgets('prompts again for a check made after the prompt closed', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      _serveRelease(_bulletsOnly);
+
+      final first = checkUpdate(container, user: true);
+      await tester.pumpAndSettle();
+      await tapCancel(tester);
+      await first;
+      final second = checkUpdate(container, user: true);
+      await tester.pumpAndSettle();
+
+      expect(find.text(title), findsOneWidget);
+
+      await tapCancel(tester);
+      await second;
+    });
+
+    testWidgets('leaves the network alone when automatic checks are off', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      container
+          .read(appSettingProvider.notifier)
+          .update((state) => state.copyWith(autoCheckUpdate: false));
+      final feed = _serveRelease(_bulletsOnly);
+
+      expect(await checkUpdate(container), UpdateCheckOutcome.settled);
+      await tester.pumpAndSettle();
+
+      expect(feed.requests, 0);
+      expect(find.text(title), findsNothing);
+      expect(stateOf(container), isA<UpdateIdle>());
+    });
+
+    for (final download in <UpdateDownload>[
+      const UpdateDownloading('v0.8.96'),
+      const UpdateReady('v0.8.96', '/tmp/update'),
+    ]) {
+      testWidgets('shows a person the ${download.runtimeType} instead', (
+        tester,
+      ) async {
+        final container = await pumpApp(tester);
+        container.read(appUpdateStateProvider.notifier).value = download;
+        final feed = _serveRelease(_bulletsOnly);
+
+        expect(
+          await checkUpdate(container, user: true),
+          UpdateCheckOutcome.downloading,
+        );
+        expect(await checkUpdate(container), UpdateCheckOutcome.settled);
+        await tester.pumpAndSettle();
+
+        expect(feed.requests, 0);
+        expect(find.text(title), findsNothing);
+        expect(stateOf(container), same(download));
+      });
+    }
   });
 
   group('a build that updates itself', () {
@@ -267,9 +419,8 @@ void main() {
 
     Future<ProviderContainer> startUpdate(WidgetTester tester) async {
       final container = await pumpApp(tester);
-      final shown = container
-          .read(commonActionProvider.notifier)
-          .checkUpdateResultHandle(data: release(_bulletsOnly), isUser: true);
+      _serveRelease(_bulletsOnly);
+      final shown = checkUpdate(container, user: true);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Update'));
       await tester.pump();
@@ -284,10 +435,7 @@ void main() {
       );
 
       final container = await startUpdate(tester);
-      expect(
-        container.read(updateDownloadStateProvider),
-        isA<UpdateDownloading>(),
-      );
+      expect(container.read(appUpdateStateProvider), isA<UpdateDownloading>());
       await settleUntil(tester, () => shows('Update failed'));
       await tester.pumpAndSettle();
 
@@ -295,7 +443,7 @@ void main() {
         find.text('The downloaded update could not be verified.'),
         findsOneWidget,
       );
-      expect(container.read(updateDownloadStateProvider), isNull);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(File('${home.path}/update/$asset').existsSync(), isFalse);
 
       await tapCancel(tester);
@@ -318,7 +466,7 @@ void main() {
       await settleUntil(tester, () => launched.isNotEmpty);
       await tester.pump();
 
-      expect(container.read(updateDownloadStateProvider), isNull);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(launched, [
         Uri.parse('https://github.com/$repository/releases/tag/v0.8.96'),
       ]);
@@ -345,18 +493,18 @@ void main() {
       expect(find.byType(ModalRoute), findsNothing);
       await settleUntil(
         tester,
-        () => container.read(updateDownloadStateProvider) is UpdateReady,
+        () => container.read(appUpdateStateProvider) is UpdateReady,
       );
 
-      final ready = container.read(updateDownloadStateProvider)! as UpdateReady;
+      final ready = container.read(appUpdateStateProvider) as UpdateReady;
       expect(ready.tag, 'v0.8.96');
       expect(File(ready.path).readAsBytesSync(), package);
       expect(shows('Update failed'), isFalse);
 
       await tester.runAsync(
-        container.read(commonActionProvider.notifier).discardUpdate,
+        container.read(updateActionProvider.notifier).discard,
       );
-      expect(container.read(updateDownloadStateProvider), isNull);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(File(ready.path).existsSync(), isFalse);
       await tester.pump(const Duration(seconds: 10));
     });
@@ -372,32 +520,80 @@ void main() {
 
       final container = await startUpdate(tester);
       await settleUntil(tester, () => File(partial).existsSync());
-      container.read(commonActionProvider.notifier).cancelUpdateDownload();
+      container.read(updateActionProvider.notifier).cancelDownload();
       await settleUntil(
         tester,
-        () => container.read(updateDownloadStateProvider) == null,
+        () => container.read(appUpdateStateProvider) is UpdateIdle,
       );
       await tester.pumpAndSettle();
 
-      expect(container.read(updateDownloadStateProvider), isNull);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
       expect(shows('Update failed'), isFalse);
     });
   });
 
-  testWidgets('a manual check keeps the setting and reports a failure', (
+  testWidgets(
+    'a manual check of a current build says so and keeps the setting',
+    (tester) async {
+      final container = await pumpApp(tester);
+      _serveRelease(_bulletsOnly, tag: 'v$_runningVersion');
+
+      final shown = checkUpdate(container, user: true);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Check for updates'), findsOneWidget);
+      expect(find.text('The app is already up to date'), findsOneWidget);
+
+      await tapCancel(tester);
+      await shown;
+      expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
+      expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
+    },
+  );
+
+  testWidgets('a download test of a release without a tag settles', (
     tester,
   ) async {
     final container = await pumpApp(tester);
+    final resolve = resolveSelfUpdateAsset;
+    resolveSelfUpdateAsset = () => (
+      os: ReleaseOs.android,
+      arch: ReleaseArch.arm64,
+      form: null,
+      extension: 'apk',
+    );
+    addTearDown(() => resolveSelfUpdateAsset = resolve);
+    _serveRelease(_bulletsOnly, tag: null);
 
-    final shown = container
-        .read(commonActionProvider.notifier)
-        .checkUpdateResultHandle(isUser: true);
+    final test = container.read(updateActionProvider.notifier).testDownload();
+    await tester.pumpAndSettle();
+    await tapCancel(tester);
+    await test;
+
+    expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
+    final feed = _serveRelease(_bulletsOnly);
+    final shown = checkUpdate(container, user: true);
+    await tester.pumpAndSettle();
+    expect(feed.requests, 1);
+    await tapCancel(tester);
+    await shown;
+  });
+
+  testWidgets('a failed manual check reports the failure and settles', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    final previous = request.dio.httpClientAdapter;
+    request.dio.httpClientAdapter = _FailingAdapter();
+    addTearDown(() => request.dio.httpClientAdapter = previous);
+
+    final shown = checkUpdate(container, user: true);
     await tester.pumpAndSettle();
 
     expect(find.text('Check for updates'), findsOneWidget);
 
     await tapCancel(tester);
     await shown;
-    expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
+    expect(container.read(appUpdateStateProvider), isA<UpdateIdle>());
   });
 }

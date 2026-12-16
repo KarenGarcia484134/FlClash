@@ -97,44 +97,11 @@ void _downgradeToV21(Database raw) {
   raw.execute('PRAGMA user_version = 21');
 }
 
-/// Schema version 20 had neither this fork's custom routing tables nor
-/// upstream's `ip_qualities`.
+/// Schema version 20 had no `ip_qualities`.
 void _downgradeToV20(Database raw) {
   _downgradeToV21(raw);
-  raw.execute('DROP TABLE IF EXISTS profile_custom_routings');
-  raw.execute('DROP TABLE IF EXISTS custom_routings');
   raw.execute('DROP TABLE IF EXISTS ip_qualities');
   raw.execute('PRAGMA user_version = 20');
-}
-
-/// This fork's v21 added the custom routing tables only.
-void _downgradeToForkV21(Database raw) {
-  _downgradeToV21(raw);
-  raw.execute('DROP TABLE IF EXISTS ip_qualities');
-  raw.execute('PRAGMA user_version = 21');
-}
-
-/// Upstream's v21 added `ip_qualities` only.
-void _downgradeToUpstreamV21(Database raw) {
-  _downgradeToV21(raw);
-  raw.execute('DROP TABLE IF EXISTS profile_custom_routings');
-  raw.execute('DROP TABLE IF EXISTS custom_routings');
-  raw.execute('PRAGMA user_version = 20');
-}
-
-/// This fork's v22 (FlClash 0.9.28 – 0.9.30) had the custom routing tables
-/// and `ip_qualities` but no `mitm_modules`.
-void _downgradeToForkV22(Database raw) {
-  raw.execute('DROP TABLE IF EXISTS mitm_modules');
-  raw.execute('PRAGMA user_version = 22');
-}
-
-/// Upstream's v23 (FlClash 0.9.3) had `mitm_modules` and `ip_qualities`
-/// but none of this fork's custom routing tables.
-void _downgradeToUpstreamV23(Database raw) {
-  raw.execute('DROP TABLE IF EXISTS profile_custom_routings');
-  raw.execute('DROP TABLE IF EXISTS custom_routings');
-  raw.execute('PRAGMA user_version = 23');
 }
 
 /// Schema version 19 had no `empty_options` on `custom_proxies`.
@@ -283,6 +250,15 @@ void _insertV10Profile(
   );
 }
 
+/// The shape v0.9.4-rs.1+3 shipped at schema version 24.
+void _downgradeToRs13(Database raw) {
+  raw.execute('ALTER TABLE mitm_modules DROP COLUMN accepted');
+  raw.execute('ALTER TABLE mitm_modules DROP COLUMN asks_consent');
+  raw.execute('ALTER TABLE rules DROP COLUMN custom_exit');
+  raw.execute('ALTER TABLE profiles DROP COLUMN exit_targets');
+  raw.execute('PRAGMA user_version = 24');
+}
+
 Set<String> _columnsOf(Database raw, String table) => {
   for (final row in raw.select('PRAGMA table_info($table)'))
     row['name'] as String,
@@ -330,54 +306,6 @@ void main() {
 
     await openAndMigrate();
 
-    expect(_userVersion(raw), 27);
-  });
-
-  test('the v22 upgrade adds the custom routing tables', () async {
-    _downgradeToV20(raw);
-    expect(_columnsOf(raw, 'custom_routings'), isEmpty);
-
-    final database = await openAndMigrate();
-
-    expect(_columnsOf(raw, 'custom_routings'), contains('conditions'));
-    expect(_columnsOf(raw, 'profile_custom_routings'), contains('routing_id'));
-    await database.customRoutingsDao.put(
-      const CustomRouting(id: 1, label: 'A', target: 'DIRECT'),
-    );
-    expect(await database.customRoutingsDao.query().get(), hasLength(1));
-    expect(_userVersion(raw), 27);
-  });
-
-  test('a v21 database of this fork gains ip_qualities', () async {
-    final seed = fl.Database(
-      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-    );
-    await seed.customRoutingsDao.put(
-      const CustomRouting(id: 1, label: 'A', target: 'DIRECT'),
-    );
-    await seed.close();
-    _downgradeToForkV21(raw);
-    expect(_hasTable(raw, 'ip_qualities'), isFalse);
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'ip_qualities'), isTrue);
-    expect(await database.ipQualities.count.getSingle(), 0);
-    expect(await database.customRoutingsDao.query().get(), hasLength(1));
-    expect(_userVersion(raw), 27);
-  });
-
-  test('an upstream v21 database gains the custom routing tables', () async {
-    _downgradeToUpstreamV21(raw);
-    expect(_hasTable(raw, 'custom_routings'), isFalse);
-    expect(_hasTable(raw, 'ip_qualities'), isTrue);
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'custom_routings'), isTrue);
-    expect(_hasTable(raw, 'profile_custom_routings'), isTrue);
-    expect(await database.customRoutingsDao.query().get(), isEmpty);
-    expect(await database.ipQualities.count.getSingle(), 0);
     expect(_userVersion(raw), 27);
   });
 
@@ -1036,7 +964,7 @@ void main() {
     );
   });
 
-  test('the v22 upgrade creates ip_qualities', () async {
+  test('the v21 upgrade creates ip_qualities', () async {
     _downgradeToV20(raw);
     expect(_hasTable(raw, 'ip_qualities'), isFalse);
 
@@ -1056,59 +984,6 @@ void main() {
     expect(_hasTable(raw, 'mitm_modules'), isTrue);
     expect(_userVersion(raw), 27);
     expect(await database.mitmModulesDao.query().get(), isEmpty);
-  });
-
-  test('a v22 database of this fork gains mitm_modules and keeps its '
-      'custom routings', () async {
-    final seed = fl.Database(
-      NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
-    );
-    await seed.customRoutingsDao.put(
-      const CustomRouting(id: 1, label: 'A', target: 'DIRECT'),
-    );
-    await seed.close();
-    _downgradeToForkV22(raw);
-    expect(_hasTable(raw, 'mitm_modules'), isFalse);
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'mitm_modules'), isTrue);
-    expect(
-      _columnsOf(raw, 'mitm_modules'),
-      isNot(contains('update_interval_minutes')),
-    );
-    expect(await database.mitmModulesDao.query().get(), isEmpty);
-    expect(await database.customRoutingsDao.query().get(), hasLength(1));
-    expect(_hasTable(raw, 'profile_custom_routings'), isTrue);
-    expect(_hasTable(raw, 'ip_qualities'), isTrue);
-    expect(_userVersion(raw), 27);
-  });
-
-  test('an upstream v23 database gains the custom routing tables', () async {
-    _downgradeToUpstreamV23(raw);
-    raw.execute(
-      "INSERT INTO mitm_modules (id, name, last_update_time) VALUES (1, 'M', 0)",
-    );
-    expect(_hasTable(raw, 'custom_routings'), isFalse);
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'custom_routings'), isTrue);
-    expect(_hasTable(raw, 'profile_custom_routings'), isTrue);
-    expect(await database.customRoutingsDao.query().get(), isEmpty);
-    expect((await database.mitmModulesDao.query().get()).single.name, 'M');
-    expect(_userVersion(raw), 27);
-  });
-
-  test('a current database migrates again without changes', () async {
-    raw.execute('PRAGMA user_version = 23');
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'custom_routings'), isTrue);
-    expect(_hasTable(raw, 'mitm_modules'), isTrue);
-    expect(await database.customRoutingsDao.query().get(), isEmpty);
-    expect(_userVersion(raw), 27);
   });
 
   test('the v23 upgrade drops the per-module update interval', () async {
@@ -1139,22 +1014,33 @@ void main() {
     );
   });
 
-  test('the v26 upgrade records what each module asks and whether the user '
-      'agreed to it', () async {
-    final modules = await Directory(
-      await appPath.mitmModulesDirPath,
-    ).create(recursive: true);
-    const plain = '[URL Rewrite]\n^https://a - reject\n';
-    const network = '[General]\ndns-server = 223.5.5.5\n';
-    for (final (id, text) in [
-      (1, plain),
-      (2, plain),
-      (3, network),
-      (4, plain),
-    ]) {
-      await File('${modules.path}/$id.txt').writeAsString(text);
-    }
-    await File('${modules.path}/6.txt').writeAsBytes([0xff, 0xfe, 0xfd]);
+  test('the v27 upgrade leaves every subscription there untrusted', () async {
+    raw.execute('ALTER TABLE profiles DROP COLUMN trust_inbounds');
+    raw.execute(
+      'INSERT INTO profiles (id, type, label, url, extend_type, '
+      'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
+      "VALUES (1, 'url', 'Sub', 'https://example.com/sub', 'standard', 0, 1, "
+      "'{}', '[]')",
+    );
+    raw.execute('PRAGMA user_version = 26');
+
+    final database = await openAndMigrate();
+
+    expect(_userVersion(raw), 27);
+    final profile = (await database.profilesDao.query().get()).single;
+    expect(profile.trustInbounds, isFalse);
+
+    await database.profilesDao.putAll([
+      profile.copyWith(trustInbounds: true).toCompanion(),
+    ]);
+    expect(
+      (await database.profilesDao.query().get()).single.trustInbounds,
+      isTrue,
+    );
+  });
+
+  test('the v26 upgrade keeps an enabled module agreed to and asks before '
+      'turning another on', () async {
     raw.execute('ALTER TABLE mitm_modules DROP COLUMN accepted');
     raw.execute('ALTER TABLE mitm_modules DROP COLUMN asks_consent');
     raw.execute(
@@ -1174,12 +1060,80 @@ void main() {
           module.name: (module.asksConsent, module.accepted),
       },
       {
-        'Scripts': (false, true),
-        'Plain': (false, null),
+        'Scripts': (true, true),
+        'Plain': (true, true),
         'Network': (true, true),
-        'Off': (false, false),
-        'Missing': (true, null),
+        'Off': (true, false),
+        'Missing': (true, true),
         'Broken': (true, false),
+      },
+    );
+  });
+
+  test('a v0.9.4-rs.1+3 database opens with its profiles, rules and modules '
+      'in use', () async {
+    _downgradeToRs13(raw);
+    raw.execute(
+      'INSERT INTO profiles (id, type, label, url, extend_type, '
+      'auto_update_duration_millis, auto_update, selected_map, unfold_set) '
+      "VALUES (1, 'url', 'Sub', 'https://example.com/sub', 'standard', 0, 0, "
+      "?, '[]')",
+      ['{"Select":"HK"}'],
+    );
+    raw.execute(
+      'INSERT INTO rules (id, profile_id, rule_action, content, rule_target) '
+      "VALUES (10, 1, 'DOMAIN', 'a.example', 'DIRECT')",
+    );
+    raw.execute(
+      'INSERT INTO mitm_modules (id, name, url, enabled, scripts, '
+      'last_update_time) VALUES '
+      "(1, 'Scripts', 'https://example.com/a.sgmodule', 1, 2, 0), "
+      "(2, 'Plain', NULL, 1, 0, 0), (3, 'Off', NULL, 0, 1, 0)",
+    );
+
+    final database = await openAndMigrate();
+
+    expect(_userVersion(raw), 27);
+    final profile = (await database.profilesDao.query().get()).single;
+    expect(profile.label, 'Sub');
+    expect(profile.selectedMap, {'Select': 'HK'});
+    expect(await database.rulesDao.queryAddedRules(1).get(), hasLength(1));
+    final modules = await database.mitmModulesDao.query().get();
+    expect(
+      {
+        for (final module in modules)
+          module.name: (module.enabled, module.accepted, module.awaitsConsent),
+      },
+      {
+        'Scripts': (true, true, false),
+        'Plain': (true, true, false),
+        'Off': (false, false, false),
+      },
+    );
+    expect(modules.first.url, 'https://example.com/a.sgmodule');
+  });
+
+  test('a v0.9.4-rs.2 database opens as it was', () async {
+    raw.execute(
+      'INSERT INTO mitm_modules (id, name, enabled, scripts, asks_consent, '
+      'accepted, last_update_time) VALUES '
+      "(1, 'Agreed', 1, 2, 1, 1, 0), (2, 'Plain', 1, 0, 0, NULL, 0), "
+      "(3, 'Declined', 0, 1, 1, 0, 0), (4, 'Waiting', 0, 0, 1, NULL, 0)",
+    );
+    expect(_userVersion(raw), 27);
+
+    final database = await openAndMigrate();
+
+    expect(
+      {
+        for (final module in await database.mitmModulesDao.query().get())
+          module.name: (module.enabled, module.asksConsent, module.accepted),
+      },
+      {
+        'Agreed': (true, true, true),
+        'Plain': (true, false, null),
+        'Declined': (false, true, false),
+        'Waiting': (false, true, null),
       },
     );
   });
@@ -1287,138 +1241,6 @@ void main() {
     expect(_userVersion(raw), 27);
     expect(await database.customSelect('SELECT * FROM rules').get(), isEmpty);
   });
-
-  test('an upstream v26 database gains the custom routing tables', () async {
-    raw.execute('DROP TABLE IF EXISTS profile_custom_routings');
-    raw.execute('DROP TABLE IF EXISTS custom_routings');
-    raw.execute('PRAGMA user_version = 26');
-
-    final database = await openAndMigrate();
-
-    expect(_hasTable(raw, 'custom_routings'), isTrue);
-    expect(_hasTable(raw, 'profile_custom_routings'), isTrue);
-    expect(await database.customRoutingsDao.query().get(), isEmpty);
-    expect(_userVersion(raw), 27);
-  });
-
-  test(
-    'an earlier upstream v26 table without asks_consent keeps accepted',
-    () async {
-      final modules = await Directory(
-        await appPath.mitmModulesDirPath,
-      ).create(recursive: true);
-      await File(
-        '${modules.path}/2.txt',
-      ).writeAsString('[URL Rewrite]\n^https://a - reject\n');
-      await File(
-        '${modules.path}/3.txt',
-      ).writeAsString('[General]\ndns-server = 223.5.5.5\n');
-      await File(
-        '${modules.path}/4.txt',
-      ).writeAsString('[General]\ndns-server = 223.5.5.5\n');
-      raw.execute('ALTER TABLE mitm_modules DROP COLUMN asks_consent');
-      raw.execute(
-        'INSERT INTO mitm_modules (id, name, enabled, scripts, '
-        'last_update_time, accepted) VALUES '
-        "(1, 'Scripts', 1, 1, 0, 1), "
-        "(2, 'Declined', 0, 0, 0, NULL), "
-        "(3, 'ApprovedOff', 0, 0, 0, 1), "
-        "(4, 'ImplicitOn', 1, 0, 0, NULL)",
-      );
-      raw.execute('PRAGMA user_version = 26');
-
-      final database = await openAndMigrate();
-
-      expect(_userVersion(raw), 27);
-      expect(_columnsOf(raw, 'mitm_modules'), contains('asks_consent'));
-      expect(
-        {
-          for (final module in await database.mitmModulesDao.query().get())
-            module.name: (module.asksConsent, module.accepted),
-        },
-        {
-          'Scripts': (true, true),
-          'Declined': (false, null),
-          'ApprovedOff': (true, true),
-          'ImplicitOn': (true, true),
-        },
-      );
-    },
-  );
-
-  test(
-    'downgrading back to v24 and re-upgrading preserves exits and consent',
-    () async {
-      raw.execute(
-        'INSERT INTO profiles (id, type, label, url, extend_type, '
-                'auto_update_duration_millis, auto_update, selected_map, unfold_set, '
-                'match_target, exit_targets) VALUES '
-                "(1, 'url', 'Sub', 'https://example.com/sub', 'standard', 0, 0, "
-                ''' '{}', '[]', 'HK', '{"AI":"US"}')'''
-            .trim(),
-      );
-      raw.execute(
-        'INSERT INTO rules (id, profile_id, rule_action, content, '
-        'rule_target, custom_exit) VALUES '
-        "(10, NULL, 'DOMAIN', 'literal.example', 'MATCH', 0)",
-      );
-      raw.execute(
-        'INSERT INTO mitm_modules (id, name, enabled, scripts, '
-        'last_update_time, asks_consent, accepted) VALUES '
-        "(1, 'Pending', 0, 0, 0, 1, NULL), "
-        "(2, 'ApprovedOff', 0, 0, 0, 1, 1), "
-        "(3, 'Denied', 0, 0, 0, 0, 0)",
-      );
-      raw.execute('PRAGMA user_version = 24');
-
-      final database = await openAndMigrate();
-
-      expect(_userVersion(raw), 27);
-      final profile = (await database.profilesDao.query().get()).single;
-      expect(profile.exitTargets, {'AI': 'US', 'MATCH': 'HK'});
-      final rule = (await database.rulesDao.queryAddedRules(1).get()).single;
-      expect(rule.customExit, isFalse);
-      expect(
-        {
-          for (final module in await database.mitmModulesDao.query().get())
-            module.name: module.accepted,
-        },
-        {'Pending': null, 'ApprovedOff': true, 'Denied': false},
-      );
-    },
-  );
-
-  test(
-    'a fork v24 database runs script merge and custom exit upgrade',
-    () async {
-      raw.execute('ALTER TABLE rules DROP COLUMN custom_exit');
-      raw.execute('ALTER TABLE profiles DROP COLUMN exit_targets');
-      raw.execute(
-        "INSERT INTO scripts (id, label, last_update_time) VALUES (5, 'S', 0)",
-      );
-      raw.execute(
-        'INSERT INTO profiles (id, type, label, url, extend_type, script_id, '
-        'auto_update_duration_millis, auto_update, selected_map, unfold_set, '
-        'match_target) VALUES '
-        "(1, 'url', 'Sub', 'https://example.com', 'script', 5, 0, 0, '{}', "
-        "'[]', 'HK')",
-      );
-      raw.execute(
-        'INSERT INTO rules (id, profile_id, rule_action, content, rule_target) '
-        "VALUES (10, NULL, 'DOMAIN', 'global.example', 'MATCH')",
-      );
-      raw.execute('PRAGMA user_version = 24');
-
-      final database = await openAndMigrate();
-
-      expect(_userVersion(raw), 27);
-      expect(_columnsOf(raw, 'rules'), contains('custom_exit'));
-      expect(_columnsOf(raw, 'profiles'), contains('exit_targets'));
-      final profile = (await database.profilesDao.query().get()).single;
-      expect(profile.exitTargets, {'MATCH': 'HK'});
-      expect(await database.rulesDao.queryAddedRules(1).get(), isEmpty);
-    },
-  );
 
   test('opening a database already at v2 changes nothing', () async {
     final before = _columnsOf(raw, 'rules');

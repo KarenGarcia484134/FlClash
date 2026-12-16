@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:args/args.dart';
 
 import 'src/changelog/builder.dart';
-import 'src/changelog/fork_release.dart';
 import 'src/changelog/git.dart';
 import 'src/changelog/models.dart';
 import 'src/changelog/render.dart';
@@ -27,16 +26,7 @@ Future<void> main(List<String> arguments) async {
 
   parser.addCommand('render')
     ..addOption('tag', help: 'Version tag to render, defaults to the newest.')
-    ..addOption('out', help: 'Output file, defaults to stdout.')
-    ..addOption(
-      'repo',
-      help: 'owner/name the fork release links point at.',
-      defaultsTo: 'KarenGarcia484134/FlClash',
-    )
-    ..addOption(
-      'assets',
-      help: 'Directory of published files; fork-release links only these.',
-    );
+    ..addOption('out', help: 'Output file, defaults to stdout.');
 
   parser.addCommand('markdown');
 
@@ -79,9 +69,8 @@ int _release(String root, ArgResults command) {
     recorded: _recorded(root),
   );
   _printWarnings(result.warnings);
-  final changelog = preserveRecorded(result, readRecorded(root));
-  _writeData(root, changelog);
-  _writeMarkdown(root, changelog);
+  _writeData(root, result.changelog);
+  _writeMarkdown(root, result.changelog);
   stdout.writeln('Wrote $changelogMarkdownPath and $changelogDataPath');
   return 0;
 }
@@ -113,7 +102,7 @@ int _build(String root, ArgResults command) {
     git,
   ).build(pending: pending, recorded: _recorded(root));
   _printWarnings(result.warnings);
-  _writeData(root, preserveRecorded(result, readRecorded(root)));
+  _writeData(root, result.changelog);
   stdout.writeln('Wrote $changelogDataPath');
   return 0;
 }
@@ -121,7 +110,7 @@ int _build(String root, ArgResults command) {
 int _render(String root, ArgResults command) {
   final rest = command.rest;
   if (rest.isEmpty) {
-    _fail('render needs a target: release or fork-release');
+    _fail('render needs a target: release');
   }
   final changelog = _readData(root);
   if (changelog.versions.isEmpty) {
@@ -137,12 +126,6 @@ int _render(String root, ArgResults command) {
 
   final output = switch (rest.first) {
     'release' => renderRelease(version),
-    'fork-release' => renderForkRelease(
-      version,
-      repository: command.option('repo')!,
-      previousTag: _previousTag(changelog, version),
-      assets: _assetNames(root, command.option('assets')),
-    ),
     _ => _fail('Unknown render target: ${rest.first}'),
   };
 
@@ -180,29 +163,6 @@ int _verify(String root) {
     stderr.writeln('✗ $problem');
   }
   return 1;
-}
-
-String? _previousTag(Changelog changelog, ChangelogVersion version) {
-  final stable = changelog.versions.where((item) => !item.prerelease).toList();
-  final index = stable.indexWhere((item) => item.tag == version.tag);
-  if (index < 0) {
-    return null;
-  }
-  return index + 1 < stable.length ? stable[index + 1].tag : null;
-}
-
-Set<String>? _assetNames(String root, String? path) {
-  if (path == null) {
-    return null;
-  }
-  final directory = Directory(resolve(root, path).path);
-  if (!directory.existsSync()) {
-    _fail('--assets directory $path does not exist');
-  }
-  return <String>{
-    for (final entity in directory.listSync())
-      entity.uri.pathSegments.lastWhere((segment) => segment.isNotEmpty),
-  };
 }
 
 int _markdown(String root) {
@@ -244,7 +204,7 @@ Commands:
   release --version X   Rewrite CHANGELOG.md and changelog.json.
   build [--unreleased]  Rewrite changelog.json only.
   markdown              Rewrite CHANGELOG.md from changelog.json.
-  render <release|fork-release> [--tag vX] [--out file]
+  render release [--tag vX] [--out file]
   verify                Check the committed changelog against git.
 
 ${parser.usage}''';

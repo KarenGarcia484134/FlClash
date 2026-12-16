@@ -26,17 +26,6 @@ class SelectionSheet<T> extends ConsumerStatefulWidget {
   final String? emptyLabel;
   final NullStatus? loadingStatus;
 
-  /// Extra trailing content for an item, shown before the selection check.
-  final Widget? Function(T item)? trailingBuilder;
-
-  /// A long press runs this instead of selecting the item.
-  final ValueChanged<T>? onLongPress;
-
-  /// Shown above the first section, for controls such as sorting.
-  final Widget? header;
-
-  final List<Widget>? actions;
-
   /// A picked item collapses out instead of the sheet closing, which it does
   /// once the last item is picked.
   final bool removeOnSelect;
@@ -52,10 +41,6 @@ class SelectionSheet<T> extends ConsumerStatefulWidget {
     this.emptyLabel,
     this.loadingStatus,
     this.removeOnSelect = false,
-    this.trailingBuilder,
-    this.onLongPress,
-    this.header,
-    this.actions,
   });
 
   @override
@@ -75,7 +60,6 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
   var _revealRequested = false;
   int? _pendingReveal;
   var _query = SearchQuery('');
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
@@ -98,14 +82,7 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
   }
 
   void _handleSelected(T item) {
-    // While searching, the bar holds a back layer on the route: a picker that
-    // pops with its pick would only end the search and lose the pick.
-    final scaffold = _scaffoldKey.currentState;
-    if (scaffold == null) {
-      widget.onSelected(item);
-    } else {
-      scaffold.runWithoutBackLayer(() => widget.onSelected(item));
-    }
+    widget.onSelected(item);
     if (!widget.removeOnSelect) {
       return;
     }
@@ -283,24 +260,16 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
         overflow: TextOverflow.ellipsis,
       ),
     );
-    final extra = widget.trailingBuilder?.call(item);
-    final check = isSelected ? const SelectionCheck() : null;
-    final onLongPress = widget.onLongPress;
-    final Widget tile = DecorationListItem(
-      onPressed: () => _handleSelected(item),
-      subtitle: subtitle != null ? TooltipLabel(subtitle) : null,
-      title: widget.titleBuilder?.call(item, title) ?? title,
-      isSelected: isSelected,
-      trailing: extra == null
-          ? check
-          : Row(mainAxisSize: MainAxisSize.min, children: [extra, ?check]),
-    );
     final row = ItemPositionProvider(
       key: isRevealTarget ? _selectedKey : null,
       position: position,
-      child: onLongPress == null
-          ? tile
-          : GestureDetector(onLongPress: () => onLongPress(item), child: tile),
+      child: DecorationListItem(
+        onPressed: () => _handleSelected(item),
+        subtitle: subtitle != null ? TooltipLabel(subtitle) : null,
+        title: widget.titleBuilder?.call(item, title) ?? title,
+        isSelected: isSelected,
+        trailing: isSelected ? const SelectionCheck() : null,
+      ),
     );
     if (!widget.removeOnSelect) {
       return row;
@@ -334,9 +303,7 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
         _query.isNotEmpty ||
         _countOf(widget.sections) >= sheetSearchMinItemCount;
     return Scaffold(
-      key: _scaffoldKey,
       title: widget.title,
-      actions: widget.actions,
       searchState: searchable
           ? AppBarSearchState(onSearch: _handleSearch)
           : null,
@@ -362,11 +329,6 @@ class _SelectionSheetState<T> extends ConsumerState<SelectionSheet<T>>
                 SliverToBoxAdapter(
                   child: SizedBox(height: context.sectionsTopPadding),
                 ),
-                if (widget.header case final header?)
-                  SliverPadding(
-                    padding: context.listInsets.page(),
-                    sliver: SliverToBoxAdapter(child: header),
-                  ),
                 for (final (sectionIndex, section) in sections.indexed) ...[
                   SliverPadding(
                     padding: context.listInsets.page(),

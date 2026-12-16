@@ -5,24 +5,10 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/action.dart';
 import 'package:prism_ui/banner.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'generated/database.g.dart';
-
-Future<void> withRollback<T>({
-  required T snapshot,
-  required FutureOr<void> Function() action,
-  required void Function(T snapshot) rollback,
-}) async {
-  try {
-    await action();
-  } catch (e, s) {
-    rollback(snapshot);
-    Error.throwWithStackTrace(e, s);
-  }
-}
 
 Future<void> _persistOptimistically<T>(
   T previous,
@@ -171,13 +157,6 @@ class Profiles extends _$Profiles {
         state = rows;
       }
     }, onError: _reportReread);
-  }
-
-  Future<void> reload() async {
-    final rows = await database.profilesDao.query().get();
-    if (ref.mounted && _writes.admit()) {
-      state = rows;
-    }
   }
 
   void _optimistic(List<Profile> next, FutureOr<void> Function() action) {
@@ -382,35 +361,9 @@ class Scripts extends _$Scripts with AsyncNotifierMixin, OptimisticMixin {
   @override
   List<Script> get value => state.value ?? [];
 
-  void put(Script script) {
-    final next = List<Script>.from(value);
-    final index = next.indexWhere((item) => item.id == script.id);
-    if (index != -1) {
-      next[index] = script;
-    } else {
-      next.add(script);
-    }
-    optimistic(next, () => database.scripts.put(script.toCompanion()));
-  }
-
-  void del(int id) {
-    final next = List<Script>.from(value);
-    final index = next.indexWhere((item) => item.id == id);
-    if (index == -1) return;
-    next.removeAt(index);
-    optimistic(next, () => database.scripts.remove((t) => t.id.equals(id)));
-  }
-
   void order(int oldIndex, int newIndex) {
     final next = value.copyAndReorder(oldIndex, newIndex);
-    final changed = <ScriptsCompanion>[];
-    next.forEachIndexed((index, item) {
-      if (item.order != index) {
-        next[index] = item.copyWith(order: index);
-        changed.add(item.toCompanion(index));
-      }
-    });
-    optimistic(next, () => database.scriptsDao.putAll(changed));
+    optimistic(next, () => database.scriptsDao.reorder(next));
   }
 
   @override
@@ -434,43 +387,24 @@ class MitmModules extends _$MitmModules
   @override
   List<MitmModule> get value => state.value ?? [];
 
-  void put(MitmModule module, {bool first = false}) {
-    final next = List<MitmModule>.from(value);
-    final index = next.indexWhere((item) => item.id == module.id);
-    if (index == -1 && first) {
-      _reorder([module, ...next]);
-      return;
-    }
-    final saved = index == -1 ? module.copyWith(order: next.length) : module;
-    if (index == -1) {
-      next.add(saved);
-    } else {
-      next[index] = saved;
-    }
-    optimistic(next, () => database.mitmModules.put(saved.toCompanion()));
+  Future<void> add(MitmModule module, {bool first = false}) {
+    final index = first ? 0 : value.length;
+    final added = module.copyWith(order: index);
+    final next = List.of(value)..insert(index, added);
+    return optimisticAsync(
+      next,
+      () => database.mitmModulesDao.add(added, first ? next : null),
+    );
   }
 
-  void del(int id) {
-    final next = List<MitmModule>.from(value);
-    final index = next.indexWhere((item) => item.id == id);
-    if (index == -1) return;
-    next.removeAt(index);
-    optimistic(next, () => database.mitmModules.remove((t) => t.id.equals(id)));
-  }
+  Future<void> change(MitmModule module, {String? moveTo}) => optimisticAsync([
+    for (final m in value)
+      m.id == module.id ? module.copyWith(order: m.order) : m,
+  ], () => database.mitmModulesDao.change(module, moveTo));
 
   void order(int oldIndex, int newIndex) {
-    _reorder(value.copyAndReorder(oldIndex, newIndex));
-  }
-
-  void _reorder(List<MitmModule> next) {
-    final changed = <MitmModulesCompanion>[];
-    next.forEachIndexed((index, item) {
-      if (item.order != index) {
-        next[index] = item.copyWith(order: index);
-        changed.add(item.toCompanion(index));
-      }
-    });
-    optimistic(next, () => database.mitmModulesDao.putAll(changed));
+    final next = value.copyAndReorder(oldIndex, newIndex);
+    optimistic(next, () => database.mitmModulesDao.reorder(next));
   }
 
   @override
@@ -596,17 +530,6 @@ class IconSets extends _$IconSets with AsyncNotifierMixin, OptimisticMixin {
   @override
   List<IconSet> get value => state.value ?? [];
 
-  void put(IconSet iconSet) {
-    final next = List<IconSet>.from(value);
-    final index = next.indexWhere((item) => item.id == iconSet.id);
-    if (index != -1) {
-      next[index] = iconSet;
-    } else {
-      next.add(iconSet);
-    }
-    optimistic(next, () => database.iconSets.put(iconSet.toCompanion()));
-  }
-
   void del(int id) {
     optimistic(
       value.where((item) => item.id != id).toList(),
@@ -616,14 +539,7 @@ class IconSets extends _$IconSets with AsyncNotifierMixin, OptimisticMixin {
 
   void order(int oldIndex, int newIndex) {
     final next = value.copyAndReorder(oldIndex, newIndex);
-    final changed = <IconSetsCompanion>[];
-    next.forEachIndexed((index, item) {
-      if (item.order != index) {
-        next[index] = item.copyWith(order: index);
-        changed.add(item.toCompanion(index));
-      }
-    });
-    optimistic(next, () => database.iconSetsDao.putAll(changed));
+    optimistic(next, () => database.iconSetsDao.reorder(next));
   }
 
   @override
@@ -1189,211 +1105,5 @@ class ProfileDisabledRuleIds extends _$ProfileDisabledRuleIds
       next.insert(0, ruleId);
     }
     optimistic(next, () => database.rulesDao.putDisabled(profileId, ruleId));
-  }
-}
-
-/// Runs a write that changes the generated config, then reapplies the
-/// running profile.
-FutureOr<void> Function() _reapplyAfter(
-  Ref ref,
-  FutureOr<void> Function() action,
-) {
-  final setup = ref.read(setupActionProvider.notifier);
-  return () async {
-    await action();
-    setup.reapplyForChange();
-  };
-}
-
-@riverpod
-class CustomRoutings extends _$CustomRoutings
-    with AsyncNotifierMixin, OptimisticMixin {
-  @override
-  Stream<List<CustomRouting>> build() {
-    final query = database.customRoutingsDao.query();
-    return settled(query.watch(), query.get);
-  }
-
-  @override
-  List<CustomRouting> get value => state.value ?? [];
-
-  void put(CustomRouting routing) {
-    final next = List<CustomRouting>.from(value);
-    final index = next.indexWhere((item) => item.id == routing.id);
-    final CustomRouting placed;
-    if (index != -1) {
-      placed = routing;
-      next[index] = placed;
-    } else {
-      placed = routing.copyWith(
-        order: indexing.generateKeyBetween(next.lastOrNull?.order, null),
-      );
-      next.add(placed);
-    }
-    optimistic(
-      next,
-      _reapplyAfter(ref, () => database.customRoutingsDao.put(placed)),
-    );
-  }
-
-  Future<void> append(CustomRouting routing) async {
-    final link = ref.keepAlive();
-    try {
-      final current = state.value ?? await future;
-      final placed = routing.copyWith(
-        order: indexing.generateKeyBetween(current.lastOrNull?.order, null),
-      );
-      await optimisticAsync([
-        ...current,
-        placed,
-      ], _reapplyAfter(ref, () => database.customRoutingsDao.put(placed)));
-    } finally {
-      link.close();
-    }
-  }
-
-  Future<void> saveWithSelection(
-    CustomRouting routing, {
-    int? applyProfileId,
-    bool append = false,
-  }) async {
-    final link = ref.keepAlive();
-    try {
-      final current = state.value ?? await future;
-      final next = List<CustomRouting>.from(current);
-      final index = next.indexWhere((item) => item.id == routing.id);
-      final CustomRouting placed;
-      if (!append && index != -1) {
-        placed = routing;
-        next[index] = placed;
-      } else {
-        placed = routing.copyWith(
-          order:
-              routing.order ??
-              indexing.generateKeyBetween(next.lastOrNull?.order, null),
-        );
-        if (index != -1) {
-          next[index] = placed;
-        } else {
-          next.add(placed);
-        }
-      }
-      await optimisticAsync(
-        next,
-        _reapplyAfter(ref, () async {
-          await database.customRoutingsDao.saveWithSelection(
-            placed,
-            profileId: applyProfileId,
-            append: append,
-          );
-          if (applyProfileId != null && ref.mounted) {
-            ref.invalidate(profileCustomRoutingIdsProvider(applyProfileId));
-          }
-        }),
-      );
-    } finally {
-      link.close();
-    }
-  }
-
-  void duplicate(CustomRouting routing) {
-    final index = value.indexWhere((item) => item.id == routing.id);
-    if (index == -1) {
-      return;
-    }
-    final copy = routing.duplicated().copyWith(
-      order: indexing.generateKeyBetween(
-        value[index].order,
-        value.safeGet(index + 1)?.order,
-      ),
-    );
-    optimistic(
-      [...value]..insert(index + 1, copy),
-      _reapplyAfter(ref, () => database.customRoutingsDao.put(copy)),
-    );
-  }
-
-  void del(int id) {
-    optimistic(
-      value.where((item) => item.id != id).toList(),
-      _reapplyAfter(ref, () => database.customRoutingsDao.del(id)),
-    );
-  }
-
-  void order(int oldIndex, int newIndex) {
-    final item = value[oldIndex];
-    final next = value.copyAndReorder(oldIndex, newIndex);
-    final newOrder = indexing.generateKeyBetween(
-      next.safeGet(newIndex - 1)?.order,
-      next.safeGet(newIndex + 1)?.order,
-    )!;
-    next[newIndex] = item.copyWith(order: newOrder);
-    optimistic(
-      next,
-      _reapplyAfter(
-        ref,
-        () => database.customRoutingsDao.order(id: item.id, order: newOrder),
-      ),
-    );
-  }
-}
-
-@riverpod
-class ProfileCustomRoutingIds extends _$ProfileCustomRoutingIds
-    with AsyncNotifierMixin, OptimisticMixin {
-  @override
-  List<int> get value => state.value ?? [];
-
-  @override
-  Stream<List<int>> build(int profileId) {
-    final query = database.customRoutingsDao.querySelectedIds(profileId);
-    return settled(query.watch(), query.get);
-  }
-
-  @override
-  bool updateShouldNotify(
-    AsyncValue<List<int>> previous,
-    AsyncValue<List<int>> next,
-  ) {
-    return !intListEquality.equals(previous.value, next.value);
-  }
-
-  Future<void> ensureSelected(int routingId) async {
-    final link = ref.keepAlive();
-    try {
-      final current = state.value ?? await future;
-      final next = current.contains(routingId)
-          ? current
-          : [...current, routingId];
-      await optimisticAsync(
-        next,
-        _reapplyAfter(
-          ref,
-          () => database.customRoutingsDao.ensureSelected(profileId, routingId),
-        ),
-      );
-    } finally {
-      link.close();
-    }
-  }
-
-  void toggle(int routingId) {
-    if (value.contains(routingId)) {
-      optimistic(
-        value.where((item) => item != routingId).toList(),
-        _reapplyAfter(
-          ref,
-          () => database.customRoutingsDao.delSelected(profileId, routingId),
-        ),
-      );
-      return;
-    }
-    optimistic(
-      [...value, routingId],
-      _reapplyAfter(
-        ref,
-        () => database.customRoutingsDao.putSelected(profileId, routingId),
-      ),
-    );
   }
 }

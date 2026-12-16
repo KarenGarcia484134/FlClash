@@ -8,49 +8,6 @@ part of '../outbound_ip.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-
-@ProviderFor(dashboardOutboundIpGroup)
-final dashboardOutboundIpGroupProvider = DashboardOutboundIpGroupProvider._();
-
-final class DashboardOutboundIpGroupProvider
-    extends $FunctionalProvider<String, String, String>
-    with $Provider<String> {
-  DashboardOutboundIpGroupProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'dashboardOutboundIpGroupProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$dashboardOutboundIpGroupHash();
-
-  @$internal
-  @override
-  $ProviderElement<String> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  String create(Ref ref) {
-    return dashboardOutboundIpGroup(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<String>(value),
-    );
-  }
-}
-
-String _$dashboardOutboundIpGroupHash() =>
-    r'ded6b6029ed11480f641fca774bc0b53c5c289d4';
-
 /// Keyed by the outbound a lookup pins: a node name, `DIRECT`, or
 /// [routedOutbound] for whatever the rules pick right now.
 
@@ -93,7 +50,7 @@ final class OutboundIpProbeProvider
   }
 }
 
-String _$outboundIpProbeHash() => r'25d141fcd6cf54ba5843388c1a7dc3d312f2e43f';
+String _$outboundIpProbeHash() => r'992a73af113230a6987e8a6975fd280d8e2d8beb';
 
 /// Keyed by the outbound a lookup pins: a node name, `DIRECT`, or
 /// [routedOutbound] for whatever the rules pick right now.

@@ -43,6 +43,7 @@ void main() {
           ]),
         ),
         coreStatusProvider.overrideWithBuild((_, _) => CoreStatus.connected),
+        initProvider.overrideWithBuild((_, _) => true),
       ],
     );
     globalState.container = container;
@@ -98,6 +99,57 @@ void main() {
 
   Finder inSheet(Finder finder) =>
       find.descendant(of: find.byType(ProxiesView), matching: finder);
+
+  testWidgets('until init ends the cards hold the groups\' place instead of '
+      'saying there are none', (tester) async {
+    container.read(initProvider.notifier).value = false;
+
+    for (final status in [CoreStatus.disconnected, CoreStatus.connected]) {
+      container.read(coreStatusProvider.notifier).value = status;
+      for (final (density, card) in [
+        (DashboardDensity.standard, const ProxyGroupsCard()),
+        (DashboardDensity.standard, const ProxyGroupsSummaryCard()),
+        (DashboardDensity.mobile, const ProxyGroupsSummaryCard()),
+      ]) {
+        await pumpCard(tester, density: density, card: card);
+
+        expect(find.byType(SkeletonPill), findsWidgets);
+        expect(find.text('No Proxy group yet'), findsNothing);
+        expect(find.text('Core is not running'), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+    }
+
+    container.read(groupsProvider.notifier).value = [
+      _group('Auto', ['HK-01'], now: 'HK-01'),
+    ];
+    await pumpCard(tester);
+    expect(name('Auto'), findsNothing);
+
+    container.read(initProvider.notifier).value = true;
+    await tester.pump();
+    expect(name('Auto'), findsWidgets);
+    expect(find.byType(SkeletonPill), findsNothing);
+  });
+
+  for (final type in ProxiesType.values) {
+    testWidgets('until init ends the ${type.name} proxies page loads instead '
+        'of saying there are no proxies', (tester) async {
+      container.read(initProvider.notifier).value = false;
+      container
+          .read(proxiesStyleSettingProvider.notifier)
+          .update((state) => state.copyWith(type: type));
+
+      await pumpCard(tester, height: 600, card: const ProxiesView());
+      expect(find.byType(NullStatus), findsNothing);
+
+      container.read(initProvider.notifier).value = true;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(NullStatus), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('without groups both cards say why', (tester) async {
     await pumpCard(tester);
@@ -395,103 +447,5 @@ void main() {
 
     await pumpCard(tester, density: DashboardDensity.mobile);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('the timeout chip lists the timed out groups and opens one', (
-    tester,
-  ) async {
-    container.read(groupsProvider.notifier).value = [
-      _group('Auto', ['HK-01'], now: 'HK-01'),
-      _group('Media', ['JP-01', 'US-01'], now: 'JP-01'),
-      _group('Game', ['SG-01'], now: 'SG-01'),
-    ];
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'HK-01': 48, 'JP-01': -1, 'SG-01': -2},
-    };
-    await pumpCard(tester);
-
-    await tester.tap(find.byKey(const ValueKey('dashboard-timeout-chip')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const ValueKey('failed-group-Media')), findsOneWidget);
-    expect(find.byKey(const ValueKey('failed-group-Game')), findsOneWidget);
-    expect(find.byKey(const ValueKey('failed-group-Auto')), findsNothing);
-    expect(find.text('Current node: JP-01 · Timeout'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('failed-group-Media')));
-    await tester.pumpAndSettle();
-
-    expect(container.read(currentProfileProvider)!.currentGroupName, 'Media');
-    expect(
-      inSheet(find.byKey(const ValueKey('group-failure-banner-Media'))),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('the list layout tags only the timed out group headers', (
-    tester,
-  ) async {
-    container
-        .read(proxiesStyleSettingProvider.notifier)
-        .update((state) => state.copyWith(type: ProxiesType.list));
-    container.read(groupsProvider.notifier).value = [
-      _group('Auto', ['HK-01'], now: 'HK-01'),
-      _group('Media', ['JP-01'], now: 'JP-01'),
-    ];
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'HK-01': 48, 'JP-01': -1},
-    };
-    await pumpCard(tester);
-
-    await tester.tap(name('Media').first);
-    await tester.pumpAndSettle();
-
-    expect(
-      inSheet(find.byKey(const ValueKey('group-failure-tag-Media'))),
-      findsOneWidget,
-    );
-    expect(
-      inSheet(find.byKey(const ValueKey('group-failure-tag-Auto'))),
-      findsNothing,
-    );
-  });
-
-  testWidgets('the timed out sheet marks recovered groups and retries', (
-    tester,
-  ) async {
-    container.read(groupsProvider.notifier).value = [
-      _group('Auto', ['HK-01'], now: 'HK-01'),
-      _group('Media', ['JP-01'], now: 'JP-01'),
-      _group('Game', ['SG-01'], now: 'SG-01'),
-    ];
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'HK-01': 48, 'JP-01': -1, 'SG-01': -1},
-    };
-    await pumpCard(tester);
-    await tester.tap(find.byKey(const ValueKey('dashboard-timeout-chip')));
-    await tester.pumpAndSettle();
-    expect(find.text('Retry all'), findsOneWidget);
-
-    container.read(delayTestingGroupsProvider.notifier).start('Media');
-    await tester.pump();
-    expect(find.text('Retrying…'), findsOneWidget);
-    container.read(delayTestingGroupsProvider.notifier).stop('Media');
-
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'HK-01': 48, 'JP-01': 120, 'SG-01': -1},
-    };
-    await tester.pump();
-    expect(
-      find.byKey(const ValueKey('group-recovered-tag-Media')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey('failed-group-Auto')), findsNothing);
-    expect(find.byKey(const ValueKey('failed-groups-recovered')), findsNothing);
-
-    container.read(delayDataSourceProvider.notifier).value = {
-      _testUrl: {'HK-01': 48, 'JP-01': 120, 'SG-01': 90},
-    };
-    await tester.pump();
-    expect(find.text('All groups have recovered'), findsOneWidget);
   });
 }

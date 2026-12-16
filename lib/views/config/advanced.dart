@@ -3,10 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/ui/ui.dart';
-import 'package:fl_clash/views/config/custom_routings.dart';
-import 'package:fl_clash/views/config/dialer_proxy.dart';
 import 'package:fl_clash/views/config/dns.dart';
-import 'package:fl_clash/views/config/listeners.dart';
 import 'package:fl_clash/views/config/filters.dart';
 import 'package:fl_clash/views/config/icon_sets.dart';
 import 'package:fl_clash/views/config/mitm.dart';
@@ -15,9 +12,9 @@ import 'package:fl_clash/views/config/network.dart';
 import 'package:fl_clash/views/config/providers.dart';
 import 'package:fl_clash/views/config/scripts.dart';
 import 'package:fl_clash/views/config/tailscale.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/views/profiles/custom/custom_proxies.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'rules.dart';
 
@@ -48,35 +45,6 @@ class AdvancedConfigView extends ConsumerWidget {
         title: Text(appLocalizations.addedRules),
         leading: const GlyphIcon(AppGlyphs.rules),
         widget: const AddedRulesView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.customRouting),
-        leading: const GlyphIcon(AppGlyphs.split),
-        widget: const CustomRoutingsView(),
-      ),
-      ListItem.open(
-        title: const Text('Tailscale'),
-        leading: const GlyphIcon(AppGlyphs.vpn),
-        widget: const TailscaleView(),
-      ),
-      ListItem.open(
-        title: Text(appLocalizations.listeners),
-        leading: const GlyphIcon(AppGlyphs.devices),
-        widget: const ListenersView(),
-      ),
-      Consumer(
-        builder: (context, ref, _) => ListItem.open(
-          title: Text(appLocalizations.dialerProxy),
-          subtitle: switch (dialerProxySkippedCount(ref)) {
-            0 => null,
-            final count => Text(
-              appLocalizations.dialerProxySkippedTip(count),
-              style: TextStyle(color: context.colorScheme.error),
-            ),
-          },
-          leading: const GlyphIcon(AppGlyphs.link),
-          widget: const DialerProxyView(),
-        ),
       ),
       ListItem.open(
         title: Text(appLocalizations.script),
@@ -117,25 +85,28 @@ class AdvancedConfigView extends ConsumerWidget {
         children: [
           generateSection(items: items),
           generateSection(
+            title: appLocalizations.meshNetworks,
+            items: const [TailscaleEntry()],
+          ),
+          generateSection(
             title: appLocalizations.customResources,
             items: customItems,
           ),
-          if (rsFeature)
-            generateSection(
-              title: appLocalizations.mitm,
-              footer: isAndroid ? appLocalizations.mitmAndroidRootDesc : null,
-              last: true,
-              items: [
-                const MitmEnableItem(),
-                const MitmModulesItem(),
-                const MitmHostnameItem(),
-                ListItem.open(
-                  title: Text(appLocalizations.options),
-                  leading: const GlyphIcon(AppGlyphs.sliders),
-                  widget: MitmOptionsView(isAndroid: isAndroid),
-                ),
-              ],
-            ),
+          generateSection(
+            title: appLocalizations.mitm,
+            footer: isAndroid ? appLocalizations.mitmAndroidRootDesc : null,
+            last: true,
+            items: [
+              const MitmEnableItem(),
+              const MitmModulesItem(),
+              const MitmHostnameItem(),
+              ListItem.open(
+                title: Text(appLocalizations.options),
+                leading: const GlyphIcon(AppGlyphs.sliders),
+                widget: MitmOptionsView(isAndroid: isAndroid),
+              ),
+            ],
+          ),
         ],
       ),
     );

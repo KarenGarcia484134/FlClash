@@ -8,9 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-import 'detachable_back_layer.dart';
-
 part 'scaffold_actions.dart';
+part 'scaffold_search_motion.dart';
 part 'scaffold_search.dart';
 
 class AppBarSearchState {
@@ -330,19 +329,6 @@ class ScaffoldState extends State<Scaffold>
     _searchFocusNode.unfocus();
   }
 
-  final _backLayerKey = GlobalKey<DetachableBackLayerScopeState>();
-
-  /// Runs [action] as if the search or sorting layer were not on the route,
-  /// so a pop it makes reaches the route.
-  void runWithoutBackLayer(VoidCallback action) {
-    final layer = _backLayerKey.currentState;
-    if (layer == null) {
-      action();
-      return;
-    }
-    layer.runWithoutLayer(action);
-  }
-
   void _handleExitAppBarLayer() {
     handleExitSearching();
     if (_sorting) {
@@ -363,136 +349,23 @@ class ScaffoldState extends State<Scaffold>
     super.dispose();
   }
 
-  Widget _buildDockedSearch(AppBarSearchState searchState) {
-    final colorScheme = context.colorScheme;
-    final glass = LiquidGlassScope.of(context);
-    const height = BottomInsetScope.dockedSearchHeight;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final field = ElasticPress(
-      child: GooPane(
-        child: SearchField(
-          height: height,
-          controller: _textController,
-          focusNode: _searchFocusNode,
-          onChanged: searchState.onSearch,
-        ),
-      ),
-    );
-    final cancel = TextFieldTapRegion(
-      child: TonalButtonTheme(
-        size: TonalButtonSize.docked,
-        child: _barButton(
-          IconButtonData(
-            glyph: Glyphs.close,
-            tooltip: UiLocalizations.of(context).cancel,
-            onPressed: _handleCancelDockedSearch,
-          ),
-        ),
-      ),
-    );
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: BottomInsetScope.dockedSearchMargin,
-        right: BottomInsetScope.dockedSearchMargin,
-        bottom: BottomInsetScope.dockedSearchMargin,
-      ),
-      // A surface of its own, so the list runs under it, not a sheet-wide band.
-      child: SafeArea(
-        left: false,
-        top: false,
-        right: false,
-        child: GooSurface(
-          glass: glass ? LiquidGlassStyle.pill(colorScheme) : null,
-          color: SurfaceLevel.floatingOf(colorScheme).colorOf(colorScheme),
-          shadows: glass ? const [] : dockShadows(colorScheme),
-          child: ListenableBuilder(
-            listenable: Listenable.merge([_searchFocusNode, _textController]),
-            builder: (context, _) {
-              final active =
-                  _searchFocusNode.hasFocus || _textController.text.isNotEmpty;
-              // iOS 27 offers the cancel button while its bottom field is in
-              // use, drawn out of the field's end.
-              return TweenAnimationBuilder<double>(
-                tween: Tween(end: active ? 1 : 0),
-                duration: context.motionDuration(_searchSettleDuration),
-                curve: _searchCurve,
-                builder: (_, t, _) {
-                  final grown = math.max(t, 0.0);
-                  return SizedBox(
-                    height: height,
-                    child: Stack(
-                      children: [
-                        PositionedDirectional(
-                          top: 0,
-                          end: 0,
-                          width: height,
-                          height: height,
-                          child: ExcludeFocus(
-                            excluding: !active,
-                            child: ExcludeSemantics(
-                              excluding: !active,
-                              child: IgnorePointer(
-                                ignoring: !active,
-                                child: Transform(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  transform: Matrix4.translationValues(
-                                    (rtl ? -1 : 1) * height / 2 * (1 - t),
-                                    0,
-                                    0,
-                                  )..scaleByDouble(grown, grown, 1, 1),
-                                  child: Opacity(
-                                    opacity: _shownAt(t),
-                                    child: cancel,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        PositionedDirectional(
-                          top: 0,
-                          bottom: 0,
-                          start: 0,
-                          end: (height + _searchFieldGap) * grown,
-                          child: field,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
   VoidCallback get _closeSheet =>
       SheetProvider.of(context)?.onClose ?? () => context.safeNestedPop();
 
-  Widget _buildPopButton({
-    required bool useCloseIcon,
-    required VoidCallback onPressed,
-  }) {
-    final localizations = UiLocalizations.of(context);
-    return AppBarActionButton(
-      data: useCloseIcon
-          ? IconButtonData(
-              glyph: Glyphs.close,
-              onPressed: onPressed,
-              tooltip: localizations.close,
-            )
-          : IconButtonData(
-              glyph: Glyphs.backFor(Theme.of(context).platform),
-              onPressed: onPressed,
-              tooltip: localizations.back,
-            ),
-    );
-  }
-
   Widget? _buildLeading(VoidCallback? backAction, {required _SheetPop? pop}) {
-    final button = _buildLeadingButton(backAction, pop: pop);
+    final button = _buildLeadingButton(
+      context,
+      backAction: backAction == null
+          ? null
+          : () {
+              if (!mounted) {
+                return;
+              }
+              backAction();
+            },
+      closeSheet: _closeSheet,
+      pop: pop,
+    );
     if (button == null) {
       return null;
     }
@@ -512,68 +385,6 @@ class ScaffoldState extends State<Scaffold>
           ),
         ),
       ),
-    );
-  }
-
-  Widget? _buildLeadingButton(
-    VoidCallback? backAction, {
-    required _SheetPop? pop,
-  }) {
-    if (pop != null) {
-      if (pop.atFoot) {
-        return null;
-      }
-      return _buildPopButton(
-        useCloseIcon: pop.useCloseIcon,
-        onPressed: pop.useCloseIcon
-            ? _closeSheet
-            : backAction ?? () => Navigator.of(context).pop(),
-      );
-    }
-    if (backAction != null) {
-      return _buildPopButton(
-        useCloseIcon: false,
-        onPressed: () {
-          if (!mounted) {
-            return;
-          }
-          backAction();
-        },
-      );
-    }
-    final route = ModalRoute.of(context);
-    if (route?.impliesAppBarDismissal != true) {
-      return null;
-    }
-    return _buildPopButton(
-      useCloseIcon: route is PageRoute && route.fullscreenDialog,
-      onPressed: () => Navigator.maybePop(context),
-    );
-  }
-
-  Widget _buildKeywords(List<ScaffoldKeyword> keywords) {
-    final caption = widget.keywordsCaption;
-    final strip = _KeywordStrip(keywords: keywords);
-    if (caption == null) {
-      return strip;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        strip,
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.listInsets.margin),
-          child: DefaultTextStyle.merge(
-            style: AppTextStyle.caption1
-                .of(context)
-                .copyWith(color: context.colorScheme.onSurfaceVariant),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            child: caption,
-          ),
-        ),
-      ],
     );
   }
 
@@ -742,26 +553,6 @@ class ScaffoldState extends State<Scaffold>
     );
   }
 
-  Widget _buildFootActions(IconButtonData confirmation) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: AlertActions(
-        actions: [
-          TextButton(
-            onPressed: _closeSheet,
-            child: Text(UiLocalizations.of(context).cancel),
-          ),
-          TextButton(
-            onPressed: confirmation.isLoading ? null : confirmation.onPressed,
-            child: confirmation.isLoading
-                ? ActivityIndicator(size: TonalButtonSize.bar.icon)
-                : Text(confirmation.tooltip!),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildAppBarWrap(Widget appBar, {required bool barSearch}) {
     return TonalButtonTheme(
       glass: LiquidGlassScope.of(context),
@@ -773,8 +564,7 @@ class ScaffoldState extends State<Scaffold>
           if (barSearch)
             Positioned.fill(child: _buildBarSearch(fills: _searchFillsBar)),
           if (_isSearch || _sorting)
-            DetachableBackLayerScope(
-              key: _backLayerKey,
+            BackLayerScope(
               onBack: _handleExitAppBarLayer,
               child: const SizedBox.shrink(),
             ),
@@ -908,13 +698,29 @@ class ScaffoldState extends State<Scaffold>
                 ? null
                 : Padding(
                     padding: const EdgeInsets.only(top: 4, bottom: 16),
-                    child: _buildKeywords(keywords.value),
+                    child: _buildKeywordsBar(
+                      context,
+                      keywords.value,
+                      caption: widget.keywordsCaption,
+                    ),
                   ),
-      foot: docked == null ? null : _buildDockedSearch(docked),
+      foot: docked == null
+          ? null
+          : _buildDockedSearch(
+              context,
+              searchState: docked,
+              controller: _textController,
+              focusNode: _searchFocusNode,
+              onCancel: _handleCancelDockedSearch,
+            ),
       footHidden: _sorting,
       footInset: BottomInsetScope.dockedSearchInset,
       footActions: form.pop?.atFoot == true
-          ? _buildFootActions(widget.confirmationAction!)
+          ? _buildFootActions(
+              context,
+              confirmation: widget.confirmationAction!,
+              onCancel: _closeSheet,
+            )
           : null,
       backgroundColor: widget.backgroundColor,
       resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,

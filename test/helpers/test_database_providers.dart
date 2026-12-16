@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 
@@ -36,62 +35,6 @@ class TestClashProviders extends ClashProviders {
 
   @override
   Stream<List<ClashProvider>> build() => Stream.value(initial);
-}
-
-class TestCustomRoutings extends CustomRoutings {
-  final List<CustomRouting> initial;
-
-  TestCustomRoutings([this.initial = const []]);
-
-  @override
-  Stream<List<CustomRouting>> build() => Stream.value(initial);
-
-  @override
-  Future<void> saveWithSelection(
-    CustomRouting routing, {
-    int? applyProfileId,
-    bool append = false,
-  }) async {
-    final link = ref.keepAlive();
-    try {
-      final next = List<CustomRouting>.from(value);
-      final index = next.indexWhere((item) => item.id == routing.id);
-      if (index != -1) {
-        next[index] = routing;
-      } else {
-        next.add(routing);
-      }
-      state = AsyncData(next);
-      if (applyProfileId != null) {
-        final idsNotifier = ref.read(
-          profileCustomRoutingIdsProvider(applyProfileId).notifier,
-        );
-        if (!idsNotifier.value.contains(routing.id)) {
-          idsNotifier.toggle(routing.id);
-        }
-      }
-    } finally {
-      link.close();
-    }
-  }
-}
-
-class TestProfileCustomRoutingIds extends ProfileCustomRoutingIds {
-  final List<int> initial;
-
-  TestProfileCustomRoutingIds([this.initial = const []]);
-
-  @override
-  Stream<List<int>> build(int profileId) => Stream.value(initial);
-
-  @override
-  void toggle(int routingId) {
-    state = AsyncData(
-      value.contains(routingId)
-          ? value.where((item) => item != routingId).toList()
-          : [...value, routingId],
-    );
-  }
 }
 
 class TestMitmModules extends MitmModules {

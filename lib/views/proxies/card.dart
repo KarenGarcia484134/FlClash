@@ -1,10 +1,10 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/models/custom_proxy_names.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/config/dialer_proxy.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,7 +41,7 @@ bool _isAddableToLocal(Proxy proxy, {required bool isCustomProfile}) {
       GroupTypeExtension.getGroupType(proxy.type) == null;
 }
 
-class ProxyCard extends StatelessWidget {
+class ProxyCard extends ConsumerWidget {
   final String groupName;
   final Proxy proxy;
   final GroupType groupType;
@@ -130,7 +130,7 @@ class ProxyCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final measure = globalState.measure;
     final isLoose = type == ProxyCardType.loose;
     final delayText = _DelayText(
@@ -165,17 +165,8 @@ class ProxyCard extends StatelessWidget {
               children: [
                 Flexible(
                   flex: 1,
-                  child: Consumer(
-                    builder: (context, ref, _) => TooltipText(
-                      text: Text(
-                        [
-                          proxy.type,
-                          ?dialerProxySubtitle(ref, context, proxy.name),
-                        ].join(' · '),
-                        maxLines: 1,
-                        style: typeStyle,
-                      ),
-                    ),
+                  child: TooltipText(
+                    text: Text(proxy.type, maxLines: 1, style: typeStyle),
                   ),
                 ),
                 delayText,
@@ -199,46 +190,42 @@ class ProxyCard extends StatelessWidget {
             (profile) => profile?.type == ProfileType.custom,
           ),
         );
-        final card = Card(
-          radius: AppCorner.lg,
-          enterActionsOnRight: true,
-          key: key,
-          onPressed: () => _handleSelect(ref),
-          isSelected: inUse,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
-                children: [
-                  Expanded(child: proxyNameText),
-                  if (pinned)
-                    SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
-                  else if (inUse)
-                    const SelectionBadge(),
-                ],
-              ),
-              const SizedBox(height: 8),
-              details,
-            ],
-          ),
-        );
-        final menuItems = [
-          ..._menuItems(
+        return ContextMenuRegion(
+          menuItems: _menuItems(
             context,
             ref,
             inUse: inUse,
             pinned: pinned,
             addable: _isAddableToLocal(proxy, isCustomProfile: isCustomProfile),
           ),
-          ...proxyNodeMenuItems(context, ref, proxy, testUrl: testUrl),
-        ];
-        return menuItems.isEmpty
-            ? card
-            : ContextMenuRegion(menuItems: menuItems, child: card);
+          child: Card(
+            radius: AppCorner.lg,
+            enterActionsOnRight: true,
+            key: key,
+            onPressed: () => _handleSelect(ref),
+            isSelected: inUse,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Expanded(child: proxyNameText),
+                    if (pinned)
+                      SelectionBadge(glyph: Glyphs.pin, tonal: !inUse)
+                    else if (inUse)
+                      const SelectionBadge(),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                details,
+              ],
+            ),
+          ),
+        );
       },
     );
   }
@@ -260,12 +247,8 @@ class _ProxyDesc extends ConsumerWidget {
             ).select((state) => state.proxyName),
           )
         : proxy.name;
-    final desc = nodeName == proxy.name
-        ? proxy.type
-        : '${proxy.type}($nodeName)';
-    final via = dialerProxySubtitle(ref, context, proxy.name);
     return EmojiText(
-      via == null ? desc : '$desc · $via',
+      nodeName == proxy.name ? proxy.type : '${proxy.type}($nodeName)',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: style,

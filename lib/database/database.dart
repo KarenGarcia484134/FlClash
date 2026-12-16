@@ -7,16 +7,13 @@ import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/mitm_module.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:path/path.dart' show join;
 
 part 'clash_providers.dart';
 part 'converter.dart';
 part 'custom_proxies.dart';
-part 'custom_routings.dart';
 part 'dialers.dart';
 part 'generated/database.g.dart';
 part 'groups.dart';
@@ -26,6 +23,7 @@ part 'mitm_modules.dart';
 part 'profiles.dart';
 part 'rules.dart';
 part 'scripts.dart';
+part 'table_ext.dart';
 
 @DriftDatabase(
   tables: [
@@ -39,8 +37,6 @@ part 'scripts.dart';
     ClashProviders,
     CustomProxies,
     ProxyDialers,
-    CustomRoutings,
-    ProfileCustomRoutings,
     IpQualities,
     MitmModules,
   ],
@@ -54,22 +50,20 @@ part 'scripts.dart';
     ClashProvidersDao,
     CustomProxiesDao,
     ProxyDialersDao,
-    CustomRoutingsDao,
     IpQualitiesDao,
     MitmModulesDao,
   ],
 )
 class Database extends _$Database {
-  Database([QueryExecutor? executor, this._mitmModulesDirPath])
+  Database([QueryExecutor? executor])
     : _filePath = executor == null ? _appDatabasePath : null,
       super(executor ?? _openConnection());
 
   @visibleForTesting
-  Database.onFile(File file, [this._mitmModulesDirPath])
+  Database.onFile(File file)
     : _filePath = (() async => file.path),
       super(_openFile(file));
 
-  final String? _mitmModulesDirPath;
   final Future<String> Function()? _filePath;
   Future<String?>? _resolvedPath;
 
@@ -154,22 +148,18 @@ class Database extends _$Database {
 
     controller = StreamController<T>(
       onListen: () {
-        updates = tableUpdates(TableUpdateQuery.onAllTables(tables)).listen(
-          (_) => unawaited(fetch()),
-          onDone: () {
-            canceled = true;
-            updates = null;
-            if (!controller.isClosed) {
-              unawaited(controller.close());
-            }
-          },
-        );
+        updates = tableUpdates(
+          TableUpdateQuery.onAllTables(tables),
+        ).listen((_) => unawaited(fetch()));
         unawaited(fetch());
       },
       onCancel: () async {
         canceled = true;
         await updates?.cancel();
         updates = null;
+        if (!controller.isClosed) {
+          await controller.close();
+        }
       },
     );
     return controller.stream;
@@ -179,8 +169,6 @@ class Database extends _$Database {
   MigrationStrategy get migration {
     return MigrationStrategy(
       onUpgrade: (m, from, to) => transaction(() async {
-        final initialRuleCols = await _columnsOf(rules.actualTableName);
-        final initialMitmCols = await _columnsOf(mitmModules.actualTableName);
         if (from < 2) {
           await m.createTable(iconRecords);
           await _migrateV1Rules();
@@ -229,94 +217,36 @@ class Database extends _$Database {
             customProxies.emptyOptions,
           );
         }
-        // Both this fork and upstream shipped their own tables as v21, so a
-        // v21 database holds one set or the other; v22 adds whichever is
-        // missing.
+        if (from < 21) {
+          await _createTableIfMissing(m, ipQualities);
+        }
         if (from < 22) {
-          await _createTableIfMissing(m, customRoutings);
-          await _createTableIfMissing(m, profileCustomRoutings);
-          await _createTableIfMissing(m, ipQualities);
-        }
-        // Upstream's v22 created the MITM modules table and v23 rebuilt it;
-        // this fork's v22 had no such table, so a fork v22 database
-        // creates it here instead of rebuilding a table that is not there.
-        if (from < 23) {
-          if (!await _createTableIfMissing(m, mitmModules)) {
-            final cols = await _columnsOf(mitmModules.actualTableName);
-            if (cols.contains('update_interval_minutes') ||
-                !cols.contains(mitmModules.asksConsent.name) ||
-                !cols.contains(mitmModules.accepted.name)) {
-              await m.alterTable(
-                TableMigration(
-                  mitmModules,
-                  newColumns: [
-                    if (!cols.contains(mitmModules.asksConsent.name))
-                      mitmModules.asksConsent,
-                    if (!cols.contains(mitmModules.accepted.name))
-                      mitmModules.accepted,
-                  ],
-                ),
-              );
-            }
-          }
-        }
-        // v24 joins the fork (custom routings, IP qualities at v22) and
-        // upstream (MITM modules at v22/v23): any database from either side
-        // gains whatever tables it is missing, keeping the rows it has.
-        if (from < 24) {
-          await _createTableIfMissing(m, customRoutings);
-          await _createTableIfMissing(m, profileCustomRoutings);
-          await _createTableIfMissing(m, ipQualities);
           await _createTableIfMissing(m, mitmModules);
+        }
+        if (from < 23) {
+          await m.alterTable(
+            TableMigration(
+              mitmModules,
+              newColumns: [mitmModules.asksConsent, mitmModules.accepted],
+            ),
+          );
+        }
+        if (from < 24) {
           await _mergeExtendModes();
         }
         if (from < 25) {
-          final customRoutingsCols = await _columnsOf(
-            customRoutings.actualTableName,
-          );
-          final ruleCols = await _columnsOf(rules.actualTableName);
-          if (from == 24 &&
-              customRoutingsCols.isNotEmpty &&
-              !ruleCols.contains(rules.customExit.name)) {
-            await _mergeExtendModes();
-          }
           await _addColumnIfMissing(m, rules, rules.customExit);
           await _addColumnIfMissing(m, profiles, profiles.exitTargets);
-          await _matchTargetToExit(
-            markCustomExits: !initialRuleCols.contains(rules.customExit.name),
-          );
+          await _matchTargetToExit();
         }
         if (from < 26) {
           // v23 rebuilds the table with both columns; v26 adds what is missing.
           await _addColumnIfMissing(m, mitmModules, mitmModules.asksConsent);
           await _addColumnIfMissing(m, mitmModules, mitmModules.accepted);
-          if (initialMitmCols.isNotEmpty &&
-              (!initialMitmCols.contains(mitmModules.asksConsent.name) ||
-                  !initialMitmCols.contains(mitmModules.accepted.name))) {
-            await _recordMitmConsent(
-              preserveExistingAccepted: initialMitmCols.contains(
-                mitmModules.accepted.name,
-              ),
-            );
-          }
+          await _recordMitmConsent();
         }
         if (from < 27) {
-          await _createTableIfMissing(m, customRoutings);
-          await _createTableIfMissing(m, profileCustomRoutings);
-          await _createTableIfMissing(m, ipQualities);
-          await _createTableIfMissing(m, mitmModules);
-          await _addColumnIfMissing(m, mitmModules, mitmModules.asksConsent);
-          await _addColumnIfMissing(m, mitmModules, mitmModules.accepted);
-          if (from == 26 &&
-              initialMitmCols.isNotEmpty &&
-              (!initialMitmCols.contains(mitmModules.asksConsent.name) ||
-                  !initialMitmCols.contains(mitmModules.accepted.name))) {
-            await _recordMitmConsent(
-              preserveExistingAccepted: initialMitmCols.contains(
-                mitmModules.accepted.name,
-              ),
-            );
-          }
+          await _addColumnIfMissing(m, profiles, profiles.trustInbounds);
         }
       }),
       beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
@@ -379,74 +309,29 @@ class Database extends _$Database {
     );
   }
 
-  Future<String?> _resolveMitmModulesDirPath() async {
-    if (_mitmModulesDirPath case final path?) {
-      return path;
-    }
-    try {
-      return await appPath.mitmModulesDirPath;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<void> _recordMitmConsent({
-    bool preserveExistingAccepted = false,
-  }) async {
-    final rows = await select(mitmModules).get();
-    if (rows.isEmpty) {
-      return;
-    }
-    final directory = await _resolveMitmModulesDirPath();
-    for (final row in rows) {
-      final fileAsks = directory == null
-          ? null
-          : await _fileAsksConsent(directory, row);
-      bool? accepted = row.enabled ? null : false;
-      if (row.enabled && (row.scripts > 0 || fileAsks == true)) {
-        accepted = true;
-      }
-      final Value<bool?> acceptedValue = preserveExistingAccepted
-          ? (row.accepted == null &&
-                    row.enabled &&
-                    (row.scripts > 0 || fileAsks == true)
-                ? const Value(true)
-                : const Value.absent())
-          : Value(accepted);
+  /// Read as if each module asks, so an enabled one stays agreed to and the
+  /// next save records what its file asks.
+  Future<void> _recordMitmConsent() async {
+    for (final row in await select(mitmModules).get()) {
       await (update(mitmModules)..where((t) => t.id.equals(row.id))).write(
         MitmModulesCompanion(
-          asksConsent: Value(fileAsks ?? true),
-          accepted: acceptedValue,
+          asksConsent: const Value(true),
+          accepted: Value(row.enabled),
         ),
       );
     }
   }
 
-  Future<bool?> _fileAsksConsent(String directory, RawMitmModule row) async {
-    try {
-      final file = File(join(directory, row.toMitmModule().fileName));
-      return parseMitmModule(
-        await file.readAsString(),
-        values: row.arguments,
-      ).asksConsent;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<void> _matchTargetToExit({required bool markCustomExits}) async {
-    if (markCustomExits) {
-      await customStatement(
-        'UPDATE rules SET custom_exit = 1 '
-        "WHERE upper(trim(rule_target)) = 'MATCH' AND rule_action != 'SUB_RULE' "
-        'AND (profile_id IS NULL OR profile_id IN '
-        "(SELECT id FROM profiles WHERE type != 'custom'))",
-      );
-    }
+  Future<void> _matchTargetToExit() async {
     await customStatement(
-      'UPDATE profiles SET exit_targets = json_set('
-      "coalesce(nullif(trim(exit_targets), ''), '{}'), "
-      r"'$.MATCH', trim(match_target)) "
+      'UPDATE rules SET custom_exit = 1 '
+      "WHERE upper(trim(rule_target)) = 'MATCH' AND rule_action != 'SUB_RULE' "
+      'AND (profile_id IS NULL OR profile_id IN '
+      "(SELECT id FROM profiles WHERE type != 'custom'))",
+    );
+    await customStatement(
+      "UPDATE profiles SET exit_targets = json_object('MATCH', "
+      'trim(match_target)) '
       "WHERE trim(coalesce(match_target, '')) != '' AND type != 'custom'",
     );
     await customStatement('UPDATE profiles SET match_target = NULL');
@@ -696,70 +581,88 @@ class Database extends _$Database {
     }
   }
 
+  Future<DatabaseSnapshot> readSnapshot({required bool includeIconSets}) async {
+    var complete = true;
+    Future<List<T>> read<T extends Object>(Selectable<T> query) async {
+      if (query is! _NonNullSelectable<T>) return query.get();
+      final rows = await query._source.get();
+      final items = rows.nonNulls.toList();
+      if (rows.length != items.length) {
+        complete = false;
+      }
+      return items;
+    }
+
+    return DatabaseSnapshot(
+      profiles: await read(profilesDao.query()),
+      scripts: await read(scriptsDao.query()),
+      rules:
+          await (select(rules)..orderBy([
+                (t) =>
+                    OrderingTerm(expression: t.order, nulls: NullsOrder.last),
+              ]))
+              .map((item) => item.toRule())
+              .get(),
+      disabledRules: await select(
+        disabledRules,
+      ).map((item) => item.toDisabledRule()).get(),
+      proxyGroups:
+          await (select(proxyGroups)..orderBy([
+                (t) =>
+                    OrderingTerm(expression: t.order, nulls: NullsOrder.last),
+              ]))
+              .map((item) => item.toProxyGroup())
+              .get(),
+      clashProviders: await read(clashProvidersDao.query()),
+      customProxies: await read(customProxiesDao.query()),
+      proxyDialers: await read(
+        proxyDialers.readable((row) => row.toProxyDialer()),
+      ),
+      mitmModules: await read(mitmModulesDao.query()),
+      iconSets: includeIconSets ? await read(iconSetsDao.query()) : null,
+      complete: complete,
+    );
+  }
+
   Future<void> restore(
-    List<Profile> profiles,
-    List<Script> scripts,
-    List<Rule> rules,
-    List<DisabledRule> disabledRules,
-    List<ProxyGroup> proxyGroups, {
-    List<ClashProvider> clashProviders = const [],
-    List<CustomProxy> customProxies = const [],
-    List<ProxyDialer> proxyDialers = const [],
-    List<CustomRouting> customRoutings = const [],
-    List<ProfileCustomRouting> profileCustomRoutings = const [],
-    List<MitmModule> mitmModules = const [],
+    DatabaseSnapshot snapshot, {
     bool isOverride = false,
   }) async {
-    if (profiles.isEmpty &&
-        scripts.isEmpty &&
-        rules.isEmpty &&
-        disabledRules.isEmpty &&
-        proxyGroups.isEmpty &&
-        clashProviders.isEmpty &&
-        customProxies.isEmpty &&
-        proxyDialers.isEmpty &&
-        customRoutings.isEmpty &&
-        profileCustomRoutings.isEmpty &&
-        mitmModules.isEmpty) {
-      return;
-    }
     await transaction(() async {
       // Backups taken while foreign keys were off may carry orphaned rows.
       await customStatement('PRAGMA defer_foreign_keys = ON');
       await batch((b) {
-        if (isOverride) {
-          profilesDao.setAllWithBatch(b, profiles);
-          scriptsDao.setAllWithBatch(b, scripts);
-          rulesDao.setAllWithBatch(b, rules, disabledRules);
-          proxyGroupsDao.setAllWithBatch(b, proxyGroups);
-          customProxiesDao.setAllWithBatch(b, customProxies);
-          clashProvidersDao.setAllWithBatch(b, clashProviders);
-          // Rewriting profiles or custom proxies cascades into these.
-          proxyDialersDao.setAllWithBatch(b, proxyDialers);
-          customRoutingsDao.setAllWithBatch(
-            b,
-            customRoutings,
-            profileCustomRoutings,
+        final replace = isOverride && snapshot.complete;
+        if (snapshot.iconSets case final sets?) {
+          if (replace) b.deleteAll(iconSets);
+          b.insertAllOnConflictUpdate(
+            iconSets,
+            sets.map((item) => item.toCompanion()),
           );
-          mitmModulesDao.setAllWithBatch(b, mitmModules);
+        }
+        if (replace) {
+          profilesDao.setAllWithBatch(b, snapshot.profiles);
+          scriptsDao.setAllWithBatch(b, snapshot.scripts);
+          rulesDao.setAllWithBatch(b, snapshot.rules, snapshot.disabledRules);
+          proxyGroupsDao.setAllWithBatch(b, snapshot.proxyGroups);
+          customProxiesDao.setAllWithBatch(b, snapshot.customProxies);
+          clashProvidersDao.setAllWithBatch(b, snapshot.clashProviders);
+          // Rewriting profiles or custom proxies cascades into these.
+          proxyDialersDao.setAllWithBatch(b, snapshot.proxyDialers);
+          mitmModulesDao.setAllWithBatch(b, snapshot.mitmModules);
           return;
         }
         profilesDao.putAllWithBatch(
           b,
-          profiles.map((item) => item.toCompanion()),
+          snapshot.profiles.map((item) => item.toCompanion()),
         );
-        scriptsDao.putAllWithBatch(b, scripts);
-        rulesDao.putAllWithBatch(b, rules, disabledRules);
-        proxyGroupsDao.putAllWithBatch(b, proxyGroups);
-        customProxiesDao.putAllWithBatch(b, customProxies);
-        clashProvidersDao.putAllWithBatch(b, clashProviders);
-        proxyDialersDao.putAllWithBatch(b, proxyDialers);
-        customRoutingsDao.putAllWithBatch(
-          b,
-          customRoutings,
-          profileCustomRoutings,
-        );
-        mitmModulesDao.putAllWithBatch(b, mitmModules);
+        scriptsDao.putAllWithBatch(b, snapshot.scripts);
+        rulesDao.putAllWithBatch(b, snapshot.rules, snapshot.disabledRules);
+        proxyGroupsDao.putAllWithBatch(b, snapshot.proxyGroups);
+        customProxiesDao.putAllWithBatch(b, snapshot.customProxies);
+        clashProvidersDao.putAllWithBatch(b, snapshot.clashProviders);
+        proxyDialersDao.putAllWithBatch(b, snapshot.proxyDialers);
+        mitmModulesDao.putAllWithBatch(b, snapshot.mitmModules);
       });
       await _purgeOrphans();
     });
@@ -774,8 +677,6 @@ class Database extends _$Database {
     final ruleIds = selectOnly(rules)..addColumns([rules.id]);
     final customProxyIds = selectOnly(customProxies)
       ..addColumns([customProxies.id]);
-    final customRoutingIds = selectOnly(customRoutings)
-      ..addColumns([customRoutings.id]);
     await rules.remove(
       (t) => t.profileId.isNotNull() & t.profileId.isNotInQuery(profileIds),
     );
@@ -788,11 +689,6 @@ class Database extends _$Database {
       (t) =>
           t.profileId.isNotInQuery(profileIds) |
           t.proxyId.isNotInQuery(customProxyIds),
-    );
-    await profileCustomRoutings.remove(
-      (t) =>
-          t.profileId.isNotInQuery(profileIds) |
-          t.routingId.isNotInQuery(customRoutingIds),
     );
   }
 }
@@ -822,113 +718,6 @@ const _v17GroupFlags = [
   ('include_all_providers', 'include-all-providers'),
   ('hidden', 'hidden'),
 ];
-
-// SQLite builds before 3.32 cap a statement at 999 bound parameters.
-const _maxBoundValues = 900;
-
-extension TableInfoExt<Tbl extends Table, Row> on TableInfo<Tbl, Row> {
-  void setAll(
-    Batch batch,
-    Iterable<Insertable<Row>> items, {
-    required Expression<bool> Function(Tbl tbl) deleteFilter,
-    bool preDelete = false,
-  }) async {
-    if (preDelete) {
-      batch.deleteWhere(this, deleteFilter);
-    }
-    batch.insertAllOnConflictUpdate(this, items);
-    if (!preDelete) {
-      batch.deleteWhere(this, deleteFilter);
-    }
-  }
-
-  void deleteInChunks<V extends Object>(
-    Batch batch,
-    Iterable<V> values,
-    Expression<bool> Function(Tbl tbl, List<V> chunk) filter,
-  ) {
-    for (final chunk in values.chunks(_maxBoundValues)) {
-      batch.deleteWhere(this, (tbl) => filter(tbl, chunk));
-    }
-  }
-
-  Selectable<int?> get count {
-    final countExp = countAll();
-    final query = select().addColumns([countExp]);
-    return query.map((row) => row.read(countExp));
-  }
-
-  /// [select] that skips a row this version cannot read instead of failing the
-  /// whole query; the row itself stays in the table.
-  Selectable<R> readable<R extends Object>(
-    R Function(Row row) read, {
-    Expression<bool> Function(Tbl tbl)? where,
-    List<OrderingTerm Function(Tbl tbl)> orderBy = const [],
-  }) {
-    final query = selectOnly()..addColumns($columns);
-    if (where != null) {
-      query.where(where(asDslTable));
-    }
-    query.orderBy([for (final term in orderBy) term(asDslTable)]);
-    return _NonNullSelectable(
-      query.map((row) => _readRow(row.rawData.data, read)),
-    );
-  }
-
-  R? _readRow<R extends Object>(
-    Map<String, Object?> data,
-    R Function(Row row) read,
-  ) {
-    try {
-      return read(map(data, tablePrefix: aliasedName) as Row);
-    } catch (error) {
-      commonPrint.log(
-        'Skipped unreadable $actualTableName row: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-      return null;
-    }
-  }
-
-  Future<int> remove(Expression<bool> Function(Tbl tbl) filter) async {
-    return (delete()..where(filter)).go();
-  }
-
-  Future<int> put(Insertable<Row> item) async {
-    return insertOnConflictUpdate(item);
-  }
-}
-
-class _NonNullSelectable<T extends Object> extends Selectable<T> {
-  _NonNullSelectable(this._source);
-
-  final Selectable<T?> _source;
-
-  @override
-  Future<List<T>> get() async => (await _source.get()).nonNulls.toList();
-
-  @override
-  Stream<List<T>> watch() =>
-      _source.watch().map((rows) => rows.nonNulls.toList());
-}
-
-extension SimpleSelectStatementExt<T extends HasResultSet, D>
-    on SimpleSelectStatement<T, D> {
-  Selectable<int> get count {
-    final countExp = countAll();
-    final query = addColumns([countExp]);
-    return query.map((row) => row.read(countExp)!);
-  }
-}
-
-extension JoinedSelectStatementExt<T extends HasResultSet, D>
-    on JoinedSelectStatement<T, D> {
-  Selectable<int> get count {
-    final countExp = countAll();
-    addColumns([countExp]);
-    return map((row) => row.read(countExp)!);
-  }
-}
 
 Future<T> _readFile<T>(
   String path,

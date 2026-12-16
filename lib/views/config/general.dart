@@ -1,15 +1,10 @@
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/common/dkly_ip.dart';
-import 'package:fl_clash/common/node_info.dart';
-import 'package:fl_clash/common/service_probe.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
-import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/views/config/override.dart';
 import 'package:fl_clash/views/config/user_agents.dart';
@@ -55,161 +50,29 @@ class DelayTestTimeoutItem extends ConsumerWidget {
   }
 }
 
-class OutboundIpGroupItem extends ConsumerWidget {
-  const OutboundIpGroupItem({super.key});
-
-  Future<void> _pickGroup(
-    BuildContext context,
-    WidgetRef ref,
-    int profileId,
-  ) async {
-    final appLocalizations = context.appLocalizations;
-    final groups = [
-      for (final group in ref.read(groupsProvider))
-        if (group.hidden != true) group,
-    ];
-    final subtitles = <String, String>{};
-    for (final group in groups) {
-      final now = ref
-          .read(realSelectedProxyStateProvider(group.name))
-          .proxyName;
-      final type = group.type.name;
-      subtitles[group.name] = now.isEmpty || now == group.name
-          ? type
-          : '$type → $now';
-    }
-    final selected = await showSheet<String>(
-      context: context,
-      builder: (context) => SelectionSheet<String>(
-        title: appLocalizations.outboundIpGroup,
-        sections: [
-          const SelectionSection(items: [routedOutbound]),
-          if (groups.isNotEmpty)
-            SelectionSection(
-              label: appLocalizations.proxyGroup,
-              items: [for (final group in groups) group.name],
-              subtitleBuilder: (_, name) => subtitles[name],
-            ),
-        ],
-        labelBuilder: (item) =>
-            item == routedOutbound ? appLocalizations.followRules : item,
-        selectedOf: (sheetRef) =>
-            sheetRef.watch(dashboardOutboundIpGroupProvider),
-        onSelected: (item) => Navigator.of(context).pop(item),
-      ),
-    );
-    if (selected == null || !context.mounted) {
-      return;
-    }
-    if (ref.read(currentProfileIdProvider) != profileId) {
-      return;
-    }
-    if (selected.isNotEmpty &&
-        !ref
-            .read(groupsProvider)
-            .any((group) => group.hidden != true && group.name == selected)) {
-      return;
-    }
-    final profileKey = '$profileId';
-    ref.read(appSettingProvider.notifier).update((state) {
-      final next = Map<String, String>.from(state.outboundIpGroups);
-      if (selected.isEmpty) {
-        next.remove(profileKey);
-      } else {
-        next[profileKey] = selected;
-      }
-      return state.copyWith(outboundIpGroups: next);
-    });
-  }
+class FindProcessItem extends ConsumerWidget {
+  const FindProcessItem({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final profileId = ref.watch(currentProfileIdProvider);
-    final selected = ref.watch(dashboardOutboundIpGroupProvider);
-    return ListItem(
-      title: Text(appLocalizations.outboundIpGroup),
-      subtitle: Text(
-        selected.isEmpty ? appLocalizations.followRules : selected,
-      ),
-      onTap: profileId == null
-          ? null
-          : () => _pickGroup(context, ref, profileId),
+  Widget build(BuildContext context, ref) {
+    final forced = ref.watch(
+      appSettingProvider.select((state) => state.trafficStatistics),
     );
-  }
-}
-
-class DklyIpEnableItem extends ConsumerWidget {
-  const DklyIpEnableItem({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
     return ConfigToggleItem(
-      title: (l) => l.dklyIpEnable,
-      selector: appSettingProvider.select((state) => state.dklyIpEnable),
+      title: (l) => l.alwaysFindProcess,
+      enabled: !forced,
+      selector: patchClashConfigProvider.select(
+        (state) => forced || state.findProcessMode == FindProcessMode.always,
+      ),
       onChanged: (ref, value) => ref
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(dklyIpEnable: value)),
-    );
-  }
-}
-
-class DklyIpTokenItem extends ConsumerWidget {
-  const DklyIpTokenItem({super.key});
-
-  Future<void> _editToken(
-    BuildContext context,
-    WidgetRef ref,
-    String current,
-  ) async {
-    final appLocalizations = context.appLocalizations;
-    final value = await showFloatingDialog<String>(
-      context: Navigator.of(context, rootNavigator: true).context,
-      child: InputDialog(
-        title: appLocalizations.dklyIpToken,
-        value: current,
-        obscureText: true,
-        inputFormatters: TextInputLimits.limit(TextInputLimits.password),
-      ),
-    );
-    if (value == null) {
-      return;
-    }
-    final normalized = value.trim();
-    if (normalized == current) {
-      return;
-    }
-    ref
-        .read(appSettingProvider.notifier)
-        .update((state) => state.copyWith(dklyIpToken: normalized));
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final token = ref.watch(
-      appSettingProvider.select((state) => state.dklyIpToken),
-    );
-    return ListItem(
-      title: Text(appLocalizations.dklyIpToken),
-      subtitle: Text(
-        token.isEmpty ? appLocalizations.dklyIpTokenNotSet : maskSecret(token),
-      ),
-      onTap: () => _editToken(context, ref, token),
-    );
-  }
-}
-
-class DklyIpGetTokenItem extends StatelessWidget {
-  const DklyIpGetTokenItem({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem(
-      title: Text(context.appLocalizations.dklyIpGetToken),
-      subtitle: const Text('ipinfo.dkly.net'),
-      trailing: const GlyphIcon(AppGlyphs.openExternal),
-      onTap: () => dialogs.openUrl(dklyIpDocsUrl),
+          .read(patchClashConfigProvider.notifier)
+          .update(
+            (state) => state.copyWith(
+              findProcessMode: value
+                  ? FindProcessMode.always
+                  : FindProcessMode.strict,
+            ),
+          ),
     );
   }
 }
@@ -318,6 +181,7 @@ class AuthenticationAccountItem extends ConsumerWidget {
     return ConfigTextItem(
       title: (l) => l.account,
       maxLength: TextInputLimits.userName,
+      keyboardType: TextInputType.url,
       selector: networkSettingProvider.select(
         (state) => state.authentication.username,
       ),
@@ -339,6 +203,7 @@ class AuthenticationPasswordItem extends ConsumerWidget {
     return ConfigTextItem(
       title: (l) => l.password,
       maxLength: TextInputLimits.password,
+      keyboardType: TextInputType.url,
       selector: networkSettingProvider.select(
         (state) => state.authentication.password,
       ),
@@ -358,6 +223,7 @@ class ExternalControllerSecretItem extends ConsumerWidget {
     return ConfigTextItem(
       title: (l) => l.externalControllerSecret,
       maxLength: TextInputLimits.password,
+      keyboardType: TextInputType.url,
       selector: patchClashConfigProvider.select((state) => state.secret),
       normalize: (value) => value.trim(),
       onChanged: (ref, value) => ref
@@ -400,18 +266,18 @@ class GeneralView extends ConsumerWidget {
 
   List<Widget> _startupItems(AppLocalizations appLocalizations) {
     return [
-      if (system.isDesktop) ...[
+      if (system.isDesktop || system.isAndroid)
         _appSettingToggle(
           title: (l) => l.autoLaunch,
           select: (state) => state.autoLaunch,
           update: (state, value) => state.copyWith(autoLaunch: value),
         ),
+      if (system.isDesktop)
         _appSettingToggle(
           title: (l) => l.silentLaunch,
           select: (state) => state.silentLaunch,
           update: (state, value) => state.copyWith(silentLaunch: value),
         ),
-      ],
       _appSettingToggle(
         title: (l) => l.autoRun,
         select: (state) => state.autoRun,
@@ -465,7 +331,15 @@ class GeneralView extends ConsumerWidget {
             )
             .ensureControllerSecret(),
       ),
-      if (externalController) const ExternalControllerSecretItem(),
+      if (externalController) ...[
+        const ExternalControllerSecretItem(),
+        _clashToggle(
+          title: (l) => l.externalControllerCors,
+          select: (state) => state.externalControllerCors,
+          update: (state, value) =>
+              state.copyWith(externalControllerCors: value),
+        ),
+      ],
       const AuthenticationItem(),
       if (authentication) ...const [
         AuthenticationAccountItem(),
@@ -474,31 +348,19 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _connectionItems({required bool dklyIpEnable}) {
+  List<Widget> _connectionItems() {
     return [
       const DelayTestTimeoutItem(),
-      const OutboundIpGroupItem(),
-      const DklyIpEnableItem(),
-      if (dklyIpEnable) ...const [DklyIpTokenItem(), DklyIpGetTokenItem()],
-      _clashToggle(
-        title: (l) => l.alwaysFindProcess,
-        select: (state) => state.findProcessMode == FindProcessMode.always,
-        update: (state, value) => state.copyWith(
-          findProcessMode: value
-              ? FindProcessMode.always
-              : FindProcessMode.strict,
-        ),
+      _appSettingToggle(
+        title: (l) => l.trafficUsage,
+        select: (state) => state.trafficStatistics,
+        update: (state, value) => state.copyWith(trafficStatistics: value),
       ),
+      const FindProcessItem(),
       _appSettingToggle(
         title: (l) => l.autoCloseConnections,
         select: (state) => state.closeConnections,
         update: (state, value) => state.copyWith(closeConnections: value),
-      ),
-      _appSettingToggle(
-        title: (l) => l.closeConnectionsOnApply,
-        select: (state) => state.closeConnectionsOnApply,
-        update: (state, value) =>
-            state.copyWith(closeConnectionsOnApply: value),
       ),
       _appSettingToggle(
         title: (l) => l.onlyStatisticsProxy,
@@ -556,9 +418,6 @@ class GeneralView extends ConsumerWidget {
         (state) => state.externalController == ExternalControllerStatus.open,
       ),
     );
-    final dklyIpEnable = ref.watch(
-      appSettingProvider.select((state) => state.dklyIpEnable),
-    );
     return BaseScaffold(
       title: appLocalizations.general,
       body: ListView(
@@ -583,11 +442,15 @@ class GeneralView extends ConsumerWidget {
               authentication: authentication,
               externalController: externalController,
             ),
-            footer: appLocalizations.externalControllerDesc,
+            footer: [
+              appLocalizations.externalControllerDesc,
+              if (externalController)
+                appLocalizations.externalControllerCorsDesc,
+            ].join('\n'),
           ),
           generateSection(
             title: appLocalizations.connection,
-            items: _connectionItems(dklyIpEnable: dklyIpEnable),
+            items: _connectionItems(),
           ),
           OverrideSection(
             title: appLocalizations.core,

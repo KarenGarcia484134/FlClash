@@ -5,6 +5,7 @@ import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/database.dart';
 import 'package:fl_clash/state.dart';
+import 'package:fl_clash/ui/list_item.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,31 @@ void main() {
     expect(find.text(l.tcpConcurrent), findsOneWidget);
   });
 
+  testWidgets('statistics hold the process lookup on until turned off', (
+    tester,
+  ) async {
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+    Finder toggle(String title) => find.descendant(
+      of: find.widgetWithText(ListItem, title),
+      matching: find.byType(Switch),
+    );
+
+    expect(tester.widget<Switch>(toggle(l.alwaysFindProcess)).value, isTrue);
+    expect(
+      tester.widget<Switch>(toggle(l.alwaysFindProcess)).onChanged,
+      isNull,
+    );
+
+    await tester.tap(find.text(l.trafficUsage));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Switch>(toggle(l.alwaysFindProcess)).value, isFalse);
+    await tester.tap(find.text(l.alwaysFindProcess));
+    await tester.pumpAndSettle();
+    expect(config().findProcessMode, FindProcessMode.always);
+  });
+
   testWidgets('removing an override resets its value', (tester) async {
     container
         .read(patchClashConfigProvider.notifier)
@@ -103,6 +129,24 @@ void main() {
     expect(find.text('IPv6'), findsNothing);
   });
 
+  testWidgets('cross-origin access shows with the controller, on by '
+      'default, and turns off', (tester) async {
+    await pumpGeneralView(tester);
+    final l = currentAppLocalizations;
+    expect(find.text(l.externalControllerCors), findsNothing);
+    expect(find.textContaining(l.externalControllerCorsDesc), findsNothing);
+
+    await tester.tap(find.text(l.externalController));
+    await tester.pumpAndSettle();
+    expect(find.text(l.externalControllerCors), findsOneWidget);
+    expect(find.textContaining(l.externalControllerCorsDesc), findsOneWidget);
+    expect(config().externalControllerCors, isTrue);
+
+    await tester.tap(find.text(l.externalControllerCors));
+    await tester.pumpAndSettle();
+    expect(config().externalControllerCors, isFalse);
+  });
+
   testWidgets('the test URL takes only a URL', (tester) async {
     container
         .read(patchClashConfigProvider.notifier)
@@ -115,6 +159,9 @@ void main() {
 
     await tester.tap(find.text(l.testUrl));
     await tester.pumpAndSettle();
+    final input = tester.widget<EditableText>(find.byType(EditableText));
+    expect(input.autocorrect, isFalse);
+    expect(input.enableIMEPersonalizedLearning, isFalse);
     await tester.enterText(find.byType(TextField), 'not a url');
     await tester.tap(find.text(l.submit));
     await tester.pumpAndSettle();
@@ -124,94 +171,5 @@ void main() {
     await tester.tap(find.text(l.submit));
     await tester.pumpAndSettle();
     expect(config().testUrl, 'https://probe.test/204');
-  });
-
-  testWidgets('picks and resets the outbound IP group per profile', (
-    tester,
-  ) async {
-    container.read(currentProfileIdProvider.notifier).value = 42;
-    container.read(groupsProvider.notifier).value = const [
-      Group(type: GroupType.Selector, name: 'GLOBAL', hidden: true),
-      Group(type: GroupType.Selector, name: 'Proxy', now: 'HK-01'),
-      Group(type: GroupType.URLTest, name: 'Streaming', now: 'JP-02'),
-    ];
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-
-    expect(find.text(l.outboundIpGroup), findsOneWidget);
-    expect(find.text(l.followRules), findsOneWidget);
-
-    await tester.tap(find.text(l.outboundIpGroup));
-    await tester.pumpAndSettle();
-
-    expect(find.text('GLOBAL'), findsNothing);
-    expect(find.text('Proxy'), findsOneWidget);
-    expect(find.text('Selector → HK-01'), findsOneWidget);
-    expect(find.text('Streaming'), findsOneWidget);
-
-    await tester.tap(find.text('Proxy'));
-    await tester.pumpAndSettle();
-
-    expect(container.read(appSettingProvider).outboundIpGroups, {
-      '42': 'Proxy',
-    });
-    expect(find.text('Proxy'), findsOneWidget);
-
-    await tester.tap(find.text(l.outboundIpGroup));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(l.followRules));
-    await tester.pumpAndSettle();
-
-    expect(container.read(appSettingProvider).outboundIpGroups, isEmpty);
-    expect(find.text(l.followRules), findsOneWidget);
-  });
-
-  testWidgets(
-    'ignores a stale outbound IP group selection after profile swap',
-    (tester) async {
-      container.read(currentProfileIdProvider.notifier).value = 42;
-      container.read(groupsProvider.notifier).value = const [
-        Group(type: GroupType.Selector, name: 'Proxy', now: 'HK-01'),
-      ];
-      await pumpGeneralView(tester);
-      final l = currentAppLocalizations;
-
-      await tester.tap(find.text(l.outboundIpGroup));
-      await tester.pumpAndSettle();
-
-      container.read(currentProfileIdProvider.notifier).value = 99;
-      await tester.tap(find.text('Proxy'));
-      await tester.pumpAndSettle();
-
-      expect(container.read(appSettingProvider).outboundIpGroups, isEmpty);
-    },
-  );
-
-  testWidgets('toggles dklyIPdatabase and saves trimmed API token', (
-    tester,
-  ) async {
-    await pumpGeneralView(tester);
-    final l = currentAppLocalizations;
-
-    expect(find.text(l.dklyIpEnable), findsOneWidget);
-    expect(find.text(l.dklyIpToken), findsNothing);
-
-    await tester.tap(find.text(l.dklyIpEnable));
-    await tester.pumpAndSettle();
-
-    expect(container.read(appSettingProvider).dklyIpEnable, isTrue);
-    expect(find.text(l.dklyIpToken), findsOneWidget);
-    expect(find.text(l.dklyIpTokenNotSet), findsOneWidget);
-    expect(find.text(l.dklyIpGetToken), findsOneWidget);
-
-    await tester.tap(find.text(l.dklyIpToken));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '  my-dkly-token  ');
-    await tester.tap(find.text(l.submit));
-    await tester.pumpAndSettle();
-
-    expect(container.read(appSettingProvider).dklyIpToken, 'my-dkly-token');
-    expect(container.read(appSettingProvider).isDklyIpActive, isTrue);
-    expect(find.text('••••••••'), findsOneWidget);
   });
 }
