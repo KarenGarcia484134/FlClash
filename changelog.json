@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.42",
+      "tag": "v0.9.42",
+      "date": "2026-12-16",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "3462ff2",
+              "scope": "tailscale",
+              "text": "Prefer direct UDP sockets, filter TUN interfaces, and retry disco ping"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.41",
       "tag": "v0.9.41",
       "date": "2026-12-16",

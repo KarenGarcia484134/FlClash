@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.42 (2026-12-16)
+
+**Bug Fixes**
+
+- **tailscale** Prefer direct UDP sockets, filter TUN interfaces, and retry disco ping (3462ff2)
+
 ## v0.9.41 (2026-12-16)
 
 **Features**
