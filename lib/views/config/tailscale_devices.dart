@@ -9,7 +9,7 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-const _pingTimeout = Duration(seconds: 5);
+const _pingTimeout = Duration(seconds: 8);
 
 DateTime _time(int millis) => DateTime.fromMillisecondsSinceEpoch(millis);
 
