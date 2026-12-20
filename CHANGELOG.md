@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.43 (2026-12-19)
+
+**Features**
+
+- **proxy** Add tsubasa protocol support and share-link import (88d8054)
+
 ## v0.9.42 (2026-12-16)
 
 **Bug Fixes**

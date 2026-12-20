@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.43",
+      "tag": "v0.9.43",
+      "date": "2026-12-19",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "88d8054",
+              "scope": "proxy",
+              "text": "Add tsubasa protocol support and share-link import"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.42",
       "tag": "v0.9.42",
       "date": "2026-12-16",
