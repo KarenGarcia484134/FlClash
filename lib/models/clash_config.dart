@@ -260,6 +260,7 @@ const customProxyTypes = [
   'rematch',
   'ssh',
   'mieru',
+  'tsubasa',
   'anytls',
   'naive',
   'sudoku',
@@ -519,7 +520,7 @@ extension CustomProxyExt on CustomProxy {
     'vmess' => const {'server', 'port', 'uuid', 'alterId', 'cipher'},
     'vless' => const {'server', 'port', 'uuid'},
     'snell' => const {'server', 'port', 'psk'},
-    'trojan' || 'anytls' => const {'server', 'port', 'password'},
+    'trojan' || 'anytls' || 'tsubasa' => const {'server', 'port', 'password'},
     'hysteria' => const {'server', 'up', 'down'},
     'hysteria2' => const {'server'},
     'wireguard' => const {'private-key'},
@@ -555,6 +556,10 @@ extension CustomProxyExt on CustomProxy {
         'trojan' ||
         'anytls' ||
         'hysteria2' => const (fields: [.password], account: [.password]),
+        'tsubasa' => const (
+          fields: [.password],
+          account: [.password, .tsubasaVia],
+        ),
         'hysteria' => const (
           fields: [.up, .down, .authStr],
           account: [.authStr, .hysteriaAuth],
@@ -681,6 +686,32 @@ extension CustomProxyExt on CustomProxy {
     ProxyField.gostForward || ProxyField.gostMux => type == 'gost-relay',
     ProxyField.targetRematchName ||
     ProxyField.targetSubRule => type == 'rematch',
+    ProxyField.transport ||
+    ProxyField.tsubasaObfs ||
+    ProxyField.tsubasaLook ||
+    ProxyField.tsubasaFec ||
+    ProxyField.tsubasaFecGen ||
+    ProxyField.tsubasaFecMin ||
+    ProxyField.tsubasaFecTarget ||
+    ProxyField.tsubasaHarq ||
+    ProxyField.tsubasaPaths ||
+    ProxyField.tsubasaWindow ||
+    ProxyField.tsubasaPolicy ||
+    ProxyField.tsubasaCalibrate ||
+    ProxyField.tsubasaPmtu ||
+    ProxyField.tsubasaReorder ||
+    ProxyField.tsubasaCc ||
+    ProxyField.tsubasaMaxRate ||
+    ProxyField.tsubasaHop ||
+    ProxyField.tsubasaKeepalive ||
+    ProxyField.tsubasaStreamsTcp ||
+    ProxyField.tsubasaStreamsUdp ||
+    ProxyField.tsubasaTunAddr ||
+    ProxyField.tsubasaVia => type == 'tsubasa',
+    ProxyField.tsubasaObfsPrefix =>
+      type == 'tsubasa' && valueOf(ProxyField.tsubasaObfs) == true,
+    ProxyField.tsubasaCcCompete =>
+      type == 'tsubasa' && valueOf(ProxyField.tsubasaCc) == true,
     _ => null,
   };
 
@@ -756,6 +787,7 @@ extension CustomProxyExt on CustomProxy {
       'anytls',
       'masque',
       'trusttunnel',
+      'tsubasa',
     }.contains(type),
     ProxyField.servername => type == 'vmess' || type == 'vless',
     ProxyField.alpn => const {
@@ -783,6 +815,7 @@ extension CustomProxyExt on CustomProxy {
       'anytls',
       'masque',
       'trusttunnel',
+      'tsubasa',
     }.contains(type),
     ProxyField.fingerprint || ProxyField.nameCertVerify =>
       type == 'naive' || _certPinningTypes.contains(type),
@@ -932,11 +965,16 @@ extension CustomProxyExt on CustomProxy {
     ProxyField.ip || ProxyField.ipv6 => type == 'wireguard' || type == 'masque',
     ProxyField.dns ||
     ProxyField.remoteDnsResolve ||
-    ProxyField.mtu ||
     ProxyField.ipStackCongestion => const {
       'wireguard',
       'masque',
       'openvpn',
+    }.contains(type),
+    ProxyField.mtu => const {
+      'wireguard',
+      'masque',
+      'openvpn',
+      'tsubasa',
     }.contains(type),
     ProxyField.persistentKeepalive ||
     ProxyField.refreshServerIpInterval ||
@@ -962,6 +1000,7 @@ extension CustomProxyExt on CustomProxy {
       'wireguard',
       'shadowquic',
       'masque',
+      'tsubasa',
       'zerotier',
       'easytier',
     }.contains(type),
@@ -1055,7 +1094,13 @@ extension CustomProxyExt on CustomProxy {
       'hysteria2' => const ['salamander', 'gecko'],
       _ => const [],
     },
-    ProxyField.transport => const ['TCP', 'UDP'],
+    ProxyField.transport => switch (type) {
+      'tsubasa' => const ['udp', 'tcp', 'auto'],
+      _ => const ['TCP', 'UDP'],
+    },
+    ProxyField.tsubasaObfsPrefix => const ['none', 'tls'],
+    ProxyField.tsubasaLook => const ['quic', 'tls'],
+    ProxyField.tsubasaPolicy => const ['auto', 'padup', 'split'],
     ProxyField.network => switch (type) {
       'vmess' => const ['tcp', 'ws', 'http', 'h2', 'grpc', 'mekya', 'mkcp'],
       'vless' => const ['tcp', 'ws', 'http', 'h2', 'grpc', 'xhttp'],

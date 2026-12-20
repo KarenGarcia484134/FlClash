@@ -103,6 +103,29 @@ const _protocolTerms = {
   ProxyField.tlsAuth: 'TLS Auth',
   ProxyField.tlsCrypt: 'TLS Crypt',
   ProxyField.tlsCryptV2: 'TLS Crypt v2',
+  ProxyField.tsubasaObfs: 'Obfs',
+  ProxyField.tsubasaObfsPrefix: 'Obfs Prefix',
+  ProxyField.tsubasaLook: 'Look',
+  ProxyField.tsubasaFec: 'FEC',
+  ProxyField.tsubasaFecGen: 'FEC Generation',
+  ProxyField.tsubasaFecMin: 'FEC Min Repairs',
+  ProxyField.tsubasaFecTarget: 'FEC Target',
+  ProxyField.tsubasaHarq: 'HARQ',
+  ProxyField.tsubasaPaths: 'Paths',
+  ProxyField.tsubasaWindow: 'Drop Window',
+  ProxyField.tsubasaPolicy: 'Sizing Policy',
+  ProxyField.tsubasaCalibrate: 'Calibrate',
+  ProxyField.tsubasaPmtu: 'PMTU',
+  ProxyField.tsubasaReorder: 'Reorder',
+  ProxyField.tsubasaCc: 'Copa CC',
+  ProxyField.tsubasaCcCompete: 'Copa Compete',
+  ProxyField.tsubasaMaxRate: 'Max Rate',
+  ProxyField.tsubasaHop: 'Session Hop',
+  ProxyField.tsubasaKeepalive: 'Keepalive',
+  ProxyField.tsubasaStreamsTcp: 'TCP Streams',
+  ProxyField.tsubasaStreamsUdp: 'UDP Streams',
+  ProxyField.tsubasaTunAddr: 'TUN Address',
+  ProxyField.tsubasaVia: 'Via Password',
 };
 
 extension CustomProxyFieldPresentation on ProxyField {
@@ -289,7 +312,8 @@ extension CustomProxyFieldPresentation on ProxyField {
     ProxyField.openVpnKey ||
     ProxyField.tlsAuth ||
     ProxyField.tlsCrypt ||
-    ProxyField.tlsCryptV2 => true,
+    ProxyField.tlsCryptV2 ||
+    ProxyField.tsubasaVia => true,
     _ => false,
   };
 
@@ -358,7 +382,9 @@ extension CustomProxyFieldPresentation on ProxyField {
     ProxyField.amneziaWg ||
     ProxyField.masqueUri ||
     ProxyField.realmServerUrl => TextInputLimits.url,
-    ProxyField.ip || ProxyField.ipv6 => TextInputLimits.cidr,
+    ProxyField.ip ||
+    ProxyField.ipv6 ||
+    ProxyField.tsubasaTunAddr => TextInputLimits.cidr,
     ProxyField.dns => TextInputLimits.dnsServer,
     ProxyField.wsPath ||
     ProxyField.httpPath ||
@@ -376,6 +402,12 @@ extension CustomProxyFieldPresentation on ProxyField {
 
   String? get hintText => switch (this) {
     ProxyField.up || ProxyField.down => '100 Mbps',
+    ProxyField.tsubasaMaxRate => '100M',
+    ProxyField.tsubasaWindow => 'auto',
+    ProxyField.tsubasaHop => '10m',
+    ProxyField.tsubasaKeepalive => '15s',
+    ProxyField.tsubasaFecTarget => '0.001',
+    ProxyField.tsubasaTunAddr => '10.9.0.2/24',
     ProxyField.ports => '443,8000-9000',
     ProxyField.httpMethod => 'GET',
     _ => null,

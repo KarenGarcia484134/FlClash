@@ -283,6 +283,7 @@ const concordKeyTiers = <String, Map<String, ConcordTier>>{
     'mieru': ConcordTier.t1,
     'ssh': ConcordTier.t1,
     'shadowquic': ConcordTier.t1,
+    'tsubasa': ConcordTier.t1,
     'dns': ConcordTier.t1,
     'rematch': ConcordTier.t1,
     'gost-relay': ConcordTier.t1,

@@ -1037,7 +1037,30 @@ enum ProxyField {
   smuxStatistic.extra(['smux', 'statistic'], ProxyFieldKind.toggle),
   smuxBrutal.extra(['smux', 'brutal-opts', 'enabled'], ProxyFieldKind.toggle),
   smuxBrutalUp(['smux', 'brutal-opts', 'up']),
-  smuxBrutalDown(['smux', 'brutal-opts', 'down']);
+  smuxBrutalDown(['smux', 'brutal-opts', 'down']),
+  tsubasaObfs.extra(['obfs'], ProxyFieldKind.toggle),
+  tsubasaObfsPrefix.extra(['obfs-prefix'], ProxyFieldKind.choice),
+  tsubasaLook.extra(['look'], ProxyFieldKind.choice),
+  tsubasaFec.extra(['fec'], ProxyFieldKind.toggle),
+  tsubasaFecGen.extra(['fec-gen'], ProxyFieldKind.number),
+  tsubasaFecMin.extra(['fec-min'], ProxyFieldKind.number),
+  tsubasaFecTarget.extra(['fec-target']),
+  tsubasaHarq.extra(['harq'], ProxyFieldKind.toggle),
+  tsubasaPaths.extra(['paths'], ProxyFieldKind.number),
+  tsubasaWindow.extra(['window']),
+  tsubasaPolicy.extra(['policy'], ProxyFieldKind.choice),
+  tsubasaCalibrate.extra(['calibrate'], ProxyFieldKind.toggle),
+  tsubasaPmtu.extra(['pmtu'], ProxyFieldKind.toggle),
+  tsubasaReorder.extra(['reorder'], ProxyFieldKind.toggle),
+  tsubasaCc.extra(['cc'], ProxyFieldKind.toggle),
+  tsubasaCcCompete.extra(['cc-compete'], ProxyFieldKind.toggle),
+  tsubasaMaxRate.extra(['max-rate']),
+  tsubasaHop.extra(['hop']),
+  tsubasaKeepalive.extra(['keepalive']),
+  tsubasaStreamsTcp.extra(['streams-tcp'], ProxyFieldKind.toggle),
+  tsubasaStreamsUdp.extra(['streams-udp'], ProxyFieldKind.toggle),
+  tsubasaTunAddr.extra(['tun-addr']),
+  tsubasaVia.extra(['via'], ProxyFieldKind.secret);
 
   final List<String> path;
   final ProxyFieldKind kind;
