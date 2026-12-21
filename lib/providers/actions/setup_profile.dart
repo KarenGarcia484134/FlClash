@@ -74,7 +74,7 @@ class SetupProfileBuilder {
       inputs: inputs,
       isCustom: isCustom,
       developerBuild: developerBuild,
-      tailscaleEnabled: tailscale.enable,
+      tailscale: tailscale,
     );
     return source.withPatch(
       recipePatchOf(
@@ -117,7 +117,7 @@ class SetupProfileBuilder {
     required ConfigInputs inputs,
     required bool isCustom,
     required bool developerBuild,
-    required bool tailscaleEnabled,
+    required Tailscale tailscale,
   }) async {
     final hasDialers = setupState.dialerProxies.isNotEmpty;
     final hasListeners =
@@ -140,7 +140,7 @@ class SetupProfileBuilder {
       );
     }
     final appPorts = appInboundPorts(inputs.patchConfig);
-    final extraOutbounds = {if (tailscaleEnabled) tailscaleOutbound};
+    final extraOutbounds = {if (tailscale.enable) tailscaleOutbound};
     final linux = Platform.isLinux;
     if (isCustom) {
       return _customForkContext(
@@ -153,8 +153,26 @@ class SetupProfileBuilder {
         hasRuleSetRouting: hasRuleSetRouting,
       );
     }
+    final previewRecipe = source.withPatch(
+      recipePatchOf(
+        PatchInputs(
+          patchConfig: inputs.patchConfig,
+          overrides: setupState.overrides,
+          bypassPrivateRoute: inputs.bypassPrivateRoute,
+          appendSystemDns: inputs.appendSystemDns,
+          addedRules: setupState.addedRules,
+          safeMode: developerBuild,
+          defaultUA: globalState.packageInfo.ua,
+          authentication: inputs.authentication.credentials,
+          exitTargets: setupState.exitTargets,
+          mitmModules: setupState.mitmModules,
+          tailscale: tailscale,
+        ),
+      ),
+      hostEffects: false,
+    );
     return _profileForkContext(
-      source: source,
+      source: previewRecipe,
       appPorts: appPorts,
       extraOutbounds: extraOutbounds,
       linux: linux,
@@ -231,10 +249,16 @@ class SetupProfileBuilder {
     } on CoreMethodException catch (error) {
       if (error.kind != 'rejected') rethrow;
       return (
-        dialerGraph: null,
-        listenerContext: null,
+        dialerGraph: hasDialers ? const DialerGraph() : null,
+        listenerContext: hasListeners
+            ? ListenerContext(
+                appPorts: appPorts,
+                outbounds: extraOutbounds,
+                linux: linux,
+              )
+            : null,
         sourceListeners: null,
-        ruleProviders: null,
+        ruleProviders: hasRuleSetRouting ? const <String>{} : null,
       );
     }
     if (preview.document case final document? when needsDocument) {
@@ -283,7 +307,7 @@ class SetupProfileBuilder {
             )
           : null,
       sourceListeners: null,
-      ruleProviders: null,
+      ruleProviders: hasRuleSetRouting ? const <String>{} : null,
     );
   }
 

@@ -106,6 +106,7 @@ class Migration {
     final (config: upgraded, :saved) = await _upgrade(
       config,
       installed: configMap != null,
+      forkConfig: _isForkConfig(configMap),
     );
     final backfilled = await _migrateLegacyTailscaleDialer(configMap, upgraded);
     if (!saved && !backfilled) {
@@ -157,6 +158,7 @@ class Migration {
   Future<({Config config, bool saved})> _upgrade(
     Config config, {
     required bool installed,
+    required bool forkConfig,
   }) async {
     final from = await _store.getUpgradeVersion();
     if (from >= upgradeVersion) {
@@ -164,10 +166,15 @@ class Migration {
     }
     var upgraded = config;
     if (installed) {
+      final ranForkFindProcess = forkConfig && from == 8;
       for (var version = from + 1; version <= upgradeVersion; version++) {
-        upgraded = version == 10
-            ? findProcessesOnWindows(upgraded, windows: _windows)
-            : _upgrades[version]!(upgraded);
+        if (version == 10) {
+          if (!ranForkFindProcess) {
+            upgraded = findProcessesOnWindows(upgraded, windows: _windows);
+          }
+          continue;
+        }
+        upgraded = _upgrades[version]!(upgraded);
       }
     } else {
       upgraded = findProcessesOnWindows(upgraded, windows: _windows);
@@ -421,6 +428,18 @@ String? _getStoredDavPassword(Map<String, Object?>? configMap) {
 final migration = Migration(store: const MigrationStore());
 
 const _dashboardKeys = ['dashboardWidgets', 'seededDashboardWidgets'];
+
+bool _isForkConfig(Map<String, Object?>? configMap) {
+  if (configMap == null) {
+    return false;
+  }
+  if (configMap.containsKey('listenersProps') ||
+      configMap.containsKey('dialerProxies')) {
+    return true;
+  }
+  final appSetting = configMap['appSettingProps'];
+  return appSetting is Map && appSetting.containsKey('seededDashboardWidgets');
+}
 
 Config findProcessesOnWindows(Config config, {required bool windows}) {
   if (!windows ||

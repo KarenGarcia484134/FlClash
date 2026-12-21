@@ -1,4 +1,5 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -156,5 +157,48 @@ void main() {
     });
     expect(config.subRules, ['sub']);
     expect(config.proxyGroups.single.name, 'Auto');
+  });
+
+  test('empty validated context drops stale dialer and rule-set entries', () {
+    final patch = recipePatchOf(
+      const PatchInputs(
+        patchConfig: PatchClashConfig(),
+        appendSystemDns: false,
+        customRoutings: [
+          CustomRouting(
+            id: 2,
+            target: 'Auto',
+            conditions: [
+              CustomRoutingCondition(
+                ruleAction: RuleAction.RULE_SET,
+                values: ['gone-provider'],
+              ),
+            ],
+          ),
+        ],
+        dialerProxies: {'HK': 'Gone'},
+        dialerGraph: DialerGraph(),
+        ruleProviders: {},
+        defaultUA: 'FlClash-Test',
+      ),
+    );
+    expect(patch.where((entry) => entry.path.join('/') == 'proxies'), isEmpty);
+    expect(patch.where((entry) => entry.path.join('/') == 'rules'), isEmpty);
+  });
+
+  test('clearing tsubasa cc drops cc-compete', () {
+    const proxy = CustomProxy(
+      id: 1,
+      definition: {
+        'name': 't',
+        'type': 'tsubasa',
+        'cc': true,
+        'cc-compete': true,
+      },
+    );
+    final disabled = proxy.withField(ProxyField.tsubasaCc, false);
+    expect(disabled.definition.containsKey('cc-compete'), isFalse);
+    final removed = proxy.withField(ProxyField.tsubasaCc, null);
+    expect(removed.definition.containsKey('cc-compete'), isFalse);
   });
 }
