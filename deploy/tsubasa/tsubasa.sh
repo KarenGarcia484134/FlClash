@@ -283,7 +283,7 @@ resolve_instance() {
     for line in "${lines[@]}"; do
       IFS='|' read -r name unit toml envf <<<"$line"
       local st listen
-      st="$(systemctl is-active "$unit" 2>/dev/null || echo inactive)"
+      st="$(systemctl is-active "$unit" 2>/dev/null || true)"; st="${st:-inactive}"
       listen="$(toml_get "$toml" listen 2>/dev/null || true)"
       printf '  %d. %-14s %-16s (%s)\n' "$idx" "$name" "${listen:-?}" "$st"
       idx=$((idx + 1))
@@ -395,7 +395,7 @@ cmd_list() {
     found=1
     IFS='|' read -r name unit toml envf <<<"$line"
     local st listen mode look obfs pref st_fmt
-    st="$(systemctl is-active "$unit" 2>/dev/null || echo inactive)"
+    st="$(systemctl is-active "$unit" 2>/dev/null || true)"; st="${st:-inactive}"
     listen="$(toml_get "$toml" listen 2>/dev/null || echo '?')"
     look="$(toml_get "$toml" look 2>/dev/null || true)"
     obfs="$(toml_get "$toml" obfs 2>/dev/null || true)"
@@ -433,7 +433,7 @@ cmd_info() {
   look_site="$(toml_get "$toml" look-site)"
   tun_addr="$(toml_get "$toml" tun-addr)"
   max_rate="$(toml_get "$toml" max-rate)"
-  st="$(systemctl is-active "$unit" 2>/dev/null || echo inactive)"
+  st="$(systemctl is-active "$unit" 2>/dev/null || true)"; st="${st:-inactive}"
   url="$(build_share_url "$name" "$toml" "$envf" "$host")"
 
   echo
@@ -820,7 +820,9 @@ cmd_service() {
     rec="$(resolve_instance "$target")"
     IFS='|' read -r inst unit _ _ <<<"$rec"
     systemctl "$action" "$unit"
-    msg "$(_green "${action} ${unit} 完成 ($(systemctl is-active "$unit" 2>/dev/null || echo stopped))")"
+    local st_now
+    st_now="$(systemctl is-active "$unit" 2>/dev/null || true)"; st_now="${st_now:-stopped}"
+    msg "$(_green "${action} ${unit} 完成 (${st_now})")"
     return 0
   fi
   local line
@@ -828,7 +830,9 @@ cmd_service() {
     [[ -n "$line" ]] || continue
     IFS='|' read -r inst unit _ _ <<<"$line"
     systemctl "$action" "$unit" || true
-    msg "  ${unit}: $(systemctl is-active "$unit" 2>/dev/null || echo stopped)"
+    local st_now
+    st_now="$(systemctl is-active "$unit" 2>/dev/null || true)"; st_now="${st_now:-stopped}"
+    msg "  ${unit}: ${st_now}"
   done < <(list_instances)
 }
 
