@@ -1106,7 +1106,6 @@ class _QuickCustomRoutingSheetState
                       ListHeader(
                         title: appLocalizations.routingCondition,
                         padding: EdgeInsets.zero,
-                        atTop: true,
                       ),
                       const SizedBox(height: 8),
                       Wrap(
@@ -1224,7 +1223,6 @@ class _QuickCustomRoutingSheetState
                         ListHeader(
                           title: appLocalizations.quickRoutingTargetRouting,
                           padding: EdgeInsets.zero,
-                          atTop: true,
                         ),
                         if (selectedExisting?.logic ==
                             CustomRoutingLogic.and) ...[

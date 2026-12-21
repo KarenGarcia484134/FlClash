@@ -40,7 +40,7 @@ final helperProtocolVersion = Platform.isWindows ? '10' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 
-const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
+const developerBuild = bool.fromEnvironment('DEVELOPER');
 
 const disclaimerVersion = 1;
 
@@ -126,6 +126,11 @@ final double kHeaderHeight = getWindowHeaderHeight(
   isMacOS: system.isMacOS,
 );
 const profilesDirectoryName = 'profiles';
+
+/// Under [profilesDirectoryName]: the source FlClash writes for a profile that
+/// has no file of its own, named by the profile's id or [emptySourceName].
+const profileSourcesDirectoryName = 'sources';
+const emptySourceName = 'empty';
 const coreTempDirectoryName = 'temp';
 const providersDirectoryName = 'providers';
 const proxiesProviderDirectoryName = 'proxies';
@@ -141,7 +146,7 @@ const clashConfigKey = 'clash_config';
 const configKey = 'config';
 const systemDnsRecordKey = 'system_dns_record';
 const bootRecordKey = 'boot_record';
-const appliedConfigMd5Key = 'applied_config_md5';
+const sharedStateKey = 'sharedState';
 const hostCredentialKey = 'host_credential';
 const defaultSystemDnsFallback = '223.5.5.5';
 // Updates, release pages and the project link follow this fork.
@@ -192,7 +197,7 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
 const toolsStoreKey = PageStorageKey<String>('tools');
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
-const defaultPrimaryColor = 0xFFF04D13;
+const defaultPrimaryColor = 0xFFF44847;
 
 const maxLogsLength = 1024;
 const maxRequestsLength = 2000;
@@ -202,14 +207,14 @@ const pausedMaxDnsQueriesLength = maxDnsQueriesLength * 2;
 
 const trafficSampleLength = 30;
 
-// The app's own orange-red, then iOS 27's system colors but the deeper blue of
-// earlier iOS, in the order of the macOS accent colors.
+// The app's own red, then iOS 27's system colors but the deeper blue of
+// earlier iOS, in the order of the macOS accent colors, without the system red
+// that looks the same as the app's.
 const defaultPrimaryColors = [
   defaultPrimaryColor,
   0xFF007AFF,
   0xFFCB30E0,
   0xFFFF2D55,
-  0xFFFF383C,
   0xFFFF8D28,
   0xFFFFCC00,
   0xFF34C759,

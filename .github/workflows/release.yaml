@@ -292,7 +292,7 @@ jobs:
         shell: bash
         run: |
           flutter pub get
-          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.rust_api.build_assets = false' pubspec.yaml
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
           dart run tool/package.dart merge artifacts/* --out dist
           sums_tmp="$(mktemp)"
           dev_sums_tmp="$(mktemp)"

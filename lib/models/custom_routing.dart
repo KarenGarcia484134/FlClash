@@ -121,6 +121,33 @@ extension CustomRoutingExt on CustomRouting {
   /// config. [ruleProviders], when given, drops RULE-SET operands naming a
   /// provider the profile does not define.
   String? toRule({Set<String>? ruleProviders}) {
+    final parts = _ruleParts(ruleProviders: ruleProviders);
+    if (parts == null) {
+      return null;
+    }
+    return [parts.rule, parts.target, ...parts.params].join(',');
+  }
+
+  /// As [toRule], encoded as a recipe outbound reference so the Core resolves
+  /// [target] after scripts run and drops the rule when the profile lacks it.
+  Object? toRecipeRule({Set<String>? ruleProviders}) {
+    final parts = _ruleParts(ruleProviders: ruleProviders);
+    if (parts == null) {
+      return null;
+    }
+    if (parts.target == GroupName.GLOBAL.name) {
+      return [parts.rule, parts.target, ...parts.params].join(',');
+    }
+    return {
+      'rule': parts.rule,
+      'outbound': [parts.target],
+      if (parts.params.isNotEmpty) 'params': parts.params,
+    };
+  }
+
+  ({String rule, String target, List<String> params})? _ruleParts({
+    Set<String>? ruleProviders,
+  }) {
     final target = this.target?.trim();
     if (target == null ||
         target.isEmpty ||
@@ -149,13 +176,21 @@ extension CustomRoutingExt on CustomRouting {
     final flat = groups.expand((item) => item).toList();
     if (flat.length == 1) {
       final atom = flat.single.split(',');
-      return [...atom.take(2), target, ...atom.skip(2)].join(',');
+      return (
+        rule: atom.take(2).join(','),
+        target: target,
+        params: atom.skip(2).toList(),
+      );
     }
     if (flat.any(_hasUnbalancedParens)) {
       return null;
     }
     if (logic == CustomRoutingLogic.or || groups.length == 1) {
-      return 'OR,(${flat.map((item) => '($item)').join(',')}),$target';
+      return (
+        rule: 'OR,(${flat.map((item) => '($item)').join(',')})',
+        target: target,
+        params: const [],
+      );
     }
     final operands = [
       for (final atoms in groups)
@@ -163,7 +198,11 @@ extension CustomRoutingExt on CustomRouting {
             ? '(${atoms.single})'
             : '(OR,(${atoms.map((item) => '($item)').join(',')}))',
     ];
-    return 'AND,(${operands.join(',')}),$target';
+    return (
+      rule: 'AND,(${operands.join(',')})',
+      target: target,
+      params: const [],
+    );
   }
 }
 

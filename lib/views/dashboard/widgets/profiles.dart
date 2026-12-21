@@ -57,8 +57,6 @@ void _openProfile(BuildContext context, Profile? profile) {
 
 const _nearlyUsedShare = 0.9;
 
-String _percentOf(double share) => '${(share * 100).round()}%';
-
 String _sourceOf(BuildContext context, ProfileType type) => switch (type) {
   ProfileType.url => context.appLocalizations.remote,
   ProfileType.file => context.appLocalizations.local,
@@ -267,15 +265,19 @@ class _ConfigStatsState extends ConsumerState<_ConfigStats>
       widget.figure,
     ).copyWith(letterSpacing: 0);
     final label = DashboardText.label(context);
-    Widget item(int? value, String name) => Column(
+    Widget item(
+      int? value,
+      String name, [
+      CrossAxisAlignment alignment = CrossAxisAlignment.center,
+    ]) => Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: alignment,
       children: [
-        if (value != null)
-          Text(dashboardCount(value), maxLines: 1, style: figure)
-        else if (configCountsFailed)
-          Text('—', maxLines: 1, style: figure)
-        else
-          SkeletonText(width: widget.figure.size * 1.5, style: figure),
+        Text(
+          value == null ? '—' : dashboardCount(value),
+          maxLines: 1,
+          style: figure,
+        ),
         Text(name, maxLines: 1, style: label),
       ],
     );
@@ -291,14 +293,22 @@ class _ConfigStatsState extends ConsumerState<_ConfigStats>
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: item(stats?.groups, appLocalizations.proxyGroup),
+                    child: item(
+                      stats?.groups,
+                      appLocalizations.proxyGroupsShort,
+                      CrossAxisAlignment.start,
+                    ),
                   ),
                 ),
                 item(stats?.proxies, appLocalizations.proxies),
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: item(stats?.rules, appLocalizations.rules),
+                    child: item(
+                      stats?.rules,
+                      appLocalizations.rules,
+                      CrossAxisAlignment.end,
+                    ),
                   ),
                 ),
               ],
@@ -342,7 +352,7 @@ class _UsageMeter extends StatelessWidget {
                 .toTabular
                 .copyWith(color: context.colorScheme.onSurfaceVariant);
             final showUnit =
-                _widthOf(_percentOf(usage.share), percent) +
+                _widthOf(usage.share.percentText, percent) +
                     _widthOf(used, unit) +
                     _rowGap +
                     _widthOf(traffic, trafficStyle) <=
@@ -355,7 +365,7 @@ class _UsageMeter extends StatelessWidget {
                 Text.rich(
                   TextSpan(
                     children: [
-                      TextSpan(text: _percentOf(usage.share), style: percent),
+                      TextSpan(text: usage.share.percentText, style: percent),
                       if (showUnit) TextSpan(text: used, style: unit),
                     ],
                   ),

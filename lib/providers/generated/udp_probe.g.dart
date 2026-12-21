@@ -41,7 +41,7 @@ final class UdpProbeProvider
   }
 }
 
-String _$udpProbeHash() => r'fc0ca004968969f1a4a3634a61565492f75076b9';
+String _$udpProbeHash() => r'9eb594c199458e92b6912c8eceec9cd734a994be';
 
 abstract class _$UdpProbe extends $Notifier<Map<String, UdpProbeEntry>> {
   Map<String, UdpProbeEntry> build();

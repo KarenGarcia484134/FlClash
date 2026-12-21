@@ -24,7 +24,8 @@ class DialerGraph {
         if (item is Map && item['name'] is String) {
           final name = item['name'] as String;
           proxies.add(name);
-          if (item['dialer-proxy'] case final String via when via.isNotEmpty) {
+          final via = item['dialer-proxy'] ?? item['dialer_proxy'];
+          if (via is String && via.isNotEmpty) {
             existing[name] = via;
           }
         }
@@ -127,20 +128,20 @@ DialerProxyIssue? dialerProxyIssue(
   return null;
 }
 
-/// Writes the user's dialer-proxy settings into the nodes of [rawConfig],
-/// skipping any whose node or target is gone or that would loop. Returns the
-/// skipped nodes.
-Map<String, DialerProxyIssue> injectDialerProxies(
-  Map<dynamic, dynamic> rawConfig,
+/// Resolves which dialer-proxy settings apply over [graph], skipping any whose
+/// node or target is gone or that would loop.
+({Map<String, String> applied, Map<String, DialerProxyIssue> skipped})
+resolveDialerProxies(
+  DialerGraph graph,
   Map<String, String> settings, {
   Map<String, String?> extraTargets = const {},
 }) {
   if (settings.isEmpty) {
-    return const {};
+    return (applied: const {}, skipped: const {});
   }
-  var graph = DialerGraph.fromConfig(rawConfig);
+  var resolvedGraph = graph;
   for (final MapEntry(key: name, value: via) in extraTargets.entries) {
-    graph = graph.withProxy(name, dialerProxy: via);
+    resolvedGraph = resolvedGraph.withProxy(name, dialerProxy: via);
   }
   final skipped = <String, DialerProxyIssue>{};
   final applied = <String, String>{};
@@ -148,7 +149,7 @@ Map<String, DialerProxyIssue> injectDialerProxies(
     if (target != dialerProxyDirect) {
       continue;
     }
-    if (!graph.proxies.contains(node)) {
+    if (!resolvedGraph.proxies.contains(node)) {
       skipped[node] = DialerProxyIssue.missingNode;
       continue;
     }
@@ -164,7 +165,7 @@ Map<String, DialerProxyIssue> injectDialerProxies(
     final deferred = <MapEntry<String, String>>[];
     var progressed = false;
     for (final entry in pending) {
-      final issue = dialerProxyIssue(graph, {
+      final issue = dialerProxyIssue(resolvedGraph, {
         ...applied,
         entry.key: entry.value,
       }, entry.key);
@@ -187,6 +188,25 @@ Map<String, DialerProxyIssue> injectDialerProxies(
       ..clear()
       ..addAll(deferred);
   }
+  return (applied: applied, skipped: skipped);
+}
+
+/// Writes the user's dialer-proxy settings into the nodes of [rawConfig],
+/// skipping any whose node or target is gone or that would loop. Returns the
+/// skipped nodes.
+Map<String, DialerProxyIssue> injectDialerProxies(
+  Map<dynamic, dynamic> rawConfig,
+  Map<String, String> settings, {
+  Map<String, String?> extraTargets = const {},
+}) {
+  if (settings.isEmpty) {
+    return const {};
+  }
+  final (:applied, :skipped) = resolveDialerProxies(
+    DialerGraph.fromConfig(rawConfig),
+    settings,
+    extraTargets: extraTargets,
+  );
   final proxies = rawConfig['proxies'];
   if (proxies is List) {
     rawConfig['proxies'] = [

@@ -22,25 +22,66 @@ Profile? profile(Ref ref, int? profileId) {
   );
 }
 
-@riverpod
+/// Null for a custom profile, whose groups are the app's own; the patch adds no
+/// outbound, so the source recipe alone names them.
+@Riverpod(retry: _noRetry)
+Future<ProfilePreview?> sourcePreview(Ref ref, int profileId) async {
+  final (type, scriptId, trust, _) = ref.watch(
+    profileProvider(profileId).select(
+      (p) => (p?.type, p?.scriptId, p?.trustInbounds, p?.lastUpdateDate),
+    ),
+  );
+  if (type == null || type == ProfileType.custom) {
+    return null;
+  }
+  if (scriptId != null) {
+    await ref.watch(
+      scriptsProvider.selectAsync(
+        (scripts) => scripts.firstWhereOrNull((item) => item.id == scriptId),
+      ),
+    );
+  }
+  return ref
+      .read(coreHandlerProvider)
+      .previewProfile(
+        await sourceRecipeOf(
+          profileId: profileId,
+          type: type,
+          trustInbounds: trust ?? false,
+          scriptId: scriptId,
+        ),
+      );
+}
+
+Map<String, Object?> _outboundsOf(ProfilePreview preview) => {
+  'proxies': [
+    for (final item in preview.proxies) {'name': item.name, 'type': item.type},
+  ],
+  'proxy-groups': [
+    for (final item in preview.proxyGroups)
+      {'name': item.name, 'type': item.type},
+  ],
+};
+
+@Riverpod(retry: _noRetry)
 Future<ClashConfig> clashConfig(Ref ref, int profileId) async {
-  final type = ref.read(profileProvider(profileId))?.type;
-  if (type == ProfileType.custom) {
+  final preview = await ref.watch(sourcePreviewProvider(profileId).future);
+  if (preview == null) {
     return const ClashConfig();
   }
-  final outbounds = await ref
-      .read(coreHandlerProvider)
-      .getProfileOutbounds(profileId);
-  return clashConfigTask(outbounds);
+  return clashConfigTask({
+    ..._outboundsOf(preview),
+    if (preview.subRules.isNotEmpty)
+      'sub-rules': {
+        for (final name in preview.subRules) name: const <String>[],
+      },
+    'rules': preview.matchRules,
+  });
 }
 
 @Riverpod(retry: _noRetry)
 Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
-  final (type, script, trust, _) = ref.watch(
-    profileProvider(id).select(
-      (p) => (p?.type, p?.scriptId, p?.trustInbounds, p?.lastUpdateDate),
-    ),
-  );
+  final type = ref.watch(profileProvider(id).select((p) => p?.type));
   if (type == ProfileType.custom) {
     final groups = ref.watch(proxyGroupsProvider(id)).requireValue;
     final proxies = ref.watch(customProxiesProvider).requireValue;
@@ -55,64 +96,14 @@ Future<TailnetProxies> tailnetTargets(Ref ref, int id) async {
       ],
     });
   }
-  final core = ref.read(coreHandlerProvider);
-  if (script != null) {
-    final content = await ref
-        .watch(scriptsProvider)
-        .requireValue
-        .get(script)
-        ?.content;
-    if (content == null) throw StateError('Missing profile script');
-    if (content.isNotEmpty) {
-      final raw = await core.readConfig(id, requiredContent: true);
-      final config = type == ProfileType.url
-          ? sanitizeSubscriptionConfig(raw, trustInbounds: trust!).config
-          : raw;
-      return tailnetProxiesOf(await handleEvaluate(content, config));
-    }
-  }
-  return tailnetProxiesOf(await core.getProfileOutbounds(id));
-}
-
-/// The groups a script leaves for a MATCH target; null without a script.
-@Riverpod(retry: _noRetry)
-Future<ClashConfig?> scriptOutbounds(Ref ref, int profileId) async {
-  final scriptId = ref.watch(
-    profileProvider(profileId).select(
-      (state) => state?.type == ProfileType.custom ? null : state?.scriptId,
-    ),
-  );
-  if (scriptId == null) {
-    return null;
-  }
-  final script = await ref.watch(
-    scriptsProvider.selectAsync(
-      (scripts) => scripts.firstWhereOrNull((item) => item.id == scriptId),
-    ),
-  );
-  final content = await script?.content;
-  if (content == null || content.isEmpty) {
-    return null;
-  }
-  final config = await ref.read(coreHandlerProvider).readConfig(profileId);
-  return evaluateOutbounds(content, config);
+  final preview = await ref.watch(sourcePreviewProvider(id).future);
+  return tailnetProxiesOf(preview == null ? const {} : _outboundsOf(preview));
 }
 
 @Riverpod(retry: _noRetry)
 Future<String?> profileMatchTarget(Ref ref, int profileId) async {
-  final (:type, updated: _) = ref.watch(
-    profileProvider(
-      profileId,
-    ).select((state) => (type: state?.type, updated: state?.lastUpdateDate)),
-  );
-  if (type == null || type == ProfileType.custom) {
-    return null;
-  }
-  final scripted = await ref.watch(scriptOutboundsProvider(profileId).future);
-  if (scripted != null) {
-    return matchTargetOf(scripted.rules);
-  }
-  return ref.read(coreHandlerProvider).getProfileMatchTarget(profileId);
+  final preview = await ref.watch(sourcePreviewProvider(profileId).future);
+  return preview == null ? null : lastMatchTarget(preview.matchRules);
 }
 
 /// What the user set over the profile: a custom profile's own settings over
@@ -224,20 +215,25 @@ List<MitmModuleSource> mitmModuleSourcesOf(
   final reads = {for (final (:module, :details) in read) module.id: details};
   return [
     for (final module in installed)
-      mitmModuleSourceOf(module, reads[module.id]?.read),
+      mitmModuleSourceOf(module, reads[module.id]),
   ];
 }
 
-MitmModuleSource mitmModuleSourceOf(MitmModule module, MitmModuleRead? read) =>
-    MitmModuleSource(
-      name: '${module.id}',
-      path: '$mitmModulesDirectoryName/${module.fileName}',
-      arguments: module.arguments,
-      attachments: mitmAttachments(module),
-      enabled: read != null,
-      policies: read?.namedPolicies ?? const {},
-      network: read?.network ?? const {},
-    );
+MitmModuleSource mitmModuleSourceOf(
+  MitmModule module,
+  MitmModuleDetails? details,
+) {
+  final read = details?.read;
+  return MitmModuleSource(
+    name: '${module.id}',
+    path: '$mitmModulesDirectoryName/${module.fileName}',
+    text: details?.source,
+    arguments: module.arguments,
+    attachments: mitmAttachments(module),
+    policies: read?.namedPolicies ?? const {},
+    network: read?.network ?? const {},
+  );
+}
 
 typedef _CustomSetupRead = ({
   List<Rule> rules,
@@ -286,20 +282,47 @@ Map<String, int> profileProviders(Ref ref) {
 
 @riverpod
 Future<DialerGraph> dialerGraph(Ref ref, int profileId) async {
-  ref.watch(
-    profileProvider(
-      profileId,
-    ).select((state) => state?.lastUpdateDate?.millisecondsSinceEpoch),
+  final (type, scriptId, trust, _) = ref.watch(
+    profileProvider(profileId).select(
+      (p) => (p?.type, p?.scriptId, p?.trustInbounds, p?.lastUpdateDate),
+    ),
   );
-  final type = ref.read(profileProvider(profileId))?.type;
   if (type == null || type == ProfileType.custom) {
     return const DialerGraph();
   }
   if (ref.watch(coreStatusProvider) != CoreStatus.connected) {
     return const DialerGraph();
   }
-  final rawConfig = await ref.read(coreHandlerProvider).readConfig(profileId);
-  return DialerGraph.fromConfig(rawConfig);
+  if (scriptId != null) {
+    await ref.watch(
+      scriptsProvider.selectAsync(
+        (scripts) => scripts.firstWhereOrNull((item) => item.id == scriptId),
+      ),
+    );
+  }
+  final preview = await ref
+      .read(coreHandlerProvider)
+      .previewProfile(
+        await sourceRecipeOf(
+          profileId: profileId,
+          type: type,
+          trustInbounds: trust ?? false,
+          scriptId: scriptId,
+        ),
+        document: true,
+      );
+  if (preview.document case final document?) {
+    return (await inspectSourceDocumentTask(document)).dialerGraph;
+  }
+  return DialerGraph(
+    proxies: {for (final item in preview.proxies) item.name},
+    groups: {for (final item in preview.proxyGroups) item.name: const []},
+    existing: {
+      for (final item in preview.proxies)
+        if (item.dialerProxy case final via? when via.isNotEmpty)
+          item.name: via,
+    },
+  );
 }
 
 @riverpod

@@ -127,12 +127,14 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
             behavior: const ShowBarScrollBehavior(),
             child: CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(
-                  child: SizedBox(height: context.sectionsTopPadding),
+                const SliverSections(
+                  padded: false,
+                  slivers: [
+                    ScriptContent(),
+                    AddedRulesContent(),
+                    CustomRoutingContent(),
+                  ],
                 ),
-                const ScriptContent(),
-                const AddedRulesContent(),
-                const CustomRoutingContent(),
                 SliverToBoxAdapter(
                   child: SizedBox(height: context.bottomInset),
                 ),

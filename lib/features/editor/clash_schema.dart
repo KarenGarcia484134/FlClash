@@ -1049,6 +1049,7 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
   },
   'tsubasa': {
     ..._server,
+    'ports': _str,
     'udp': _bool,
     ..._dial,
     'password': _str,

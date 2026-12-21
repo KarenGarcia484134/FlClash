@@ -407,7 +407,7 @@ extension CustomProxyFieldPresentation on ProxyField {
     ProxyField.tsubasaHop => '10m',
     ProxyField.tsubasaKeepalive => '15s',
     ProxyField.tsubasaFecTarget => '0.001',
-    ProxyField.tsubasaTunAddr => '10.9.0.2/24',
+    ProxyField.tsubasaTunAddr => '10.9.0.2/24,fd09::2/64',
     ProxyField.ports => '443,8000-9000',
     ProxyField.httpMethod => 'GET',
     _ => null,

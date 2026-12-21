@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/core/core.dart';
 import 'package:fl_clash/database/database.dart' as db;
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/providers/providers.dart';
@@ -410,7 +411,9 @@ void main() {
     late TestProfiles profiles;
 
     setUp(() async {
-      when(() => mocks.api.validateConfig(any())).thenAnswer((_) async => []);
+      when(
+        () => mocks.api.checkFile(),
+      ).thenAnswer((_) async => const ProfilePreview());
       remote = Profile.normal(url: url('u')).copyWith(lastUpdateDate: old);
       profiles = container.read(profilesProvider.notifier) as TestProfiles;
       profiles.put(remote);
@@ -426,11 +429,13 @@ void main() {
       final previous = mocks;
       await during(batch(), () async {
         mocks = coreMocks();
-        when(() => mocks.api.validateConfig(any())).thenAnswer((_) async => []);
+        when(
+          () => mocks.api.checkFile(),
+        ).thenAnswer((_) async => const ProfilePreview());
         container.invalidate(coreHandlerProvider);
       });
-      verifyNever(() => previous.api.validateConfig(any()));
-      verify(() => mocks.api.validateConfig(any())).called(1);
+      verifyNever(() => previous.api.checkFile());
+      verify(() => mocks.api.checkFile()).called(1);
       expect(await file.readAsString(), 'stale');
     });
 
@@ -455,15 +460,15 @@ void main() {
     for (final edit in ['saved', 'refused']) {
       test('F2207 a download that outlasts a $edit edit '
           '${edit == 'saved' ? 'leaves it' : 'still lands'}', () async {
-        when(() => mocks.api.validateConfig(any())).thenAnswer(
-          (call) async =>
-              File(
-                    call.positionalArguments.single as String,
-                  ).readAsStringSync() ==
-                  'bad'
-              ? const [IssueInfo(message: 'bad')]
-              : const [],
-        );
+        when(() => mocks.api.checkFile()).thenAnswer((call) async {
+          if (File(
+                (call.positionalArguments.single as Recipe).source,
+              ).readAsStringSync() ==
+              'bad') {
+            throw const CoreMethodException(code: 'rejected', message: 'bad');
+          }
+          return const ProfilePreview();
+        });
         when(() => mocks.api.convertSubscription(any())).thenThrow(Exception());
         final edited = remote.copyWith(autoUpdate: false);
         await during(batch(), () async {
@@ -908,6 +913,62 @@ void main() {
       });
     }
 
+    for (final asks in [false, true]) {
+      test(
+        'setup leaves a module whose read fails out of force, asks: $asks',
+        () async {
+          await file.writeAsStringAtomically('plain');
+          final row = b.copyWith(accepted: null, asksConsent: asks);
+          await store.mitmModulesDao.putAll([row.toCompanion()]);
+          container.invalidate(mitmModulesProvider);
+          await container.read(mitmModulesProvider.future);
+          stubModuleReads(api, (_, _) => throw StateError('offline'));
+          container.listen(setupStateProvider(null), (_, _) {});
+
+          final setup = await container.read(setupStateProvider(null).future);
+
+          expect(
+            setup.mitmModules.singleWhere((m) => m.name == '2').text,
+            isNull,
+          );
+          expect(
+            (await store.mitmModulesDao.get(b.id).getSingle()).enabled,
+            isTrue,
+          );
+        },
+      );
+    }
+
+    test('a failed read is tried again, further apart each time', () async {
+      await file.writeAsStringAtomically('plain');
+      final clock = Stopwatch()..start();
+      final reads = <Duration>[];
+      stubModuleReads(api, (_, _) {
+        reads.add(clock.elapsed);
+        if (reads.length != 3) throw StateError('busy');
+        return moduleRead();
+      });
+      container.read(coreStatusProvider.notifier).value = CoreStatus.connected;
+      final recovered = Completer<void>();
+      final content = mitmModuleContentProvider(b.id);
+      container.listen(content, (_, next) {
+        if (next is AsyncData && next.value != null && !recovered.isCompleted) {
+          recovered.complete();
+        }
+      }, onError: (_, _) {});
+      await expectLater(container.read(content.future), throwsStateError);
+      expect(reads, hasLength(1));
+
+      await recovered.future.timeout(const Duration(seconds: 15));
+
+      expect(reads, hasLength(3));
+      expect(
+        reads[2] - reads[1],
+        greaterThan(const Duration(milliseconds: 1500)),
+      );
+      expect(await container.read(content.future), isNotNull);
+    });
+
     for (final risk in ['script', 'network', 'safe']) {
       test(
         'F2171 setup applies consent to the recovered $risk module',
@@ -931,7 +992,8 @@ void main() {
           container.listen(setupStateProvider(null), (_, _) {});
           Future<bool> effective() async {
             final setup = await container.read(setupStateProvider(null).future);
-            return setup.mitmModules.singleWhere((m) => m.name == '2').enabled;
+            return setup.mitmModules.singleWhere((m) => m.name == '2').text !=
+                null;
           }
 
           expect(await effective(), risk == 'safe');

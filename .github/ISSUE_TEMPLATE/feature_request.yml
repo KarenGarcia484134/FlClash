@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        先在最新版里找一下，很多功能在“工具 → 进阶配置”里。请先在[已有的问题](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue)确认没有重复，一个 issue 只提一个功能。/ Look in the latest release first; many features are under "Tools → Advanced configuration". Search [existing issues](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue) first; one feature per issue.
+        先在最新版里找一下，很多功能在“工具 → 核心”和“配置 → 配置资源”里。请先在[已有的问题](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue)确认没有重复，一个 issue 只提一个功能。/ Look in the latest release first; many features are under "Tools → Core" and "Profiles → Profile resources". Search [existing issues](https://github.com/KarenGarcia484134/FlClash/issues?q=is%3Aissue) first; one feature per issue.
   - type: textarea
     id: problem
     attributes:
