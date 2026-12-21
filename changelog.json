@@ -2,6 +2,544 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.44",
+      "tag": "v0.9.44",
+      "date": "2026-12-21",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "1de83f9",
+              "scope": "tsubasa,release",
+              "text": "Add 233boy-style deploy script and publish Linux server binaries"
+            },
+            {
+              "id": "16ffb0a",
+              "scope": "concord",
+              "text": "Untrusted subscriptions keep their DNS listener again, and override scripts see the original profile"
+            },
+            {
+              "id": "daf78a9",
+              "scope": "refresh",
+              "text": "Confirm subscription updates invoked with a screen reader"
+            },
+            {
+              "id": "b05edc4",
+              "scope": "refresh",
+              "text": "Show the page loading shapes as you pull to update subscriptions"
+            },
+            {
+              "id": "2b751aa",
+              "scope": "refresh",
+              "text": "Draw the delay icon as you pull to refresh the proxies page"
+            },
+            {
+              "id": "5ce242e",
+              "scope": "concord",
+              "text": "Linux TUN auto-redirect can skip devices by MAC address"
+            },
+            {
+              "id": "559cca2",
+              "scope": "concord",
+              "text": "Profile previews list keys in the order they are applied, with rules last"
+            },
+            {
+              "id": "98b200b",
+              "scope": "theme",
+              "text": "The theme page shows the current font and style next to the live preview"
+            },
+            {
+              "id": "4f39ff5",
+              "scope": "tun",
+              "text": "The color tray icon shows normal operation when TUN authorization fails."
+            },
+            {
+              "id": "1d506f1",
+              "scope": "tun",
+              "text": "TUN switches keep your saved choice when authorization fails."
+            },
+            {
+              "id": "107e70b",
+              "scope": "android",
+              "text": "Set the Android VPN addresses yourself; addresses that overlap the fake-IP range are flagged"
+            },
+            {
+              "id": "9c1feef",
+              "scope": "concord",
+              "text": "macOS TUN no longer uses its own DNS address as a system upstream"
+            },
+            {
+              "id": "1bb2286",
+              "scope": "concord",
+              "text": "System hosts entries match names written with a trailing dot"
+            },
+            {
+              "id": "66b7bab",
+              "scope": "profiles",
+              "text": "A profile whose rule or mapped exit names a missing proxy is refused instead of silently falling back"
+            },
+            {
+              "id": "ed78bb8",
+              "scope": "profiles",
+              "text": "Choose a profile rule's target from the groups and proxies the profile has"
+            },
+            {
+              "id": "be46fcc",
+              "scope": "tools",
+              "text": "The Tools page groups its entries into core, MITM and settings, with the certificate in its own sheet"
+            },
+            {
+              "id": "8fbbe3a",
+              "scope": "profiles",
+              "text": "Update profiles by pulling down the list, and open profile resources from the top bar"
+            },
+            {
+              "id": "3346d4c",
+              "scope": "usage",
+              "text": "Smoother traffic usage bar transitions and a spring-driven proxy share ring"
+            },
+            {
+              "id": "beb879f",
+              "scope": "profiles",
+              "text": "The core now builds, scripts and checks each profile"
+            },
+            {
+              "id": "be88ed1",
+              "scope": "usage",
+              "text": "Usage bars keep their rhythm and speed when switched midway"
+            },
+            {
+              "id": "059f633",
+              "scope": "icon",
+              "text": "Redrawn Android splash screen and launcher icon, with launcher shortcuts in the app's coral"
+            },
+            {
+              "id": "bf5610b",
+              "scope": "usage",
+              "text": "Usage chart bars and proxy ring animate between days, weeks and months"
+            },
+            {
+              "id": "1f42f39",
+              "scope": "dashboard",
+              "text": "The exit flag turns over on a sphere when the exit country changes"
+            },
+            {
+              "id": "e143ebd",
+              "scope": "tailscale",
+              "text": "Let devices on your tailnet reach TCP and UDP ports of this device that you list under Tailscale > Inbound ports"
+            },
+            {
+              "id": "1036011",
+              "scope": "mitm",
+              "text": "Choose a MITM module's exits on the module's own page"
+            },
+            {
+              "id": "8582ae7",
+              "scope": "mitm",
+              "text": "The MITM module list shows why a module could not be read"
+            },
+            {
+              "id": "b3bab92",
+              "scope": "mitm",
+              "text": "An MITM module that failed to read is read again and applied without turning it off and on"
+            },
+            {
+              "id": "e5e810b",
+              "scope": "dashboard",
+              "text": "The exit flag on the dashboard fades through to the new country's flag"
+            },
+            {
+              "id": "4ed521d",
+              "scope": "theme",
+              "text": "The default theme color now matches the app icon"
+            },
+            {
+              "id": "3c28939",
+              "scope": "icon",
+              "text": "A whiter app icon background"
+            },
+            {
+              "id": "b08b55c",
+              "scope": "concord",
+              "text": "Tailscale peers can reach the local ports listed under mesh.tailscale.inbound"
+            },
+            {
+              "id": "66ef66f",
+              "scope": "concord",
+              "text": "Smart groups avoid members that are intermittently slow"
+            },
+            {
+              "id": "53616ff",
+              "scope": "concord",
+              "text": "Tailscale nodes with a dialer-proxy send only control and DERP traffic through it"
+            },
+            {
+              "id": "180e3ed",
+              "scope": "concord",
+              "text": "Support auto-redirect for TUN on desktop Linux"
+            },
+            {
+              "id": "3f406e8",
+              "scope": "concord",
+              "text": "Update the embedded Tailscale to 1.106.3"
+            },
+            {
+              "id": "b614879",
+              "scope": "concord",
+              "text": "Support older v1 and v2 client certificates for OpenVPN nodes"
+            },
+            {
+              "id": "eef933b",
+              "scope": "concord",
+              "text": "Update the Firefox and Safari TLS fingerprints"
+            },
+            {
+              "id": "f277735",
+              "scope": "concord",
+              "text": "Report every wrongly typed key when a profile is read"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "3023eb2",
+              "scope": "setup,migration,ci",
+              "text": "Preview base patch, keep fork v8 Windows mode, pin Flutter 3.50.3"
+            },
+            {
+              "id": "56666e7",
+              "scope": "ui",
+              "text": "Fix Liquid Glass buttons turning white and the interface stuttering on macOS"
+            },
+            {
+              "id": "f3cf8dc",
+              "scope": "dns",
+              "text": "Keep the default DNS servers when adding system DNS to a profile that omits its server list."
+            },
+            {
+              "id": "dcda299",
+              "scope": "editor",
+              "text": "Recognize TUN MAC address filters as supported in the profile editor"
+            },
+            {
+              "id": "435faa4",
+              "scope": "profiles",
+              "text": "Show the sort completion glyph in headers and bars"
+            },
+            {
+              "id": "8817fa5",
+              "scope": "tun",
+              "text": "Show why the system proxy could not be set"
+            },
+            {
+              "id": "4ef1b1e",
+              "scope": "mitm",
+              "text": "MITM module route exclusions now apply on Android"
+            },
+            {
+              "id": "c6364f2",
+              "scope": "profiles",
+              "text": "Push outbound selection within the added rule form"
+            },
+            {
+              "id": "38c1140",
+              "scope": "dns",
+              "text": "DNS overrides and modules replace the whole nameserver list"
+            },
+            {
+              "id": "023c271",
+              "scope": "ui",
+              "text": "Use section containers and spacing across grouped pages and sheets"
+            },
+            {
+              "id": "3f78ffd",
+              "scope": "concord",
+              "text": "Fix some connections breaking after a network switch"
+            },
+            {
+              "id": "7bf3f29",
+              "scope": "concord",
+              "text": "Fix some subscription nodes failing to connect (ws REALITY, trojan over ws, ECH, SSH host keys)"
+            },
+            {
+              "id": "be1c092",
+              "scope": "concord",
+              "text": "When a profile fails to apply, connections are refused instead of going direct"
+            },
+            {
+              "id": "26ac39c",
+              "scope": "ui",
+              "text": "Pages line up their first section at one height, and sheets show loading at their top corner"
+            },
+            {
+              "id": "b2cac2f",
+              "scope": "profiles",
+              "text": "An emptied DNS nameserver override no longer breaks a profile"
+            },
+            {
+              "id": "8456736",
+              "scope": "sheet",
+              "text": "Smoother sheet page changes while the keyboard closes"
+            },
+            {
+              "id": "d6236aa",
+              "scope": "concord",
+              "text": "Fix ECH nodes failing after the server rotates its keys; new keys are taken only from a server whose certificate matches the public name"
+            },
+            {
+              "id": "c982039",
+              "scope": "android",
+              "text": "Fix the Android VPN permission dialog lingering or leaving the quick settings tile unresponsive"
+            },
+            {
+              "id": "eebd621",
+              "scope": "network",
+              "text": "Connecting a split-tunnel VPN or another network adapter no longer drops open connections"
+            },
+            {
+              "id": "0431d73",
+              "scope": "profiles",
+              "text": "A custom profile no longer offers a proxy that is in none of its groups as an exit"
+            },
+            {
+              "id": "6500181",
+              "scope": "ui",
+              "text": "Fix the glass outline vanishing abruptly as a menu closes into an option value or the outbound mode"
+            },
+            {
+              "id": "0e11fb8",
+              "scope": "ui",
+              "text": "Fix a liquid glass menu flashing as it finishes opening"
+            },
+            {
+              "id": "c49d32f",
+              "scope": "update",
+              "text": "On Android TV, update prompts open with the Update or Download button selected"
+            },
+            {
+              "id": "49bab1c",
+              "scope": "tailscale",
+              "text": "Tailscale shows as suspended instead of connecting while on-demand rules suspend FlClash"
+            },
+            {
+              "id": "4324c74",
+              "scope": "profiles",
+              "text": "Subscription updates on Windows and Linux identify as FlClash again in the default User-Agent"
+            },
+            {
+              "id": "75e06da",
+              "scope": "concord",
+              "text": "Fix VLESS, VMess and Trojan nodes over gRPC or reused XHTTP staying unreachable for a while after a network change or wake from sleep"
+            },
+            {
+              "id": "6965358",
+              "scope": "concord",
+              "text": "Count a body a MITM script returns against the body buffer limit"
+            },
+            {
+              "id": "caae2ce",
+              "scope": "concord",
+              "text": "Refuse a broken MRS domain set while still loading sets an older mihomo wrote"
+            },
+            {
+              "id": "1fbdd84",
+              "scope": "concord",
+              "text": "Use default-nameserver only when the system DNS is the TUN's own"
+            },
+            {
+              "id": "3eb1568",
+              "scope": "concord",
+              "text": "Fix the TUN's link DNS not being restored on the interface it was set on"
+            },
+            {
+              "id": "05abff3",
+              "scope": "concord",
+              "text": "Fix Linux auto-redirect rules being installed by a TUN that no longer owns them"
+            },
+            {
+              "id": "de27f1e",
+              "scope": "concord",
+              "text": "Fix UDP relays holding resources after they are dropped"
+            },
+            {
+              "id": "b129c6e",
+              "scope": "concord",
+              "text": "Fix TUIC UDP traffic stalling when several senders wait for a full queue"
+            },
+            {
+              "id": "1eb8b2c",
+              "scope": "concord",
+              "text": "Fix AnyTLS connections stalling on an idle session that had already ended"
+            },
+            {
+              "id": "8ecb5c4",
+              "scope": "build",
+              "text": "Fix a crash, which also stopped the VPN, after the system switched between light and dark while the app was in the background"
+            },
+            {
+              "id": "d7b30a4",
+              "scope": "theme",
+              "text": "Removed the red theme preset that looked the same as the default color; anyone who had picked it moves to the default"
+            },
+            {
+              "id": "f3c0d26",
+              "scope": "tailscale",
+              "text": "The Tailscale page explains that TUN is off after TUN authorization fails"
+            },
+            {
+              "id": "9942714",
+              "scope": "macos",
+              "text": "The app icon glyph no longer has a hard white rim, and the macOS dark icon style matches the light one"
+            },
+            {
+              "id": "f00ba23",
+              "scope": "dashboard",
+              "text": "The home profile card lines its stats up with the card edges and uses a shorter label for proxy groups"
+            },
+            {
+              "id": "bb3ba92",
+              "scope": "macos",
+              "text": "Fixed the pale halo around the app icon in the macOS dark icon style"
+            },
+            {
+              "id": "37fee42",
+              "scope": "concord",
+              "text": "Fix Tailscale failing to load when two cores start at once"
+            },
+            {
+              "id": "880b746",
+              "scope": "concord",
+              "text": "Fix some rule regexes with character classes being rejected"
+            },
+            {
+              "id": "4865bec",
+              "scope": "concord",
+              "text": "Fix the Android VPN stopping or losing traffic after a temporary TUN read error"
+            },
+            {
+              "id": "4d24f68",
+              "scope": "macos",
+              "text": "On macOS, the app icon has a dark background in the dark icon style"
+            },
+            {
+              "id": "9d30cfe",
+              "scope": "helper",
+              "text": "Fix TUN authorization failing on Windows after upgrading over an older version whose Helper service was left behind"
+            },
+            {
+              "id": "e95fa3b",
+              "scope": "android",
+              "text": "On Android, an in-app update asks for the permission to install apps first, and keeps the download if the install is cancelled"
+            },
+            {
+              "id": "41c03ce",
+              "scope": "linux",
+              "text": "On Linux, if FlClash was pinned to the panel or favorites, pin it again after this update"
+            },
+            {
+              "id": "b1983d9",
+              "scope": "linux",
+              "text": "The app icon shows in the KDE Plasma overview on Wayland"
+            },
+            {
+              "id": "02daac7",
+              "scope": "tailscale",
+              "text": "Tailscale devices show the machine name set in the admin console instead of the OS hostname"
+            },
+            {
+              "id": "2aafd4b",
+              "scope": "rules",
+              "text": "Added rules no longer mark TAILSCALE as an invalid policy while Tailscale is on"
+            },
+            {
+              "id": "588a82e",
+              "scope": "android",
+              "text": "Show why the Android VPN stopped when its tunnel failed"
+            },
+            {
+              "id": "b584297",
+              "scope": "android",
+              "text": "Keep connections open when the Android network stays the same"
+            },
+            {
+              "id": "14a4a5b",
+              "scope": "focus",
+              "text": "Make the keyboard focus ring visible on primary-colored buttons"
+            },
+            {
+              "id": "f394f80",
+              "scope": "app",
+              "text": "Fix holding Escape closing a dialog and the editor's find bar together"
+            },
+            {
+              "id": "2755446",
+              "scope": "dashboard",
+              "text": "Fix keyboard focus landing on the flag badge after the dashboard's status messages close"
+            },
+            {
+              "id": "289548f",
+              "scope": "helper",
+              "text": "Fix LAN devices unable to reach the proxy port on Windows with the Helper service installed"
+            },
+            {
+              "id": "250ac34",
+              "scope": "network",
+              "text": "Fixed all connections dropping every 30 seconds on Windows with Teredo enabled"
+            },
+            {
+              "id": "4b96085",
+              "scope": "helper",
+              "text": "Show TUN as off after its authorization fails and ask again when it is turned back on"
+            },
+            {
+              "id": "303b5ff",
+              "scope": "profiles",
+              "text": "Save a subscription its script completes"
+            },
+            {
+              "id": "e2641f0",
+              "scope": "concord",
+              "text": "Fix the core on 32-bit ARM Android devices"
+            },
+            {
+              "id": "117c1bc",
+              "scope": "editor",
+              "text": "Fix Escape and typing in the input method being taken by the wrong page"
+            },
+            {
+              "id": "3556939",
+              "scope": "dashboard",
+              "text": "The dashboard status cards work with the keyboard and D-pad on every device"
+            },
+            {
+              "id": "f1192cd",
+              "scope": "core",
+              "text": "Startup failures show their reason on every platform"
+            }
+          ]
+        },
+        {
+          "type": "perf",
+          "entries": [
+            {
+              "id": "6f229a2",
+              "scope": "concord",
+              "text": "Unchanged subscription resources are no longer downloaded again"
+            },
+            {
+              "id": "aa3ad92",
+              "scope": "probes",
+              "text": "Switching an unrelated proxy group no longer rechecks the outbound IP"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.43",
       "tag": "v0.9.43",
       "date": "2026-12-19",
