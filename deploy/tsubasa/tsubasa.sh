@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SH_VER="v1.0"
+SH_VER="v1.1"
 REPO="${TSUBASA_REPO:-KarenGarcia484134/FlClash}"
 BRANCH="${TSUBASA_BRANCH:-main}"
 INSTALL_DIR="/opt/tsubasa"
@@ -338,6 +338,8 @@ build_share_url() {
   [[ "$fec" == "true" ]] && params+=("fec=true")
   if [[ -n "$range" ]]; then
     params+=("ports=${range}" "paths=4")
+  elif [[ "$(toml_get "$toml" multi)" == "true" ]]; then
+    params+=("paths=4")
   fi
 
   local query=""
@@ -380,7 +382,9 @@ EOF
     echo "  obfs-prefix: ${obfs_prefix:-none}"
   fi
   [[ "$fec" == "true" ]] && echo "  fec: true"
-  [[ -n "$range" ]] && echo "  paths: 4"
+  if [[ -n "$range" || "$(toml_get "$toml" multi)" == "true" ]]; then
+    echo "  paths: 4"
+  fi
   echo "  streams-tcp: true"
   echo "  streams-udp: true"
 }
@@ -534,6 +538,20 @@ EOF
   systemctl daemon-reload
 }
 
+get_free_tun_name() {
+  local i dev
+  for ((i = 1; i < 64; i++)); do
+    dev="tsub${i}"
+    [[ -d "/sys/class/net/${dev}" ]] && continue
+    if grep -qE "^[[:space:]]*tun[[:space:]]*=[[:space:]]*\"${dev}\"" "${ETC_DIR}"/*.toml 2>/dev/null; then
+      continue
+    fi
+    printf '%s\n' "$dev"
+    return 0
+  done
+  err "未找到可用的 tsub TUN 网卡名"
+}
+
 cmd_add() {
   require_root
   local mode="${1:-}" ports="${2:-}" pw="${3:-}" name="${4:-}" sni="${5:-www.cloudflare.com}"
@@ -609,7 +627,7 @@ cmd_add() {
   mkdir -p "$ETC_DIR"
   ensure_default_unit
 
-  local toml envf unit tun_subnet="10.9.0.1/24"
+  local toml envf unit tun_subnet="10.9.0.1/24" tun_dev=""
   if [[ "$name" == "server" ]]; then
     toml="${ETC_DIR}/server.toml"
     envf="${ETC_DIR}/tsubasa.env"
@@ -620,11 +638,13 @@ cmd_add() {
     unit="tsubasa@${name}.service"
     local octet=$(( (RANDOM % 200) + 10 ))
     tun_subnet="10.9.${octet}.1/24"
+    tun_dev="$(get_free_tun_name)"
   fi
 
   {
     echo 'mode = "server"'
     echo "listen = \":${ports}\""
+    [[ -n "$tun_dev" ]] && echo "tun = \"${tun_dev}\""
     echo "tun-addr = \"${tun_subnet}\""
     echo 'gateway = true'
     echo 'multi = true'
@@ -665,7 +685,7 @@ cmd_add() {
 
 cmd_change() {
   require_root
-  local name="${1:-}" opt="${2:-}" val="${3:-}"
+  local name="${1:-}" opt="${2:-}" val="${3:-}" extra="${4:-}"
   local rec
   rec="$(resolve_instance "$name")"
   IFS='|' read -r inst unit toml envf <<<"$rec"
@@ -747,8 +767,8 @@ cmd_change() {
       if [[ "$opt" == "look" ]]; then
         [[ -n "$val" ]] || read -r -p "伪装模式 (quic | none): " val
         if [[ "$val" == "quic" ]]; then
-          local sni=""
-          [[ -t 0 ]] && read -r -p "回落站点域名 (默认 www.cloudflare.com): " sni
+          local sni="$extra"
+          [[ -z "$sni" && -t 0 ]] && read -r -p "回落站点域名 (默认 www.cloudflare.com): " sni
           sni="${sni:-www.cloudflare.com}"
           toml_del "$toml" obfs
           toml_del "$toml" obfs-prefix
@@ -1046,10 +1066,12 @@ has_instance_name() {
 cmd_quick_change() {
   local opt="$1"
   shift || true
-  if (($# == 1)) && ! has_instance_name "$1"; then
-    cmd_change "" "$opt" "$1"
+  if (($# >= 1)) && ! has_instance_name "$1"; then
+    cmd_change "" "$opt" "$@"
   else
-    cmd_change "${1:-}" "$opt" "${2:-}"
+    local inst="${1:-}"
+    shift || true
+    cmd_change "$inst" "$opt" "$@"
   fi
 }
 
@@ -1067,6 +1089,8 @@ main() {
     port)                cmd_quick_change port "$@" ;;
     passwd|password)     cmd_quick_change passwd "$@" ;;
     obfs)                cmd_quick_change obfs "$@" ;;
+    look)                cmd_quick_change look "$@" ;;
+    sni)                 cmd_quick_change sni "$@" ;;
     fec)                 cmd_quick_change fec "$@" ;;
     d|del|rm)            cmd_del "$@" ;;
     ls|list)             cmd_list ;;
