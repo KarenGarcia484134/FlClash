@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.45 (2026-12-21)
+
+**Bug Fixes**
+
+- **tsubasa** Avoid duplicate inactive line in tb list output (0fa4048)
+
 ## v0.9.44 (2026-12-21)
 
 **Features**
