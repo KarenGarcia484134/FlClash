@@ -1,8 +1,7 @@
 name: release
 
-# Fork release pipeline: builds Android, Windows amd64, and Linux amd64 using
-# Concord and publishes them to this repository's GitHub Releases. macOS Intel
-# is built locally on DevDisk.
+# Fork release pipeline: publishes Android, Windows amd64, and Linux amd64 first,
+# then attaches macOS arm64 asynchronously. macOS Intel is built locally on DevDisk.
 on:
   push:
     tags:
@@ -13,8 +12,16 @@ on:
         description: 'Also build Windows / Linux'
         type: boolean
         default: true
+      macos:
+        description: 'Also build and attach macOS arm64'
+        type: boolean
+        default: true
+      macos_only:
+        description: 'Only build and attach macOS arm64 to an existing release (requires version)'
+        type: boolean
+        default: false
       version:
-        description: 'Version override, e.g. 0.9.41 or 0.9.41+2026121601 (blank = pubspec.yaml)'
+        description: 'Version override, e.g. 0.9.45 or 0.9.45+2026121601 (blank = pubspec.yaml)'
         type: string
         required: false
 
@@ -49,17 +56,34 @@ jobs:
         shell: bash
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          MACOS_ONLY: ${{ inputs.macos_only }}
         run: |
           package_tag=""
+          clean_input="${INPUT_VERSION#v}"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="$GITHUB_REF_NAME"
             package_tag="$tag"
             if [[ "$tag" == *-* ]]; then pre=true; else pre=false; fi
+          elif [[ "$MACOS_ONLY" == "true" ]]; then
+            if [[ -z "$clean_input" ]]; then
+              echo "::error::version is required when macos_only is true" >&2
+              exit 1
+            fi
+            if [[ "$clean_input" =~ ^([0-9]+\.[0-9]+\.[0-9]+)(-pre\.[0-9]+(\+[0-9]+)?)$ ]]; then
+              tag="v${clean_input}"
+              base_ver="${BASH_REMATCH[1]}"
+              pre=true
+            else
+              tag="v${clean_input%%+*}"
+              base_ver="${clean_input%%+*}"
+              if [[ "$tag" == *-* ]]; then pre=true; else pre=false; fi
+            fi
+            package_tag="$tag"
           else
             branch="${GITHUB_REF_NAME//\//-}"
             tag="build-${branch}-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
-            if [[ -n "$INPUT_VERSION" ]]; then
-              package_tag="v${INPUT_VERSION%%+*}"
+            if [[ -n "$clean_input" ]]; then
+              package_tag="v${clean_input%%+*}"
             fi
             pre=true
           fi
@@ -68,11 +92,17 @@ jobs:
           if ((build <= ${committed:-0})); then
             build=$((committed + 1))
           fi
-          if [[ -n "$INPUT_VERSION" ]]; then
-            if [[ "$INPUT_VERSION" == *+* ]]; then
-              ver="$INPUT_VERSION"
+          if [[ "$MACOS_ONLY" == "true" ]]; then
+            if [[ "$clean_input" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]; then
+              ver="$clean_input"
             else
-              ver="${INPUT_VERSION}+${build}"
+              ver="${base_ver}+${build}"
+            fi
+          elif [[ -n "$clean_input" ]]; then
+            if [[ "$clean_input" == *+* ]]; then
+              ver="$clean_input"
+            else
+              ver="${clean_input}+${build}"
             fi
           elif [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
             ver="${BASH_REMATCH[1]}+${build}"
@@ -90,6 +120,7 @@ jobs:
 
   build:
     needs: meta
+    if: github.event_name != 'workflow_dispatch' || inputs.macos_only != true
     name: Build ${{ matrix.platform }}${{ matrix.arch && format(' {0}', matrix.arch) || '' }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -259,6 +290,7 @@ jobs:
 
   release:
     needs: [meta, build]
+    if: github.event_name != 'workflow_dispatch' || inputs.macos_only != true
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -395,3 +427,126 @@ jobs:
           body_path: './release.md'
           prerelease: ${{ needs.meta.outputs.prerelease == 'true' }}
           make_latest: ${{ needs.meta.outputs.prerelease != 'true' }}
+
+  build-macos:
+    needs: meta
+    if: github.event_name != 'workflow_dispatch' || inputs.macos == true || inputs.macos_only == true
+    name: Build macos arm64
+    runs-on: macos-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'workflow_dispatch' && inputs.macos_only == true) && needs.meta.outputs.tag || '' }}
+          submodules: recursive
+
+      - name: Apply version
+        shell: bash
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          sed "s/^version: .*/version: $VERSION/" pubspec.yaml > pubspec.yaml.tmp
+          mv pubspec.yaml.tmp pubspec.yaml
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Setup Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app || true
+          xcodebuild -version
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+
+      - name: Fetch CA certificates
+        shell: bash
+        run: |
+          bundle=concord/assets/ca-certificates.crt
+          curl -fsSL --retry 3 -o "$bundle" "https://curl.se/ca/$CA_BUNDLE"
+          if command -v sha256sum >/dev/null 2>&1; then
+            echo "$CA_BUNDLE_SHA256  $bundle" | sha256sum -c -
+          else
+            echo "$CA_BUNDLE_SHA256  $bundle" | shasum -a 256 -c -
+          fi
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Package
+        shell: bash
+        env:
+          PACKAGE_TAG: ${{ needs.meta.outputs.package_tag }}
+          APP_ENV: ${{ needs.meta.outputs.app_env }}
+        run: |
+          args=(tool/package.dart macos --arch arm64 --env "$APP_ENV" -v)
+          if [[ -n "$PACKAGE_TAG" ]]; then
+            args+=(--tag "$PACKAGE_TAG")
+          fi
+          dart "${args[@]}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-artifact-arm64
+          path: ./dist
+          overwrite: true
+
+  publish-macos:
+    name: Publish macos arm64
+    needs: [meta, release, build-macos]
+    if: ${{ !cancelled() && needs.build-macos.result == 'success' && (needs.release.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.macos_only == true)) }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download macOS artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-artifact-arm64
+          path: ./artifacts/macos-arm64
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: false
+
+      - name: Prepare changelog renderer
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+          PRERELEASE: ${{ needs.meta.outputs.prerelease }}
+        run: |
+          yq -i '.hooks.user_defines.setup.build_assets = false | .hooks.user_defines.native.build_assets = false' pubspec.yaml
+          flutter pub get
+          if [[ "$PRERELEASE" != "true" ]] && ! jq -e --arg tag "$TAG" '.versions[] | select(.tag == $tag)' changelog.json > /dev/null; then
+            dart tool/changelog.dart build
+          fi
+
+      - name: Attach macOS arm64 to release
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          PRERELEASE: ${{ needs.meta.outputs.prerelease }}
+        run: |
+          args=(tool/attach_release_assets.sh --tag "$TAG" --dir artifacts/macos-arm64 --repo "$GITHUB_REPOSITORY")
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--skip-notes)
+          fi
+          bash "${args[@]}"
