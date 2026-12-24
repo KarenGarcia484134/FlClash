@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.46 (2026-12-23)
+
+**Features**
+
+- **tsubasa** Sync tsubasa to v310.34+ (wire v2) and drop cc-compete (f73978d)
+
 ## v0.9.45 (2026-12-21)
 
 **Bug Fixes**
