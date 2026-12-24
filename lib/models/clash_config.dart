@@ -702,8 +702,6 @@ extension CustomProxyExt on CustomProxy {
     ProxyField.tsubasaVia => type == 'tsubasa',
     ProxyField.tsubasaObfsPrefix =>
       type == 'tsubasa' && valueOf(ProxyField.tsubasaObfs) == true,
-    ProxyField.tsubasaCcCompete =>
-      type == 'tsubasa' && valueOf(ProxyField.tsubasaCc) == true,
     _ => null,
   };
 

@@ -186,19 +186,19 @@ void main() {
     expect(patch.where((entry) => entry.path.join('/') == 'rules'), isEmpty);
   });
 
-  test('clearing tsubasa cc drops cc-compete', () {
+  test('clearing tsubasa obfs drops obfs-prefix', () {
     const proxy = CustomProxy(
       id: 1,
       definition: {
         'name': 't',
         'type': 'tsubasa',
-        'cc': true,
-        'cc-compete': true,
+        'obfs': true,
+        'obfs-prefix': 'tls',
       },
     );
-    final disabled = proxy.withField(ProxyField.tsubasaCc, false);
-    expect(disabled.definition.containsKey('cc-compete'), isFalse);
-    final removed = proxy.withField(ProxyField.tsubasaCc, null);
-    expect(removed.definition.containsKey('cc-compete'), isFalse);
+    final disabled = proxy.withField(ProxyField.tsubasaObfs, false);
+    expect(disabled.definition.containsKey('obfs-prefix'), isFalse);
+    final removed = proxy.withField(ProxyField.tsubasaObfs, null);
+    expect(removed.definition.containsKey('obfs-prefix'), isFalse);
   });
 }

@@ -1053,7 +1053,6 @@ enum ProxyField {
   tsubasaPmtu.extra(['pmtu'], ProxyFieldKind.toggle),
   tsubasaReorder.extra(['reorder'], ProxyFieldKind.toggle),
   tsubasaCc.extra(['cc'], ProxyFieldKind.toggle),
-  tsubasaCcCompete.extra(['cc-compete'], ProxyFieldKind.toggle),
   tsubasaMaxRate.extra(['max-rate']),
   tsubasaHop.extra(['hop']),
   tsubasaKeepalive.extra(['keepalive']),

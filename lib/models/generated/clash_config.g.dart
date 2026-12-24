@@ -396,7 +396,6 @@ const _$ProxyFieldEnumMap = {
   ProxyField.tsubasaPmtu: 'tsubasaPmtu',
   ProxyField.tsubasaReorder: 'tsubasaReorder',
   ProxyField.tsubasaCc: 'tsubasaCc',
-  ProxyField.tsubasaCcCompete: 'tsubasaCcCompete',
   ProxyField.tsubasaMaxRate: 'tsubasaMaxRate',
   ProxyField.tsubasaHop: 'tsubasaHop',
   ProxyField.tsubasaKeepalive: 'tsubasaKeepalive',

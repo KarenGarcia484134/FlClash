@@ -1072,7 +1072,6 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
     'pmtu': _bool,
     'reorder': _bool,
     'cc': _bool,
-    'cc-compete': _bool,
     'max-rate': _str,
     'hop': _str,
     'keepalive': _str,

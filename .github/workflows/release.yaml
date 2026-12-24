@@ -379,7 +379,7 @@ jobs:
         run: |
           set -euo pipefail
           out_dir="$(pwd)/dist"
-          ver="1.301.1-flclash.${TAG}"
+          ver="1.310.34-flclash.${TAG}"
           ldflags="-s -w -X github.com/AFK-in-RL/tsubasa/version.Version=${ver}"
           pushd concord/vendor/tsubasa >/dev/null
           for arch in amd64 arm64; do
