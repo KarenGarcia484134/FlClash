@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.48 (2026-12-25)
+
+**Bug Fixes**
+
+- **tsubasa** Quarantine unsupported tsubasa transport modes (5d178fd)
+
 ## v0.9.47 (2026-12-25)
 
 **Features**

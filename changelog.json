@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.48",
+      "tag": "v0.9.48",
+      "date": "2026-12-25",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "5d178fd",
+              "scope": "tsubasa",
+              "text": "Quarantine unsupported tsubasa transport modes"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.47",
       "tag": "v0.9.47",
       "date": "2026-12-25",
