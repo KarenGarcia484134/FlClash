@@ -355,3 +355,7 @@ const concordTunCongestionController = ['cubic', 'reno', 'bbr'];
 const concordProxyIpStackCongestionController = ['cubic', 'reno', 'bbr'];
 
 const concordProxyTsubasaObfsPrefix = ['none', 'tls'];
+
+const concordProxyTsubasaTransport = ['udp'];
+
+const concordProxyTsubasaLook = ['quic'];

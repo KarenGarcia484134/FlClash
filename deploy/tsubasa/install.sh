@@ -195,6 +195,7 @@ Wants=network-online.target
 Type=simple
 EnvironmentFile=/etc/tsubasa/%i.env
 ExecStart=/opt/tsubasa/tsubasa-tun -config /etc/tsubasa/%i.toml
+ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=3
 KillSignal=SIGTERM

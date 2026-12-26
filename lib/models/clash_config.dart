@@ -777,7 +777,6 @@ extension CustomProxyExt on CustomProxy {
       'anytls',
       'masque',
       'trusttunnel',
-      'tsubasa',
     }.contains(type),
     ProxyField.servername => type == 'vmess' || type == 'vless',
     ProxyField.alpn => const {
@@ -805,7 +804,6 @@ extension CustomProxyExt on CustomProxy {
       'anytls',
       'masque',
       'trusttunnel',
-      'tsubasa',
     }.contains(type),
     ProxyField.fingerprint || ProxyField.nameCertVerify =>
       type == 'naive' || _certPinningTypes.contains(type),
@@ -1086,11 +1084,11 @@ extension CustomProxyExt on CustomProxy {
       _ => const [],
     },
     ProxyField.transport => switch (type) {
-      'tsubasa' => const ['udp', 'tcp', 'auto'],
+      'tsubasa' => const ['udp'],
       _ => const ['TCP', 'UDP'],
     },
     ProxyField.tsubasaObfsPrefix => const ['none', 'tls'],
-    ProxyField.tsubasaLook => const ['quic', 'tls'],
+    ProxyField.tsubasaLook => const ['quic'],
     ProxyField.tsubasaPolicy => const ['auto', 'padup', 'split'],
     ProxyField.network => switch (type) {
       'vmess' => const ['tcp', 'ws', 'http', 'h2', 'grpc', 'mekya', 'mkcp'],
