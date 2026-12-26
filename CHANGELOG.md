@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.47 (2026-12-25)
+
+**Features**
+
+- **tsubasa** Sync tsubasa to v312.25 and drop single-TCP tunnel (da727a1)
+
 ## v0.9.46 (2026-12-23)
 
 **Features**
