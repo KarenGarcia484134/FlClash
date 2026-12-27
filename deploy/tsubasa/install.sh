@@ -31,7 +31,7 @@ Usage: install.sh [options]
   --adopt              Non-interactive upgrade: keep existing configs/units, update binary & CLI
   --ports RANGE        Initial UDP port or range for fresh install (default: 15300-15307)
   --password PASS      Initial PSK password for fresh install (default: random)
-  --mode MODE          Initial preset: obfs-tls | obfs-plain | quic | plain (default: obfs-tls)
+  --mode MODE          Initial preset: obfs-plain | quic | plain | obfs-tls (default: obfs-plain)
   --sni HOST           Look-site host for quic preset (default: www.cloudflare.com)
   --no-start           Install binary and CLI without creating or starting a service
   -h, --help           Show this help
@@ -45,7 +45,7 @@ ADOPT=0
 NO_START=0
 INIT_PORTS="15300-15307"
 INIT_PASSWORD=""
-INIT_MODE="obfs-tls"
+INIT_MODE="obfs-plain"
 INIT_SNI="www.cloudflare.com"
 
 while (($#)); do
@@ -236,8 +236,9 @@ restart_existing_units() {
 }
 
 has_existing_deploy() {
+  [[ -f /etc/systemd/system/tsubasa.service ]] && return 0
   shopt -s nullglob
-  local units=(/etc/systemd/system/tsubasa.service /etc/systemd/system/tsubasa-*.service)
+  local units=(/etc/systemd/system/tsubasa-*.service)
   local tomls=("${ETC_DIR}"/*.toml)
   shopt -u nullglob
   ((${#units[@]} > 0 || ${#tomls[@]} > 0))

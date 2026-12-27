@@ -201,4 +201,19 @@ void main() {
     final removed = proxy.withField(ProxyField.tsubasaObfs, null);
     expect(removed.definition.containsKey('obfs-prefix'), isFalse);
   });
+
+  test('clearing tsubasa look drops hello', () {
+    const proxy = CustomProxy(
+      id: 1,
+      definition: {
+        'name': 't',
+        'type': 'tsubasa',
+        'look': 'quic',
+        'hello': 'browser',
+        'sni': 'example.com',
+      },
+    );
+    final cleared = proxy.withField(ProxyField.tsubasaLook, null);
+    expect(cleared.definition.containsKey('hello'), isFalse);
+  });
 }

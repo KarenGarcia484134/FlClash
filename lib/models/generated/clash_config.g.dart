@@ -384,6 +384,7 @@ const _$ProxyFieldEnumMap = {
   ProxyField.tsubasaObfs: 'tsubasaObfs',
   ProxyField.tsubasaObfsPrefix: 'tsubasaObfsPrefix',
   ProxyField.tsubasaLook: 'tsubasaLook',
+  ProxyField.tsubasaHello: 'tsubasaHello',
   ProxyField.tsubasaFec: 'tsubasaFec',
   ProxyField.tsubasaFecGen: 'tsubasaFecGen',
   ProxyField.tsubasaFecMin: 'tsubasaFecMin',

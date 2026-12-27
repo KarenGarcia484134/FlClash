@@ -1041,6 +1041,7 @@ enum ProxyField {
   tsubasaObfs.extra(['obfs'], ProxyFieldKind.toggle),
   tsubasaObfsPrefix.extra(['obfs-prefix'], ProxyFieldKind.choice),
   tsubasaLook.extra(['look'], ProxyFieldKind.choice),
+  tsubasaHello.extra(['hello'], ProxyFieldKind.choice),
   tsubasaFec.extra(['fec'], ProxyFieldKind.toggle),
   tsubasaFecGen.extra(['fec-gen'], ProxyFieldKind.number),
   tsubasaFecMin.extra(['fec-min'], ProxyFieldKind.number),

@@ -1057,6 +1057,7 @@ const _proxyVariants = <String, Map<String, YamlSchema>>{
     'obfs': _bool,
     'obfs-prefix': YamlSchema.scalar(['none', 'tls']),
     'look': YamlSchema.scalar(['quic']),
+    'hello': YamlSchema.scalar(['browser']),
     'sni': _str,
     'fec': _bool,
     'fec-gen': _str,

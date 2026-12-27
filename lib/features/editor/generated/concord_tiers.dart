@@ -359,3 +359,5 @@ const concordProxyTsubasaObfsPrefix = ['none', 'tls'];
 const concordProxyTsubasaTransport = ['udp'];
 
 const concordProxyTsubasaLook = ['quic'];
+
+const concordProxyTsubasaHello = ['browser'];

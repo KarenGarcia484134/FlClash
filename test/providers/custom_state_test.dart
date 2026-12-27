@@ -1221,6 +1221,7 @@ void main() {
           ProxyField.plugin,
           ProxyField.obfsMode,
           ProxyField.obfs,
+          ProxyField.tsubasaLook,
         ])
           for (final choice in all.choicesOf(selector))
             if (!unsupported.contains(choice))

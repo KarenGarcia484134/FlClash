@@ -106,6 +106,7 @@ const _protocolTerms = {
   ProxyField.tsubasaObfs: 'Obfs',
   ProxyField.tsubasaObfsPrefix: 'Obfs Prefix',
   ProxyField.tsubasaLook: 'Look',
+  ProxyField.tsubasaHello: 'Hello',
   ProxyField.tsubasaFec: 'FEC',
   ProxyField.tsubasaFecGen: 'FEC Generation',
   ProxyField.tsubasaFecMin: 'FEC Min Repairs',

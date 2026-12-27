@@ -702,6 +702,8 @@ extension CustomProxyExt on CustomProxy {
     ProxyField.tsubasaVia => type == 'tsubasa',
     ProxyField.tsubasaObfsPrefix =>
       type == 'tsubasa' && valueOf(ProxyField.tsubasaObfs) == true,
+    ProxyField.tsubasaHello =>
+      type == 'tsubasa' && valueOf(ProxyField.tsubasaLook) == 'quic',
     _ => null,
   };
 
@@ -1089,6 +1091,7 @@ extension CustomProxyExt on CustomProxy {
     },
     ProxyField.tsubasaObfsPrefix => const ['none', 'tls'],
     ProxyField.tsubasaLook => const ['quic'],
+    ProxyField.tsubasaHello => const ['browser'],
     ProxyField.tsubasaPolicy => const ['auto', 'padup', 'split'],
     ProxyField.network => switch (type) {
       'vmess' => const ['tcp', 'ws', 'http', 'h2', 'grpc', 'mekya', 'mkcp'],

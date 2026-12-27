@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SH_VER="v1.1"
+SH_VER="v1.2"
 REPO="${TSUBASA_REPO:-KarenGarcia484134/FlClash}"
 BRANCH="${TSUBASA_BRANCH:-main}"
 INSTALL_DIR="/opt/tsubasa"
@@ -307,6 +307,12 @@ parse_listen() {
   printf '%s|%s\n' "$first" "$range"
 }
 
+supports_hello_browser() {
+  local ver=""
+  [[ -x "$BIN_PATH" ]] && ver="$("$BIN_PATH" -version 2>/dev/null | awk '{print $2}' || true)"
+  [[ "$ver" =~ ^31[3-9]|^3[2-9][0-9]|^[4-9][0-9]{2}|^1\.31[3-9] ]]
+}
+
 build_share_url() {
   local name="$1" toml="$2" envf="$3" host="$4"
   local listen port range pw enc_pw obfs obfs_prefix fec look look_site sni
@@ -326,6 +332,7 @@ build_share_url() {
   local params=()
   if [[ "$look" == "quic" ]]; then
     params+=("look=quic")
+    supports_hello_browser && params+=("hello=browser")
     sni="${look_site%%:*}"
     [[ -n "$sni" ]] && params+=("sni=${sni}")
   elif [[ "$obfs" == "true" ]]; then
@@ -375,6 +382,7 @@ EOF
   echo "  password: \"${pw}\""
   if [[ "$look" == "quic" ]]; then
     echo "  look: quic"
+    supports_hello_browser && echo "  hello: browser"
     sni="${look_site%%:*}"
     [[ -n "$sni" ]] && echo "  sni: ${sni}"
   elif [[ "$obfs" == "true" ]]; then
@@ -561,21 +569,21 @@ cmd_add() {
   if [[ -z "$mode" ]]; then
     if [[ -t 0 ]]; then
       msg "$(_cyan '选择协议预设:')"
-      msg "  1. obfs-tls   (推荐: 8 端口多路径 + TLS 前缀混淆 + FEC)"
-      msg "  2. obfs-plain (无前缀混淆 + FEC)"
-      msg "  3. quic       (QUIC 伪装 + 回落站点 + FEC)"
-      msg "  4. plain      (纯加密无混淆 + FEC)"
+      msg "  1. obfs-plain (推荐: 8 端口多路径 + 无前缀混淆 + FEC)"
+      msg "  2. quic       (QUIC 伪装 + 回落站点 + FEC)"
+      msg "  3. plain      (纯加密无混淆 + FEC)"
+      msg "  4. obfs-tls   (TLS 前缀混淆 + FEC，兼容旧配置，313 起不推荐)"
       local pick
       read -r -p "请选择 [1-4] (默认 1): " pick
       case "${pick:-1}" in
-        1) mode="obfs-tls" ;;
-        2) mode="obfs-plain" ;;
-        3) mode="quic" ;;
-        4) mode="plain" ;;
+        1) mode="obfs-plain" ;;
+        2) mode="quic" ;;
+        3) mode="plain" ;;
+        4) mode="obfs-tls" ;;
         *) err "无效选项" ;;
       esac
     else
-      mode="obfs-tls"
+      mode="obfs-plain"
     fi
   fi
 
@@ -613,7 +621,7 @@ cmd_add() {
 
   if [[ "$mode" == "quic" && -t 0 && -z "${5:-}" ]]; then
     local input_sni
-    read -r -p "QUIC 回落站点域名 (默认 ${sni}): " input_sni
+    read -r -p "QUIC 回落站点域名 (避免 google/youtube/facebook，默认 ${sni}): " input_sni
     [[ -n "$input_sni" ]] && sni="$input_sni"
   fi
 
