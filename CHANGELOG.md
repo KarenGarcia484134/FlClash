@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.49 (2026-12-27)
+
+**Features**
+
+- **tsubasa** Sync tsubasa to v313.05+ and add hello=browser support (e2fe77d)
+
 ## v0.9.48 (2026-12-25)
 
 **Bug Fixes**

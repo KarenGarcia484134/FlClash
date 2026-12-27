@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.49",
+      "tag": "v0.9.49",
+      "date": "2026-12-27",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "e2fe77d",
+              "scope": "tsubasa",
+              "text": "Sync tsubasa to v313.05+ and add hello=browser support"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.48",
       "tag": "v0.9.48",
       "date": "2026-12-25",
