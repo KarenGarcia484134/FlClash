@@ -16,7 +16,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/KarenGarcia484134/FlClash/ma
 
 - **首次安装**：自动下载对应架构（`amd64` / `arm64`）并校验 `SHA256SUMS`，创建默认 `obfs-plain`（无 TLS 前缀混淆）+ `FEC` + `15300-15307` 多端口配置，生成随机密码、配置 systemd 并输出 `tsubasa://` 链接与 FlClash YAML。
 - **已有节点升级**（`--adopt`）：自动保留 `/etc/tsubasa/*.toml`、密码 `.env` 与现有 systemd 服务，仅原子升级 `/opt/tsubasa/tsubasa-tun`、安装 `tsubasa`/`tb` 命令并重启服务。
-- **⚠️ 协议版本说明**：`v310.x` / `v312.x` / `v313.x` 使用线协议 v2，同代之间互通（`v313.05+` 双端同步升级可获得 1-RTT 握手、浏览器 QUIC 指纹修复 `hello=browser`、休眠保活及吞吐优化），但与 `v301.x` 及更早版本（线协议 v1）**不互通**。`v313.05+` 不建议在 UDP 模式下配置 `obfs-prefix = "tls"`，且 `look=quic` 应避免使用 `www.google.com` / `www.youtube.com` / `www.facebook.com` 作为回落域名。
+- **⚠️ 协议版本说明**：`v310.x` / `v312.x` / `v313.x` / `v314.x` 使用线协议 v2，同代之间互通（`v314.03` 包含关键服务端 DoS/SSRF 安全修复、流续期抗断流、多端口切换、批量发包提速与内存压缩；`v313.05+` 双端升级可获得 1-RTT 握手、`hello=browser` 指纹与休眠保活），但与 `v301.x` 及更早版本（线协议 v1）**不互通**。`v313.05+` 不建议在 UDP 模式下配置 `obfs-prefix = "tls"`，`look=quic` 可留空 `sni` 由客户端自动选择内置 Akamai 站点，如需手动指定请避免 `www.google.com` / `www.youtube.com` / `www.facebook.com`。
 
 ## 常用命令
 
