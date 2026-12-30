@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.50",
+      "tag": "v0.9.50",
+      "date": "2026-12-30",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "c42bada",
+              "scope": "tsubasa",
+              "text": "Sync tsubasa to v314.03 and expose optional QUIC look SNI"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.49",
       "tag": "v0.9.49",
       "date": "2026-12-27",

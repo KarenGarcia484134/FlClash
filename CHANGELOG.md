@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.50 (2026-12-30)
+
+**Features**
+
+- **tsubasa** Sync tsubasa to v314.03 and expose optional QUIC look SNI (c42bada)
+
 ## v0.9.49 (2026-12-27)
 
 **Features**
