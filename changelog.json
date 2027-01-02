@@ -2,6 +2,24 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.9.51",
+      "tag": "v0.9.51",
+      "date": "2027-01-01",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "62208ab",
+              "scope": "tsubasa",
+              "text": "Sync tsubasa to v314.72+ (c3939fd2) and enable server knock"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.50",
       "tag": "v0.9.50",
       "date": "2026-12-30",

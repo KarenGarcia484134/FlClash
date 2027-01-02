@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.51 (2027-01-01)
+
+**Features**
+
+- **tsubasa** Sync tsubasa to v314.72+ (c3939fd2) and enable server knock (62208ab)
+
 ## v0.9.50 (2026-12-30)
 
 **Features**
